@@ -770,10 +770,10 @@ export default function LiveResultsTab({ predictions }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <h2 style={{ color: '#1C1917', fontSize: 20, fontWeight: 700, margin: '0 0 6px' }}>
-          Resultados en Vivo · 7 de junio de 2026
+          {liveData?.cerrada ? 'Resultados' : 'Resultados en vivo'} · 7 de junio de 2026
         </h2>
         <p style={{ color: '#78716C', fontSize: 14, margin: 0, lineHeight: 1.5 }}>
-          Proyección a 100% de actas en tiempo real. Nueva data cada ~10 minutos durante el conteo.
+          {liveData?.cerrada ? 'Conteo terminado, con 100% de actas. La evolución muestra lo que habría proyectado Quipu 5.6 en cada corte.' : 'Proyección a 100% de actas en tiempo real, con Quipu 5.6.'}
         </p>
       </div>
 
@@ -803,12 +803,12 @@ export default function LiveResultsTab({ predictions }) {
 
       <div style={{ background: '#FFFFFF', border: '1px solid #E5E0D8', borderRadius: 14, padding: '24px 16px 20px' }}>
         <div style={{ color: '#8C877F', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', textAlign: 'center', marginBottom: 4 }}>
-          {isDemo ? 'Proyección pre-electoral · Modelo R2' : 'Proyección a 100% · Conteo en vivo'}
+          {isDemo ? 'Proyección pre-electoral · Modelo R2' : liveData?.cerrada ? 'Resultado final' : 'Proyección a 100% · Conteo en vivo'}
         </div>
         <WinProbabilityNeedle keiko={needleKeiko} sanchez={needleSanchez} />
       </div>
 
-      <ElectionNightEvolutionChart history={isLive ? liveData?.history : null} />
+      <ElectionNightEvolutionChart history={isLive ? liveData?.history : null} historyJunio={isLive ? liveData?.history_junio : null} />
 
       <VoteBars
         total={isLive ? liveData?.national : DEMO.national}

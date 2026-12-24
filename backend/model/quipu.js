@@ -26,8 +26,9 @@
     eta: 0.3, s_eta: 0.4, s_rho: 0.10, s_rho_d: 0.10, s_forma: 0.3, sesgo_dep: 0.25, // sesgo de llegada
     eps: 0.15, deff: 4, crec: 0.05, max_incoh: 0.4,                                           // ruido de conteo y de volumen
     kap: 0.10, dc: 0.8, dc3: 1.6, dd: 1, dd3: 3, piso: 0.02,                   // duda estructural sobre lo que falta
-    ext_sd: 10, ext_pais: 4, ext_vol: 0.12, ext_tarde: 1.5,                    // exterior: entre elecciones se movió +17 (2021) y -3 (2026)
+    ext_sd: 10, ext_pais: 8, ext_vol: 0.12, ext_tarde: 1.5,                    // exterior: cambió +18 ±14 entre 2016 y 2021, -1 ±3 entre 2021 y 2026
     grilla: [1, 2, 4, 7],                                                      // dispersión propia de cada distrito que se prueba
+    vmesa: 200, binom: 10000, chico: 15000,                                    // votos por acta y ruido de muestreo (4 × varianza máxima)
     obs_acta: 21, obs_anula: 0.02,                                             // actas observadas
     umbral: 0.975, max_vacio: 0.15, max_sel: 8, max_eta: 0.2,                  // reglas para llamar
   };
@@ -195,7 +196,7 @@
       for (let i = 0; i < n; i++) {
         V[i] = Math.max(V[i], v[i], 1); f[i] = clip(v[i] / V[i], 1e-3, 1); ob[i] = v[i] > 30 ? 1 : 0;
         G[i] = sw[i] * g(clip(f[i], 1e-3, 0.9995)); o[i] = v[i] > 0 ? 100 * k[i] / Math.max(v[i], 1) : 50;
-        R[i] = sw[i] ** 2 * p.deff / Math.max(v[i] / 200, 1) * (1 - f[i]) + (f[i] < 0.995 ? (p.eps * G[i]) ** 2 : 0) + (0.03 * sw[i]) ** 2 + 0.01 + 10000 / Math.max(v[i], 1) * (1 - f[i]);
+        R[i] = sw[i] ** 2 * p.deff / Math.max(v[i] / p.vmesa, 1) * (1 - f[i]) + (f[i] < 0.995 ? (p.eps * G[i]) ** 2 : 0) + (0.03 * sw[i]) ** 2 + 0.01 + p.binom / Math.max(v[i], 1) * (1 - f[i]);
       }
       // Sesgo de llegada OBSERVADO entre distritos de cada departamento
       const rb = new Float64Array(nd);
@@ -213,7 +214,7 @@
         const v0 = est.v0[i], r0 = p.eta * rb[di[i]];
         if (v0 > 0 && v[i] > v0 * 1.15) {
           const dg = sw[i] * (g(clip(f[i], 1e-3, 0.9995)) - g(clip(v0 / V[i], 1e-3, 0.99))), dz = o[i] - est.o0[i] - dg * r0;
-          const Rp = 800 * sw[i] ** 2 * (1 / Math.max(v0, 100) - 1 / Math.max(v[i], 100)) + (p.eps * dg) ** 2 + 0.05;
+          const Rp = 4 * p.vmesa * sw[i] ** 2 * (1 / Math.max(v0, 100) - 1 / Math.max(v[i], 100)) + (p.eps * dg) ** 2 + 0.05;
           const c = [0, 1, di[i] + 2], w = [dg, dg * rb[di[i]], dg];
           for (let a = 0; a < 3; a++) { br[c[a]] += w[a] * dz / Rp; for (let b = 0; b < 3; b++) Pr[c[a] * nr + c[b]] += w[a] * w[b] / Rp; }
         }
@@ -230,7 +231,7 @@
       for (const t of p.grilla) {
         const M = new Float64Array(m * m), bb = new Float64Array(m); let ld = 0, chi = 0;
         for (const i of O) {
-          const Dg = t * t + 15000 / V0[i] + R[i], { c, v: x } = filas[i], w = 1 / Dg; ld += Math.log(Dg); chi += z[i] * z[i] * w;
+          const Dg = t * t + p.chico / V0[i] + R[i], { c, v: x } = filas[i], w = 1 / Dg; ld += Math.log(Dg); chi += z[i] * z[i] * w;
           for (let a = 0; a < c.length; a++) { const xa = x[a] * w; bb[c[a]] += xa * z[i]; const ra = c[a] * m; for (let b = 0; b <= a; b++) M[ra + c[b]] += xa * x[b]; }
         }
         for (let a = 0; a < m; a++) M[a * m + a] += 1 / k0[a];
@@ -245,7 +246,7 @@
       const y = new Float64Array(n), sr = new Float64Array(n), rem = new Float64Array(n), q = new Float64Array(m), B = Array.from({ length: nr }, () => new Float64Array(m)), qr = new Float64Array(nr);
       let KK = 0, ve = 0;
       for (let i = 0; i < n; i++) {
-        const { c, v: x } = filas[i], te = td * td + 15000 / V0[i], Dg = te + R[i], kap = ob[i] ? te / Dg : 0; let h = 0; for (let a = 0; a < c.length; a++) h += x[a] * mu[c[a]];
+        const { c, v: x } = filas[i], te = td * td + p.chico / V0[i], Dg = te + R[i], kap = ob[i] ? te / Dg : 0; let h = 0; for (let a = 0; a < c.length; a++) h += x[a] * mu[c[a]];
         y[i] = ref[i] + h + (ob[i] ? kap * (z[i] - h) : 0); rem[i] = V[i] - v[i];
         sr[i] = clip(ob[i] ? (f[i] < 0.98 ? (y[i] - f[i] * o[i]) / Math.max(1 - f[i], 0.02) : o[i]) : y[i], 1, 99); KK += k[i] + rem[i] * sr[i] / 100;
         const w = (f[i] < 0.98 ? V[i] : rem[i]) / N; ve += w * w * te * (1 - kap);
@@ -299,7 +300,7 @@
       for (const x of F) {
         let t = x.q > 0.2 ? x.n / Math.max(x.q, 0.01) : Math.max(x.v, x.n); x.tot = x.q >= 0.999 ? x.n : Math.max(t, x.n); x.re = x.tot - x.n;
         const f = clip(x.n / Math.max(x.tot, 1), 0, 1); x.sh = x.n > 0 ? 100 * x.k / Math.max(x.n, 1) : 0;
-        const R = 10000 / Math.max(x.n, 1) + (p.ext_tarde * (1 - f)) ** 2; x.t2 = p.ext_pais ** 2 + 30000 / Math.max(x.v, 100);
+        const R = p.binom / Math.max(x.n, 1) + (p.ext_tarde * (1 - f)) ** 2; x.t2 = p.ext_pais ** 2 + 30000 / Math.max(x.v, 100);
         const ob = x.n > 30, w = ob ? 1 / (x.t2 + R) : 0; x.ka = ob ? x.t2 / (x.t2 + R) : 0; sw_ += w; swz += w * (x.sh - x.ref);
       }
       const vc = 1 / (1 / p.ext_sd ** 2 + sw_), c = vc * swz; let N = 0, K = 0, a1 = 0, a2 = 0, reT = 0, vol = 0;
@@ -313,26 +314,28 @@
      * En junio de 2026 fueron 1,694 y sus votos iniciales difirieron de los finales en 725 votos netos.
      * snap.observadas = [{ ubigeo (distrito o país), keiko_votos, sanchez_votos, actas }]
      */
-    function conObservadas(snap) {
-      const O = (Array.isArray(snap.observadas) ? snap.observadas : []).filter(x => x && typeof x === 'object' && num(x[cA]) + num(x[cB]) > 0);
-      if (!O.length) return { snap, votos: 0, actas: 0 };
+    function leerObservadas(snap) {
+      const O = (Array.isArray(snap.observadas) ? snap.observadas : []).filter(x => x && typeof x === 'object' && num(x[cA]) + num(x[cB]) > 0), S = { votos: 0, actas: 0, lugar: new Map(), dep: new Map(), total: new Map() };
       // Nunca más observadas que actas pendientes en el departamento: evita contar dos veces las que se resolvieron hace un momento
       const deps = Array.isArray(snap.dept_breakdown) ? snap.dept_breakdown.filter(x => x && typeof x === 'object') : [], tope = new Map(), por = new Map();
-      for (const x of O) { const d = String(x.ubigeo).slice(0, 2), n = num(x.actas) || 1; por.set(d, (por.get(d) || 0) + n); }
-      for (const x of deps) { const d = String(x.ubigeo).slice(0, 2), t = num(x.actas_total), q = num(x.pct_actas); if (t > 0 && q > 0 && por.has(d)) tope.set(d, Math.min(1, Math.max(0, t * (1 - q / 100)) / por.get(d))); }
-      const S = new Map(), ac = (k, a, b, n) => { const z = S.get(k) || [0, 0, 0]; z[0] += a; z[1] += b; z[2] += n; S.set(k, z); }; let votos = 0, actas = 0;
-      for (const x of O) { const u = String(x.ubigeo), f = tope.has(u.slice(0, 2)) ? tope.get(u.slice(0, 2)) : 1, a = f * num(x[cA]), b = f * num(x[cB]), n = f * (num(x.actas) || 1); votos += a + b; actas += n; for (const k of u[0] === '9' ? [u] : [u, u.slice(0, 4) + '00', u.slice(0, 2) + '0000']) ac(k, a, b, n); }
-      const mezcla = (L, esperados) => {
-        const hay = new Set(), out = (Array.isArray(L) ? L : []).filter(x => x && typeof x === 'object').map(x => {
-          const u = String(x.ubigeo), z = S.get(u); hay.add(u); if (!z) return x; const a = num(x[cA]), b = num(x[cB]), q = num(x.pct_actas), t = num(x.actas_total);
-          return { ...x, [cA]: a + z[0], [cB]: b + z[1], ...(q > 0 ? { pct_actas: Math.min(100, t > 0 ? q + 100 * z[2] / t : q * (a + b + z[0] + z[1]) / Math.max(a + b, 1)) } : {}) };
-        });
-        for (const [u, z] of S) if (!hay.has(u) && esperados(u)) out.push({ ubigeo: u, [cA]: z[0], [cB]: z[1] });
-        return out;
-      };
-      const pv = Array.isArray(snap.province_breakdown) && snap.province_breakdown.length;
-      return { votos, actas, snap: { ...snap, district_breakdown: mezcla(snap.district_breakdown, u => u[0] !== '9' && u.slice(4) !== '00'), dept_breakdown: mezcla(snap.dept_breakdown, () => false), pais_breakdown: mezcla(snap.pais_breakdown, u => u[0] === '9'), ...(pv ? { province_breakdown: mezcla(snap.province_breakdown, u => u[0] !== '9' && u.slice(4) === '00' && u.slice(2) !== '0000') } : {}) } };
+      for (const x of O) { const d = String(x.ubigeo).slice(0, 2); por.set(d, (por.get(d) || 0) + (num(x.actas) || 1)); }
+      for (const x of deps) { const d = String(x.ubigeo).slice(0, 2), t = num(x.actas_total), q = num(x.pct_actas); if (t > 0) S.total.set(d, t); if (t > 0 && q > 0 && por.has(d)) tope.set(d, Math.min(1, Math.max(0, t * (1 - q / 100)) / por.get(d))); }
+      const ac = (m, k, a, b, n) => { const z = m.get(k) || [0, 0, 0]; z[0] += a; z[1] += b; z[2] += n; m.set(k, z); };
+      for (const x of O) { const u = String(x.ubigeo), d = u.slice(0, 2), f = tope.has(d) ? tope.get(d) : 1, a = f * num(x[cA]), b = f * num(x[cB]), n = f * (num(x.actas) || 1); S.votos += a + b; S.actas += n; ac(S.lugar, u, a, b, n); if (u[0] !== '9') ac(S.dep, d, a, b, n); }
+      return S;
     }
+    /** Las suma al corte ya limpio: así no se confunden con los distritos que ese corte no trajo. */
+    function sumarObservadas(L, S) {
+      const antes = new Map(); for (let i = 0; i < n; i++) antes.set(di[i], (antes.get(di[i]) || 0) + L.k[i] + L.r[i]);
+      for (const [u, z] of S.lugar) { if (u[0] === '9') continue; if (ix.has(u)) { L.k[ix.get(u)] += z[0]; L.r[ix.get(u)] += z[1]; } else if (dIx.has(u.slice(0, 2))) { const e = L.extra.get(u.slice(0, 2)) || [0, 0]; L.extra.set(u.slice(0, 2), [e[0] + z[0], e[1] + z[1]]); } }
+      for (const [d, z] of S.dep) { const q = L.pct.get(d), v = antes.get(dIx.get(d)) || 0; if (Number.isFinite(q)) L.pct.set(d, Math.min(1, S.total.has(d) ? q + z[2] / S.total.get(d) : v > 0 ? q * (1 + (z[0] + z[1]) / v) : q)); }
+      return L;
+    }
+    const paisesConObservadas = (P, S) => {
+      const hay = new Set(), out = (Array.isArray(P) ? P : []).filter(x => x && typeof x === 'object').map(x => { const u = String(x.ubigeo), z = S.lugar.get(u); hay.add(u); if (!z) return x; const v = num(x[cA]) + num(x[cB]); return { ...x, [cA]: num(x[cA]) + z[0], [cB]: num(x[cB]) + z[1], pct_actas: Math.min(100, v > 0 ? num(x.pct_actas) * (1 + (z[0] + z[1]) / v) : 0) }; });
+      for (const [u, z] of S.lugar) if (u[0] === '9' && !hay.has(u)) out.push({ ubigeo: u, [cA]: z[0], [cB]: z[1], pct_actas: 0 });
+      return out;
+    };
 
     /** Por qué todavía NO se puede llamar la elección ('' = se puede). */
     function motivo(pw, D) {
@@ -351,8 +354,8 @@
      */
     function proyectar(snap, est = {}, aj) {
       guia = (aj && aj.guia) || ref; sw = (aj && aj.sd) || sd0;
-      const ob = conObservadas(snap || {}), c = ob.snap;
-      const D = domestico(limpiar(c, est), est), E = exterior(c.pais_breakdown, c.ext_breakdown);
+      const c = snap || {}, ob = leerObservadas(c), L = limpiar(c, est), hay = ob.actas > 0;
+      const D = domestico(hay ? sumarObservadas(L, ob) : L, est), E = exterior(hay ? paisesConObservadas(c.pais_breakdown, ob) : c.pais_breakdown, c.ext_breakdown);
       const T = D.N + E.N, media = 100 * (D.K + E.K) / T;
       // Duda sobre las observadas: 21 votos netos por acta (medido) y 2% de sus votos por posibles anulaciones
       const vOb = (100 / T) ** 2 * (ob.actas * (p.obs_acta / 2) ** 2 + (p.obs_anula * ob.votos / 2) ** 2);

@@ -7,7 +7,7 @@ import json,numpy as np
 from math import erf,sqrt,pi,log
 from scipy.stats import norm
 P=dict(kap=.10,max_vacio=.15,max_sel=8.,max_eta=.2,umbral=.975,s_forma=.3,sesgo_dep=.25,max_incoh=.4,sa=8.,s_ref=.15,s_r1=.10,s_kf=.10,s_rsp=.10,s_tam=.7,t_esp=4.,l_esp=18.,t_reg=6.,t_dep=3.,t_prov=1.5,t_dist=2.,eta=.3,s_eta=.4,s_rho=.10,s_rho_d=.10,
-       eps=.15,deff=4.,crec=.05,dc=.8,dc3=1.6,dd=1.,dd3=3.,piso=.02,ext_sd=10.,ext_pais=4.,ext_vol=.12,ext_tarde=1.5)
+       eps=.15,deff=4.,crec=.05,dc=.8,dc3=1.6,dd=1.,dd3=3.,piso=.02,ext_sd=10.,ext_pais=8.,ext_vol=.12,ext_tarde=1.5)
 KN=np.arange(5,100,10.)
 g=lambda f:norm.pdf(norm.ppf(1-f))/f
 def num(x):

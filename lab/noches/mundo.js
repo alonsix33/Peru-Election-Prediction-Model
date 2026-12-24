@@ -23,11 +23,13 @@ function leerMesas(e) {
 }
 const agrupar = L => { const m = new Map(); L.forEach((k, i) => { if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return m; };
 
-/** Posición (0 a 1) en que llegó cada mesa el 7 de junio de 2026. A otras elecciones se les traslada: misma zona y mismo lugar en la lista de mesas. */
-function ordenReal(X, ref) {
-  ref = ref || leerMesas('r2_2026'); const rnd = azar(7), ix = ref.mesa.map((_, i) => i), ruido = ix.map(() => rnd.u());
-  ix.sort((a, b) => ref.llegada[a] < ref.llegada[b] ? -1 : ref.llegada[a] > ref.llegada[b] ? 1 : ruido[a] - ruido[b]);
-  const pos = new Float64Array(ref.n); ix.forEach((i, k) => { pos[i] = (k + 0.5) / ref.n; });
+/**
+ * Posición (0 a 1) en que ONPE contó cada mesa el 7 de junio de 2026 (lab/historico/orden_7j.csv.gz).
+ * A otras elecciones se les traslada: misma zona y mismo lugar en la lista de mesas.
+ */
+function ordenReal(X) {
+  const ref = leerMesas('r2_2026'), O = zlib.gunzipSync(fs.readFileSync(path.join(M, '..', 'orden_7j.csv.gz'))).toString().trim().split('\n').slice(1).map(l => +l.split(',')[1]), rnd = azar(7), ruido = O.map(() => rnd.u());
+  const ix = O.map((_, i) => i).sort((a, b) => O[a] - O[b] || ruido[a] - ruido[b]), pos = new Float64Array(ref.n); ix.forEach((i, k) => { pos[i] = (k + 0.5) / ref.n; });
   const niveles = [6, 4, 2].map(q => agrupar(ref.u.map(u => u.slice(0, q)))), out = new Float64Array(X.n);
   for (const [u, J] of agrupar(X.u)) { const H = niveles.map((m, i) => m.get(u.slice(0, [6, 4, 2][i]))).find(Boolean) || ix; J.forEach((j, k) => { out[j] = pos[H[Math.floor((k + 0.5) / J.length * H.length)]]; }); }
   return out;

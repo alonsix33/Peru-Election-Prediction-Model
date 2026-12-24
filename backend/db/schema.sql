@@ -88,6 +88,10 @@ CREATE TABLE model_predictions (
 -- Performance indexes (idempotent)
 CREATE INDEX IF NOT EXISTS idx_polymarket_snapshots_lima     ON polymarket_snapshots(captured_at_lima DESC);
 CREATE INDEX IF NOT EXISTS idx_model_predictions_lima        ON model_predictions(generated_at_lima DESC);
+-- Vuelta electoral (en bases antiguas la agrega migration_r2.sql)
+ALTER TABLE model_predictions ADD COLUMN IF NOT EXISTS election_round INT DEFAULT 1;
+ALTER TABLE polls ADD COLUMN IF NOT EXISTS election_round INT DEFAULT 1;
+ALTER TABLE polymarket_snapshots ADD COLUMN IF NOT EXISTS election_round INT DEFAULT 1;
 CREATE INDEX IF NOT EXISTS idx_model_predictions_round       ON model_predictions(election_round, trigger, generated_at_lima DESC);
 CREATE INDEX IF NOT EXISTS idx_polymarket_snapshots_round    ON polymarket_snapshots(election_round, captured_at_lima DESC);
 

@@ -10,6 +10,12 @@ const { handleError } = require('../errors/errorHandler');
 const { scrapePolymarket } = require('../scraper/polymarket');
 const { computeCrossover } = require('../model/historico/crossoverTracker');
 const db = require('../db');
+const { requiereAdmin } = require('./admin');
+const { eleccion } = require('../config/elecciones');
+const quipu = require('../services/quipu');
+
+// Noche electoral: Quipu, cortes, salud e histórico
+router.use(require('./noche')(db));
 
 // ─── GET /api/status ────────────────────────────────────────
 router.get('/status', async (req, res) => {
@@ -337,7 +343,7 @@ router.get('/run-model', async (req, res) => {
 
 // ─── GET /api/force-run ──────────────────────────────────────
 // Inserta encuestas pendientes y fuerza corrida del pipeline
-router.get('/force-run', async (req, res) => {
+router.get('/force-run', requiereAdmin, async (req, res) => {
   try {
     const inserted = [];
 
@@ -879,6 +885,7 @@ router.get('/onpe/live', async (req, res) => {
 });
 
 // ─── GET /api/onpe/projection ───────────────────────────────
+// HISTÓRICO: modelo que estuvo en vivo en junio de 2026. El vigente es GET /api/quipu.
 // Proyección de resultado final R2 basada en el último snapshot ONPE.
 // Lee de DB (no hace calls ONPE), aplica shift-from-baseline + corrección ZDA.
 // Devuelve { status: 'pre_election' } si no hay snapshots con datos.
@@ -949,32 +956,11 @@ router.get('/onpe/projection', async (req, res) => {
   }
 });
 
-// ─── GET /api/onpe/projection-v3 ─────────────────────────────
-// Proyector v3 en paralelo al actual, para compararlos. Solo lectura: recorre los cortes guardados
-// en orden y mantiene en memoria lo aprendido. No reemplaza a /live-projection.
-router.get('/onpe/projection-v3', async (req, res) => {
-  try {
-    const phase = electoralPhase();
-    if (phase === 'pre_veda' || phase === 'veda') return res.json({ status: 'pre_election' });
-    const { proyeccionActual } = require('../services/quipu');
-    res.json(await proyeccionActual(db));
-  } catch (err) {
-    if (err.code === '42P01') return res.json({ status: 'pre_election' });
-    await handleError('DB_CONNECTION_FAILED', { module: 'api/onpe/projection-v3' }, err);
-    res.status(500).json({ error: 'Database error' });
-  }
-});
-
 // ─── GET /api/live-projection ────────────────────────────────
-// Frontend-facing adapter that transforms /api/onpe/projection output
-// into the flat shape the LiveResultsTab expects.
+// Forma que espera LiveResultsTab: el conteo sale de los cortes guardados y la PROYECCIÓN, de Quipu 5.6.
+// El recorrido del modelo de junio va aparte, en history_junio.
 // Returns { status: 'pre_election' } when no live data yet.
-function _normalCDF(z) {
-  const t = 1 / (1 + 0.3275911 * Math.abs(z));
-  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
-  const p = 1 - (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * z * z) * poly;
-  return z >= 0 ? p : 1 - p;
-}
+let _vivo = { id: null, cuerpo: null };   // elección cerrada: el último corte ya no cambia
 
 router.get('/live-projection', async (req, res) => {
   try {
@@ -984,9 +970,12 @@ router.get('/live-projection', async (req, res) => {
       return res.json({ status: 'pre_election', pct_actas: 0 });
     }
 
-    const { rows: [latest] } = await db.query(
-      `SELECT * FROM onpe_live_snapshots WHERE has_data = true ORDER BY captured_at DESC LIMIT 1`
+    const { rows: [punta] } = await db.query(
+      `SELECT id FROM onpe_live_snapshots WHERE has_data = true ORDER BY captured_at DESC LIMIT 1`
     );
+    if (!punta) return res.json({ status: 'pre_election', pct_actas: 0 });
+    if (_vivo.id === punta.id) return res.json(_vivo.cuerpo);
+    const { rows: [latest] } = await db.query('SELECT * FROM onpe_live_snapshots WHERE id = $1', [punta.id]);
     if (!latest) return res.json({ status: 'pre_election', pct_actas: 0 });
 
     const { project } = require('../model/historico/electionNightProjector');
@@ -1028,35 +1017,15 @@ router.get('/live-projection', async (req, res) => {
     const natKf    = domKf + extKf;
     const natRsp   = domRsp + extRsp;
     const natTotal = natKf + natRsp;
-    const sigma     = r.projected.sigma_pp || 3.0;
-    // Use bootstrap-derived probability (includes exterior, correctly scaled).
-    // Fall back to normal CDF only if projector is old and doesn't expose prob_kf_win.
-    const probWinKF = r.projected.prob_kf_win
-      ?? Math.round(_normalCDF((r.projected.kf_r2_share - 50) / sigma) * 100);
 
     const deptPctMap = {};
     for (const d of snapshot.dept_breakdown) {
       if (d?.ubigeo && d.pct_actas != null) deptPctMap[d.ubigeo] = d.pct_actas;
     }
 
-    const { rows: projHistory } = await db.query(
-      `SELECT rp.projected_at, rp.pct_actas,
-              CASE WHEN s.id IS NOT NULL AND (s.keiko_votos + s.sanchez_votos + ext.ext_kf + ext.ext_rsp) > 0
-                THEN ROUND((s.keiko_votos + ext.ext_kf)::numeric /
-                           (s.keiko_votos + s.sanchez_votos + ext.ext_kf + ext.ext_rsp) * 100, 2)
-                ELSE rp.obs_kf_r2_share
-              END AS obs_kf_r2_share,
-              rp.proj_kf_r2_share, rp.proj_ci95_lo, rp.proj_ci95_hi
-       FROM r2_election_projections rp
-       LEFT JOIN onpe_live_snapshots s ON s.id = rp.snapshot_id
-       LEFT JOIN LATERAL (
-         SELECT COALESCE(SUM((e->>'keiko_votos')::numeric), 0)   AS ext_kf,
-                COALESCE(SUM((e->>'sanchez_votos')::numeric), 0) AS ext_rsp
-         FROM jsonb_array_elements(COALESCE(s.ext_breakdown, '[]'::jsonb)) e
-       ) ext ON true
-       ORDER BY rp.projected_at ASC`
-    );
-    const pf = v => (v != null ? parseFloat(v) : null);
+    // Proyección y recorrido de Quipu; los cortes de esta tabla son los de la segunda vuelta 2026, ya cerrada
+    const E = eleccion('r2_2026'), H = quipu.historial('r2_2026'), oficial = Math.round(H.oficial.share * 1000) / 1000;
+    const recorrido = L => L.map(h => ({ time: h.time, pct_actas: h.pct_actas, obs_kf_r2_share: h.crudo, proj_kf_r2_share: h.proy, ci95_lo: h.lo, ci95_hi: h.hi, ...(h.llamable != null ? { llamable: h.llamable } : {}) }));
 
     // Snapshot de ~3h atrás: el crossover v2 detecta qué países exteriores
     // están ACTIVOS comparando su pct contra esta referencia
@@ -1071,8 +1040,10 @@ router.get('/live-projection', async (req, res) => {
       if (Array.isArray(prevSnap?.pais_breakdown)) prevPaisBreakdown = prevSnap.pais_breakdown;
     } catch { /* sin historial — el tracker usa fallback */ }
 
-    res.json({
+    const cuerpo = {
       status:           'ok',
+      modelo:           quipu.MODELO,
+      cerrada:          E.estado === 'cerrada',
       pct_actas:        r.pct_actas,
       snapshot_ts:      r.captured_at,
       phase:            r.phase,
@@ -1080,12 +1051,12 @@ router.get('/live-projection', async (req, res) => {
 
       // Top-level national fields (for CandidateCards + StatusBar)
       kf_r2_share:      natTotal > 0 ? Math.round(natKf / natTotal * 10000) / 100 : r.observed.kf_r2_share,
-      proj_kf_r2_share: r.projected.kf_r2_share,
-      ci_low:           r.projected.ci_95.lo,
-      ci_high:          r.projected.ci_95.hi,
+      proj_kf_r2_share: oficial,
+      ci_low:           oficial,
+      ci_high:          oficial,
       kf_votos:         natKf,
       rsp_votos:        natRsp,
-      prob_win_kf:      probWinKF,
+      prob_win_kf:      oficial > 50 ? 100 : 0,
 
       // Nested objects for VoteBars
       national: {
@@ -1165,15 +1136,11 @@ router.get('/live-projection', async (req, res) => {
         dept_breakdown: snapshot.dept_breakdown,
       }),
 
-      history: projHistory.map(h => ({
-        time:             h.projected_at,
-        pct_actas:        pf(h.pct_actas),
-        obs_kf_r2_share:  pf(h.obs_kf_r2_share),
-        proj_kf_r2_share: pf(h.proj_kf_r2_share),
-        ci95_lo:          pf(h.proj_ci95_lo),
-        ci95_hi:          pf(h.proj_ci95_hi),
-      })),
-    });
+      history:       recorrido(H.filas),
+      history_junio: recorrido(H.junio.filas),
+    };
+    _vivo = { id: latest.id, cuerpo };
+    res.json(cuerpo);
   } catch (err) {
     if (err.code === '42P01') return res.json({ status: 'pre_election', pct_actas: 0 });
     await handleError('DB_CONNECTION_FAILED', { module: 'api/live-projection' }, err);

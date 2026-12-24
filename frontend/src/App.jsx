@@ -7,6 +7,7 @@ import PrimeraVueltaTab from './components/tabs/PrimeraVueltaTab';
 import SegundaVueltaTab from './components/tabs/SegundaVueltaTab';
 import MetodologiaTab from './components/tabs/MetodologiaTab';
 import BacktestingTab from './components/tabs/BacktestingTab';
+import QuipuTab from './components/tabs/QuipuTab';
 import LiveResultsTab from './components/tabs/LiveResultsTab';
 import { Loader2 } from 'lucide-react';
 
@@ -50,7 +51,7 @@ function AppContent() {
       <TabNav activeTab={activeTab} onTabChange={setActiveTab} />
 
       {/* Banner FOTO FINAL R2 — visible cuando el modelo está congelado o en post_election */}
-      {(predictions?.is_frozen || status?.electoral_phase === 'post_election') && activeTab !== 'live' && (
+      {(predictions?.is_frozen || status?.electoral_phase === 'post_election') && activeTab !== 'live' && activeTab !== 'quipu' && (
         <div style={{
           background: '#FFFBEB', borderBottom: '2px solid #F59E0B',
           padding: '16px 20px', textAlign: 'center',
@@ -61,7 +62,7 @@ function AppContent() {
           <div style={{ color: '#A16207', fontSize: 13, lineHeight: 1.5 }}>
             El modelo segunda vuelta se ha detenido. Esta predicción será usada para el análisis post-mortem contra los resultados oficiales de la ONPE.
           </div>
-          {predictions.frozen_at && (
+          {predictions?.frozen_at && (
             <div style={{ color: '#B45309', fontSize: 11, marginTop: 6 }}>
               Congelado: {new Date(predictions.frozen_at).toLocaleString('es-PE', { timeZone: 'America/Lima' })}
             </div>
@@ -105,6 +106,7 @@ function AppContent() {
             {activeTab === 'live' && (
               <LiveResultsTab predictions={predictions} />
             )}
+            {activeTab === 'quipu' && <QuipuTab />}
             {activeTab === 'metodologia' && (
               <MetodologiaTab r2polls={r2polls} />
             )}
@@ -124,7 +126,7 @@ function AppContent() {
             </div>
           )}
           <div style={{ color: '#8C877F', fontSize: 12 }}>
-            Modelo v2.0 — Alonso Ternero + Claude — Segunda vuelta Junio 2026
+            Alonso Ternero + Claude. Noche electoral: Quipu 5.6. Encuestas: modelo 2026.
           </div>
         </div>
       </main>

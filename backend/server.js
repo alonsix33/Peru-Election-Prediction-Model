@@ -38,7 +38,11 @@ app.get('/', (req, res) => {
     name: 'Peru Election Prediction Model 2026',
     version: '2.0',
     status: systemStatus,
+    modelo: 'Quipu 5.6',
     docs: [
+      'GET /api/quipu         — proyección de la noche electoral',
+      'GET /api/onpe/salud    — ¿están llegando los cortes?',
+      'GET /api/historico/junio-2026 — modelo que corrió el 7 de junio de 2026',
       'GET /api/status        — hora Lima, fase, α actual',
       'GET /api/predictions   — última predicción automática (actualizada cada 30 min)',
       'GET /api/polymarket    — último snapshot de Polymarket',
