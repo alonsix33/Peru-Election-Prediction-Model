@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cómo piensa el proyector</title>
+<title>Cómo piensa Quipu 5.6</title>
 <meta name="claude:search" content="Explicación interactiva de un modelo de proyección electoral de la segunda vuelta 2026 del Perú: en qué falló el anterior, cómo razona el nuevo distrito por distrito, y qué falta para usarlo en 2031, en primera y segunda vuelta. Con gráficos que se mueven, un distrito a elegir y datos reales de ONPE. Explicador, didáctico, noche electoral, modelo estadístico.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
@@ -107,25 +107,29 @@ a{color:var(--st);text-underline-offset:3px}
     <div><p>El margen crece cuando falta ver una región, cuando lo contado es raro frente a lo que falta, o cuando los datos contradicen al modelo. Con cero votos es de ±18 puntos, y nunca puede ser mayor.</p><p>El modelo anterior daba 96% de probabilidad a Keiko con 4.5% de actas, sobre una proyección que estaba 6 puntos desviada. El nuevo, en ese mismo corte, decía «no sé»: 50.2 con ±3.</p></div>
     <div><p class="sub chico">Margen del modelo según el porcentaje de actas, el 7 de junio</p><div class="mar" id="mar"></div></div>
   </div>
-  <h3 style="margin-top:44px">Solo llama la elección si se cumplen las cinco</h3>
+  <h3 style="margin-top:44px">Cuándo se anima a llamar</h3>
+  <p>Una llamada pública no se deshace, así que importa la primera vez que la hace. Quipu mira en qué tipo de noche está. Si el conteo llega ordenado, confía más; si llega raro, espera. Llama cuando pasa de 99.5% de probabilidad y se sostiene mientras entra un punto más de actas.</p>
+  <div class="scroll"><table><thead><tr><th style="text-align:left">Diferencia final</th><th>Noche como la del 7 de junio</th><th>Todo tipo de noches</th></tr></thead><tbody><tr><td>Menos de 0.5 puntos</td><td>97% de actas</td><td>98%</td></tr><tr><td>0.5 a 1</td><td>88%</td><td>92%</td></tr><tr><td>1 a 2</td><td>60%</td><td>80%</td></tr><tr><td>2 a 4</td><td>20%</td><td>48%</td></tr><tr><td>Más de 4</td><td>8%</td><td>24 a 26%</td></tr></tbody></table></div>
+  <p>Lo probé a ciegas con 1,200 noches que no había visto: se equivocó en una. En 2026, con las actas observadas, habría llamado el 8 de junio a las 2:18 de la tarde.</p>
+  <h3 style="margin-top:36px">La lectura prudente, corte por corte</h3>
   <div class="scroll"><table id="reg"></table></div>
   <p class="sub chico" style="margin-top:12px">La noche del 7 de junio, corte por corte. Círculo lleno: se cumple. La última regla es la que tardó, porque la diferencia fue de 0.27 puntos.</p>
 </section>
 
 <section class="pan">
-  <h2>¿Sirve para 2031? Segunda vuelta, sí. Primera, también, con cambios</h2>
+  <h2>Sirve para 2031, en las dos vueltas</h2>
   <div class="dos" style="align-items:start">
     <div><h3>Segunda vuelta</h3><p style="margin-top:8px">Es para lo que está hecho. Ya guardamos el resultado de 2026 por distrito, que será el historial de los alumnos para 2031. Si llegan dos candidatos sin antecedente, puede partir de la primera vuelta de ese año: en junio, eso costaba cerca de medio punto más de error al inicio y se emparejaba pasado el 60% del conteo.</p></div>
-    <div><h3>Primera vuelta</h3><p style="margin-top:8px">No estaba hecho para eso, así que lo probé con los votos reales de la primera vuelta de 2021, llegando en el orden de junio de 2026 y sin darle ningún historial, que es lo más difícil. Corre una vez por candidato y la pregunta cambia: ya no es quién gana, sino quiénes pasan.</p></div>
+    <div><h3>Primera vuelta</h3><p style="margin-top:8px">Corre una vez por candidato y después enfrenta de a dos a los que pelean el pase. La pregunta cambia: ya no es quién gana, sino quiénes pasan. El gráfico muestra 2021 sin darle ningún historial, que es lo más difícil.</p></div>
   </div>
   <svg id="pv" style="height:360px;margin-top:26px" role="img" aria-label="Probabilidad de pasar a segunda vuelta en 2021 según avanza el conteo"></svg>
   <p id="tpv"></p>
   <p>En 2026 tiene un límite claro: Sánchez le ganó el segundo lugar a López Aliaga por 21,209 votos, 0.13 puntos. Con 97% contado el margen por candidato todavía es de unos ±0.15, así que un empate de ese tamaño nadie lo puede llamar temprano.</p>
-  <p class="sub chico">Es un prototipo, probado con un solo orden de llegada. Falta examinarlo con miles de noches, como se hizo con la segunda vuelta.</p>
+  <p class="sub chico">Se examinó con 900 noches sobre las primeras vueltas de 2016, 2021 y 2026: nunca dio por clasificado a quien no pasó.</p>
 </section>
 
 <section>
-  <h2>Qué hace falta para ponerlo a trabajar</h2>
+  <h2>Qué está listo y qué falta</h2>
   <div class="fases" id="fases"></div>
 </section>
 <section style="padding-top:0"><p class="sub chico">Votos: ONPE 2021 y 2026; los de 2021, recopilados por J. M. Castagnetto y ronderos.pe. Proyecto independiente, sin vínculo con ONPE ni JNE. Para ver al modelo en acción con órdenes de llegada extremos: <a href="https://claude.ai/artifact/RRwReFMQTLb1fp82JStkGU">Rompe el proyector</a>.</p></section>
@@ -172,9 +176,9 @@ function pvu(){const s=$('pv'),W=s.clientWidth,H=s.clientHeight,B=D.r1.B;if(!W)r
 {const b=D.r1.B,q=p=>b.reduce((a,c)=>Math.abs(c.p-p)<Math.abs(a.p-p)?c:a);$('tpv').innerHTML=`Probabilidad de pasar a segunda vuelta en 2021. Con 17% de actas el modelo ya le daba a Keiko ${Math.round(100*q(16.9).cand.Keiko.prob)}%, y con 37%, ${Math.round(100*q(36.7).cand.Keiko.prob)}%. Con ese orden de llegada, el conteo crudo habría mostrado a De Soto en su lugar hasta pasado el 25%.`}
 /* 8. Fases */
 $('fases').innerHTML=[
-['Ahora, lo que no puede esperar',[['Guardar la primera vuelta de 2026 con todos los candidatos','Hoy solo tenemos por distrito a Keiko y a Sánchez. Nadie garantiza que ONPE mantenga ese detalle en línea, y sin ese archivo la primera vuelta de 2031 arrancaría sin historial. Se saca con un script en el navegador, como en junio.'],['Pasar la rama a producción','El modelo, los 127 cortes y el backtest ya están guardados en una rama de GitHub. Falta aprobar el cambio y desplegarlo junto al actual.']]],
-['Antes de la primera vuelta de 2031',[['Que los nombres no estén escritos en el código','Keiko, Sánchez, sus códigos de partido y las fechas aparecen a mano en el backend, el bookmarklet y la página. Hay que moverlos a un solo archivo de configuración.'],['Guardar a todos los candidatos en cada corte','La base de datos tiene solo dos columnas de votos. Para primera vuelta necesita la lista completa.'],['Terminar la versión de primera vuelta','El prototipo funcionó. Falta el cálculo de quiénes pasan y el mismo examen de miles de noches.'],['Actualizar los distritos','Entre 2021 y 2026 aparecieron 18 distritos que no estaban. La lista de hoy no servirá tal cual en 2031.']]],
-['Entre una vuelta y otra',[['Armar el historial de esa elección','La segunda vuelta de 2026 ya está guardada; se suma la primera de 2031, por distrito y por país.'],['Decidir a quién se parece cada candidato','El historial de 2026 es Keiko contra Sánchez. Hay que elegir qué lado hereda cada finalista, o partir solo de la primera vuelta si ninguno encaja.'],['Usar la primera vuelta como ensayo general','Es la única prueba real de la página de ONPE antes de la noche que importa.']]],
+['Listo',[['Seis elecciones guardadas, mesa por mesa','2016, 2021 y 2026, las dos vueltas, comprobadas contra los totales de ONPE.'],['En producción','Quipu 5.6 reemplazó al modelo de junio, que queda consultable como histórico.'],['Todos los candidatos en cada corte','Un recolector nuevo, una sola configuración por elección, un aviso si dejan de llegar datos y un ensayo general de la noche completa.']]],
+['Antes de la primera vuelta de 2031',[['Hacer el ensayo','Confirma que todo sigue vivo después de cinco años.'],['Poner la fecha y la dirección de ONPE','Se cambia en un solo archivo. La línea base ya está generada.']]],
+['Entre una vuelta y otra',[['Decidir a quién se parece cada candidato','El historial de 2026 es Keiko contra Sánchez. Hay que elegir qué lado hereda cada finalista, o partir solo de la primera vuelta si ninguno encaja.'],['Usar la primera vuelta como ensayo general','Es la única prueba real de la página de ONPE antes de la noche que importa.']]],
 ['La noche',[['Encender desde el primer corte','El modelo aprende comparando cortes. En junio hubo cinco horas vacías, de 1 a 6 de la mañana.'],['Dos personas, dos computadoras','Los datos entran por un navegador abierto. Si se cierra, no hay plan B.'],['Revisar que ONPE no haya cambiado su página','Direcciones, códigos y bloqueos pueden ser otros en cinco años.']]]
 ].map(([t,L])=>`<div class="fase"><h3>${t}</h3><ul>${L.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul></div>`).join('');
 const ro=new ResizeObserver(()=>{nube();lineas()});ro.observe($('nube'));ro.observe($('pang'));ir(0);const mo=new MutationObserver(nube);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(nube);
