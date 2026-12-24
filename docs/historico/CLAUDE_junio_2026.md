@@ -1,3 +1,5 @@
+> **Histórico.** Contexto del proyecto tal como quedó en 2026, antes de Quipu 5.6. Las rutas de archivos son las de entonces. Lo vigente está en `CLAUDE.md`.
+
 # CLAUDE.md — Peru Election Prediction Model 2026
 
 Contexto persistente del proyecto. Actualizar cuando un hallazgo cambie la calibración o arquitectura.

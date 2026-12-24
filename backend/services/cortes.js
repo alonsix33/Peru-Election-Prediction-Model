@@ -45,4 +45,10 @@ async function salud(db, id, ahora = Date.now()) {
   const m = min(u.captured_at), quietos = rows.filter(r => r.pct_actas === u.pct_actas).length, estado = m > 15 ? 'alerta' : m > 8 || (u.avisos || []).length ? 'atencion' : 'bien';
   return { eleccion: e.id, estado, mensaje: m > 15 ? `Sin cortes hace ${m} minutos: revisar el navegador del recolector` : `Último corte hace ${m} min`, ultimo: { id: Number(u.id), hace_min: m, pct_actas: parseFloat(u.pct_actas), distritos: u.distritos, departamentos: u.departamentos, observadas: u.observadas, avisos: u.avisos || [] }, operadores: ops, cortes_iguales_seguidos: quietos };
 }
-module.exports = { revisar, guardar, salud };
+/** Último corte en el formato del archivo histórico (CSV por distrito y país), para armar la línea base de la vuelta siguiente. */
+async function csv(db, id) {
+  const e = eleccion(id), { rows: [u] } = await db.query('SELECT corte FROM cortes_onpe WHERE eleccion = $1 ORDER BY pct_actas DESC, captured_at DESC, id DESC LIMIT 1', [e.id]); if (!u) throw error('Esa elección no tiene cortes guardados', 404);
+  const L = [...u.corte.distritos, ...u.corte.paises].sort((a, b) => (a.ubigeo < b.ubigeo ? -1 : 1)), P = [...new Set(L.flatMap(x => Object.keys(x.votos)))].sort((a, b) => a - b || (a < b ? -1 : 1));
+  return ['ubigeo,' + P.join(','), ...L.map(x => [x.ubigeo, ...P.map(p => x.votos[p] || 0)].join(','))].join('\n') + '\n';
+}
+module.exports = { csv, revisar, guardar, salud };

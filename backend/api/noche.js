@@ -11,6 +11,7 @@ module.exports = db => {
   r.get('/quipu', con(req => quipu.proyeccionActual(db, req.query.eleccion)));
   r.get('/elecciones', con(() => Object.keys(ELECCIONES).map(id => { const { tipo, nombre, fecha, estado, candidatos } = eleccion(id); return { id, tipo, nombre, fecha, estado, candidatos, activa: eleccion().id === id }; })));
   r.get('/onpe/salud', con(req => cortes.salud(db, req.query.eleccion)));
+  r.get('/onpe/resultados/:eleccion.csv', async (req, res) => { try { res.type('text/csv; charset=utf-8').send(await cortes.csv(db, req.params.eleccion)); } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'Error interno' }); } });
   r.post('/admin/cortes', requiereAdmin, con(req => cortes.guardar(db, req.body)));
 
   // Modelo que corrió la noche del 7 de junio de 2026, tal como quedó. Ver backend/model/historico

@@ -25,7 +25,9 @@ function leer(eleccion, dir = DIR) {
 // Exterior: 0.74 (2016) y 0.75 (2026), pero manda la segunda vuelta anterior, que es muy estable: 350, 333 y 309 mil votos. Quipu corrige el total con el % de actas apenas llegan votos.
 const EMITIDOS_A_VALIDOS = { peru: 0.94, exterior: 0.75 };
 // Un país con muchas mesas y casi sin votos es un hueco de la fuente (le pasa a la primera vuelta de 2021), no abstención
-const VOTOS_POR_MESA_EXT = 120, incompleto = f => f.emitidos < 40 * f.mesas;
+const VOTOS_POR_MESA_EXT = 120, incompleto = f => f.mesas > 0 && f.emitidos < 40 * f.mesas;
+// Los cortes propios no traen emitidos: ahí se parte de los válidos (la segunda vuelta tuvo 1.12, 1.21 y 1.10 veces los de la primera)
+const VALIDOS_1A_2A = 1.12;
 const r3 = x => Math.round(x * 1000) / 1000, esPais = u => u[0] === '9';
 const bilateral = (f, a, b) => 100 * f[a] / (f[a] + f[b]);
 
@@ -37,7 +39,7 @@ const bilateral = (f, a, b) => 100 * f[a] / (f[a] + f[b]);
  * @param {string} [q.a_ant], [q.b_ant]  a quién "hereda" cada finalista en la elección anterior
  */
 function armarSegunda(q) {
-  const P = leer(q.primera), Q = q.anterior ? leer(q.anterior) : null, { a, b, a_ant, b_ant } = q;
+  const P = leer(q.primera, q.carpeta), Q = q.anterior ? leer(q.anterior) : null, { a, b, a_ant, b_ant } = q;
   if (!P.partidos.includes(a) || !P.partidos.includes(b)) throw new Error(`Los candidatos ${a} y ${b} no están en ${q.primera}`);
   if (Q && (!Q.partidos.includes(a_ant) || !Q.partidos.includes(b_ant))) throw new Error(`${a_ant} y ${b_ant} no están en ${q.anterior}`);
   const val2 = f => f[a_ant] + f[b_ant];
@@ -50,11 +52,11 @@ function armarSegunda(q) {
     const u = f.ubigeo, g = Q && Q.get(u), hay = g && val2(g) > 0, r1 = f[a] + f[b] > 0 ? bilateral(f, a, b) : cercano('r', u);
     const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : 50 + 0.75 * (r1 - 50);
     if (esPais(u)) {
-      const v = hay ? 0.95 * val2(g) : incompleto(f) ? VOTOS_POR_MESA_EXT * f.mesas : f.emitidos * EMITIDOS_A_VALIDOS.exterior;
+      const v = hay ? 0.95 * val2(g) : incompleto(f) ? VOTOS_POR_MESA_EXT * f.mesas : f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.exterior : f.validos;
       if (v > 0) paises.push({ u, ref: r3(ref), v: Math.round(v * 10) / 10 }); continue;
     }
     if (!REGION[u.slice(0, 2)]) throw new Error('Departamento desconocido: ' + u);
-    const v = f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.peru : hay ? val2(g) : 0;
+    const v = f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.peru : f.validos > 0 ? f.validos * VALIDOS_1A_2A : hay ? val2(g) : 0;
     distritos.push({ u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 });
   }
   return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, distritos, paises };
