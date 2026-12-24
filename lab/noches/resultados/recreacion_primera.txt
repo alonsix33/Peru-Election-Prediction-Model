@@ -1,0 +1,42 @@
+
+2016 (40 órdenes): Keiko 39.86, Kuczynski 21.05, Mendoza 18.74, Barnechea 6.97, García 5.83
+   4.5% | pasa: Keiko 100%, Kuczynski 93%, Mendoza 9%, Barnechea 0%, García 0% | par correcto: crudo 80%, Quipu 93% | llama a los dos 0% | mal 0
+  10.0% | pasa: Keiko 100%, Kuczynski 98%, Mendoza 2%, Barnechea 0%, García 0% | par correcto: crudo 83%, Quipu 98% | llama a los dos 8% | mal 0
+  17.0% | pasa: Keiko 100%, Kuczynski 98%, Mendoza 3%, Barnechea 0%, García 0% | par correcto: crudo 88%, Quipu 98% | llama a los dos 28% | mal 0
+  25.0% | pasa: Keiko 100%, Kuczynski 97%, Mendoza 3%, Barnechea 0%, García 0% | par correcto: crudo 95%, Quipu 100% | llama a los dos 38% | mal 0
+  37.0% | pasa: Keiko 100%, Kuczynski 97%, Mendoza 3%, Barnechea 0%, García 0% | par correcto: crudo 98%, Quipu 100% | llama a los dos 45% | mal 0
+  50.0% | pasa: Keiko 100%, Kuczynski 98%, Mendoza 2%, Barnechea 0%, García 0% | par correcto: crudo 98%, Quipu 100% | llama a los dos 48% | mal 0
+  65.0% | pasa: Keiko 100%, Kuczynski 99%, Mendoza 1%, Barnechea 0%, García 0% | par correcto: crudo 98%, Quipu 100% | llama a los dos 65% | mal 0
+  80.0% | pasa: Keiko 100%, Kuczynski 100%, Mendoza 0%, Barnechea 0%, García 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 95% | mal 0
+  90.0% | pasa: Keiko 100%, Kuczynski 100%, Mendoza 0%, Barnechea 0%, García 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+  95.0% | pasa: Keiko 100%, Kuczynski 100%, Mendoza 0%, Barnechea 0%, García 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+  98.0% | pasa: Keiko 100%, Kuczynski 100%, Mendoza 0%, Barnechea 0%, García 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+ 100.0% | pasa: Keiko 100%, Kuczynski 100%, Mendoza 0%, Barnechea 0%, García 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+
+2021 (40 órdenes): Castillo 20.14, Keiko 13.33, De Soto 11.23, López Aliaga 11.23, Lescano 9.31
+   4.5% | pasa: Castillo 100%, Keiko 77%, De Soto 10%, López Aliaga 14%, Lescano 0% | par correcto: crudo 35%, Quipu 100% | llama a los dos 0% | mal 0
+  10.0% | pasa: Castillo 100%, Keiko 88%, De Soto 4%, López Aliaga 7%, Lescano 0% | par correcto: crudo 43%, Quipu 100% | llama a los dos 0% | mal 0
+  17.0% | pasa: Castillo 100%, Keiko 93%, De Soto 3%, López Aliaga 5%, Lescano 0% | par correcto: crudo 48%, Quipu 100% | llama a los dos 0% | mal 0
+  25.0% | pasa: Castillo 100%, Keiko 96%, De Soto 2%, López Aliaga 2%, Lescano 0% | par correcto: crudo 45%, Quipu 100% | llama a los dos 5% | mal 0
+  37.0% | pasa: Castillo 100%, Keiko 98%, De Soto 1%, López Aliaga 1%, Lescano 0% | par correcto: crudo 53%, Quipu 100% | llama a los dos 57% | mal 0
+  50.0% | pasa: Castillo 100%, Keiko 99%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 68%, Quipu 100% | llama a los dos 90% | mal 0
+  65.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 93%, Quipu 100% | llama a los dos 100% | mal 0
+  80.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+  90.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+  95.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+  98.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+ 100.0% | pasa: Castillo 100%, Keiko 100%, De Soto 0%, López Aliaga 0%, Lescano 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0
+
+2026 (40 órdenes): Keiko 17.18, Sánchez 12.03, López Aliaga 11.9, Nieto 10.97, Belmont 10.14
+   4.5% | pasa: Keiko 100%, Sánchez 20%, López Aliaga 31%, Nieto 39%, Belmont 12% | par correcto: crudo 10%, Quipu 13% | llama a los dos 0% | mal 0
+  10.0% | pasa: Keiko 100%, Sánchez 16%, López Aliaga 37%, Nieto 41%, Belmont 4% | par correcto: crudo 13%, Quipu 3% | llama a los dos 0% | mal 0
+  17.0% | pasa: Keiko 100%, Sánchez 23%, López Aliaga 43%, Nieto 32%, Belmont 2% | par correcto: crudo 15%, Quipu 8% | llama a los dos 0% | mal 0
+  25.0% | pasa: Keiko 100%, Sánchez 31%, López Aliaga 43%, Nieto 27%, Belmont 1% | par correcto: crudo 18%, Quipu 10% | llama a los dos 0% | mal 0
+  37.0% | pasa: Keiko 100%, Sánchez 35%, López Aliaga 46%, Nieto 17%, Belmont 0% | par correcto: crudo 23%, Quipu 13% | llama a los dos 0% | mal 0
+  50.0% | pasa: Keiko 100%, Sánchez 39%, López Aliaga 52%, Nieto 9%, Belmont 0% | par correcto: crudo 23%, Quipu 18% | llama a los dos 0% | mal 0
+  65.0% | pasa: Keiko 100%, Sánchez 41%, López Aliaga 56%, Nieto 4%, Belmont 0% | par correcto: crudo 23%, Quipu 25% | llama a los dos 0% | mal 0
+  80.0% | pasa: Keiko 100%, Sánchez 40%, López Aliaga 60%, Nieto 0%, Belmont 0% | par correcto: crudo 23%, Quipu 25% | llama a los dos 0% | mal 0
+  90.0% | pasa: Keiko 100%, Sánchez 42%, López Aliaga 58%, Nieto 0%, Belmont 0% | par correcto: crudo 23%, Quipu 25% | llama a los dos 0% | mal 0
+  95.0% | pasa: Keiko 100%, Sánchez 52%, López Aliaga 48%, Nieto 0%, Belmont 0% | par correcto: crudo 25%, Quipu 57% | llama a los dos 0% | mal 0
+  98.0% | pasa: Keiko 100%, Sánchez 82%, López Aliaga 19%, Nieto 0%, Belmont 0% | par correcto: crudo 45%, Quipu 100% | llama a los dos 0% | mal 0
+ 100.0% | pasa: Keiko 100%, Sánchez 100%, López Aliaga 0%, Nieto 0%, Belmont 0% | par correcto: crudo 100%, Quipu 100% | llama a los dos 100% | mal 0

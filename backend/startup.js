@@ -11,6 +11,9 @@ const db = require('./db');
  * Si existen, agrega columnas nuevas (trigger, runoff_json) si faltan.
  */
 async function autoMigrate() {
+  // Primero lo de la noche electoral: no depende de nada más y tiene que existir aunque falle el resto
+  await db.query(fs.readFileSync(path.join(__dirname, 'db', 'cortes_onpe.sql'), 'utf8'));
+
   const { rows } = await db.query(`
     SELECT COUNT(*) FROM information_schema.tables
     WHERE table_schema = 'public' AND table_name = 'polls'
@@ -24,7 +27,6 @@ async function autoMigrate() {
     const seedSql = fs.readFileSync(path.join(__dirname, 'db', 'seed.sql'), 'utf8');
     await db.query(seedSql);
     console.log('   ✅ seed.sql ejecutado');
-    return true;
   }
 
   // Migrar columnas nuevas si faltan

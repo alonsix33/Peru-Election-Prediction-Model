@@ -1,0 +1,33 @@
+PRUEBA A CIEGAS: 1200 noches nuevas
+ antes   dentro del margen de 95%: 99.5%, de 99%: 99.9%, error real/declarado 0.57
+ ahora   dentro del margen de 95%: 97.7%, de 99%: 99.5%, error real/declarado 0.84
+   noches 7J         dentro del margen de 95%: 99.2%, de 99%: 99.9%, error real/declarado 0.73
+   noches azar       dentro del margen de 95%: 98.2%, de 99%: 99.7%, error real/declarado 0.82
+   noches regional   dentro del margen de 95%: 95.4%, de 99%: 98.7%, error real/declarado 0.95
+                                   equivocadas   menos de 0.5      0.5 a 1        1 a 2        2 a 4        4 a 8     más de 8
+hoy: 95%                              3 de 1200        98% [3]      94% [0]      82% [0]      56% [0]      38% [0]      32% [0]
+dinámica: 98%, avance 1               8 de 1200        97% [8]      88% [0]      62% [0]      38% [0]      26% [0]      22% [0]
+dinámica: 99%, avance 1               2 de 1200        98% [2]      92% [0]      76% [0]      42% [0]      26% [0]      22% [0]
+dinámica: 99.5%, avance 1             1 de 1200        98% [1]      92% [0]      80% [0]      48% [0]      26% [0]      24% [0]
+dinámica: 99.9%, avance 1             0 de 1200        99% [0]      96% [0]      84% [0]      56% [0]      30% [0]      24% [0]
+
+noches como la del 7 de junio
+hoy: 95%                               0 de 319        98% [0]      90% [0]      80% [0]      52% [0]      20% [0]      20% [0]
+dinámica: 98%, avance 1                0 de 319        96% [0]      82% [0]      42% [0]      10% [0]       8% [0]       8% [0]
+dinámica: 99%, avance 1                0 de 319        97% [0]      84% [0]      50% [0]      16% [0]       8% [0]       8% [0]
+dinámica: 99.5%, avance 1              0 de 319        97% [0]      88% [0]      60% [0]      20% [0]       8% [0]       8% [0]
+dinámica: 99.9%, avance 1              0 de 319        98% [0]      90% [0]      74% [0]      28% [0]       8% [0]       8% [0]
+
+llegada al azar
+hoy: 95%                               2 de 568        99% [2]      94% [0]      84% [0]      54% [0]      46% [0]      44% [0]
+dinámica: 98%, avance 1                3 de 568        98% [3]      90% [0]      72% [0]      44% [0]      32% [0]      26% [0]
+dinámica: 99%, avance 1                1 de 568        99% [1]      92% [0]      80% [0]      48% [0]      32% [0]      26% [0]
+dinámica: 99.5%, avance 1              0 de 568        99% [0]      94% [0]      82% [0]      52% [0]      32% [0]      28% [0]
+dinámica: 99.9%, avance 1              0 de 568        99% [0]      96% [0]      88% [0]      62% [0]      34% [0]      28% [0]
+
+llegada por regiones
+hoy: 95%                               1 de 313        99% [1]      96% [0]      88% [0]      58% [0]      42% [0]      40% [0]
+dinámica: 98%, avance 1                5 de 313        98% [5]      92% [0]      78% [0]      40% [0]      32% [0]      30% [0]
+dinámica: 99%, avance 1                1 de 313        99% [1]      92% [0]      80% [0]      44% [0]      32% [0]      30% [0]
+dinámica: 99.5%, avance 1              1 de 313        99% [1]      96% [0]      82% [0]      54% [0]      32% [0]      30% [0]
+dinámica: 99.9%, avance 1              0 de 313        99% [0]      97% [0]      90% [0]      58% [0]      36% [0]      30% [0]

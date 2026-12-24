@@ -1,5 +1,6 @@
 const TABS = [
   { id: 'live', label: '7J · Resultados', highlight: true },
+  { id: 'quipu', label: 'Quipu 5.6' },
   { id: 'dashboard', label: 'Dashboard' },
   // { id: 'primera', label: 'Primera Vuelta' },  // hidden for R2 sharing
   { id: 'segunda', label: 'Segunda Vuelta' },

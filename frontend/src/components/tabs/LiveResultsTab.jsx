@@ -57,7 +57,7 @@ const DEMO_DEPTS = {
 };
 
 // ─── StatusBar ────────────────────────────────────────────────
-function StatusBar({ pct_actas, snapshot_ts, isDemo, shiftGranularity }) {
+function StatusBar({ pct_actas, snapshot_ts, isDemo, shiftGranularity, cerrada }) {
   const ts = snapshot_ts
     ? new Date(snapshot_ts).toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit' })
     : null;
@@ -76,7 +76,7 @@ function StatusBar({ pct_actas, snapshot_ts, isDemo, shiftGranularity }) {
     }}>
       <span style={{ fontWeight: 700, color: isDemo ? '#92400E' : '#15803D', display: 'flex', alignItems: 'center', gap: 5 }}>
         {isDemo ? 'DEMO · Datos R1 2026' : (
-          <><span style={{ width: 7, height: 7, borderRadius: '50%', background: '#16A34A', display: 'inline-block' }} />EN VIVO</>
+          <><span style={{ width: 7, height: 7, borderRadius: '50%', background: '#16A34A', display: 'inline-block' }} />{cerrada ? 'CONTEO TERMINADO' : 'EN VIVO'}</>
         )}
       </span>
       {pct_actas != null && (
@@ -85,13 +85,13 @@ function StatusBar({ pct_actas, snapshot_ts, isDemo, shiftGranularity }) {
           <span style={{ color: '#1C1917', fontWeight: 600 }}>{pct_actas.toFixed(1)}% de actas procesadas</span>
         </>
       )}
-      {ts && (
+      {ts && !cerrada && (
         <>
           <span style={{ color: '#D4CEC8' }}>·</span>
           <span style={{ color: '#78716C' }}>Último snapshot: {ts} PET</span>
         </>
       )}
-      {granLabel && (
+      {granLabel && !cerrada && (
         <>
           <span style={{ color: '#D4CEC8' }}>·</span>
           <span style={{
@@ -110,7 +110,7 @@ function StatusBar({ pct_actas, snapshot_ts, isDemo, shiftGranularity }) {
 }
 
 // ─── Candidate summary cards ──────────────────────────────────
-function CandidateCards({ kf_r2_share, proj_kf_r2_share, ci_low, ci_high, kf_votos, rsp_votos, isDemo }) {
+function CandidateCards({ kf_r2_share, proj_kf_r2_share, ci_low, ci_high, kf_votos, rsp_votos, isDemo, cerrada }) {
   const rsp_r2_share  = kf_r2_share  != null ? 100 - kf_r2_share  : null;
   const proj_rsp      = proj_kf_r2_share != null ? 100 - proj_kf_r2_share : null;
   const kfLeads       = (proj_kf_r2_share ?? kf_r2_share) >= 50;
@@ -133,7 +133,7 @@ function CandidateCards({ kf_r2_share, proj_kf_r2_share, ci_low, ci_high, kf_vot
             background: color + '15', color, borderRadius: 20,
             padding: '2px 8px', fontSize: 10, fontWeight: 700,
           }}>
-            VA GANANDO
+            {cerrada ? 'GANÓ' : 'VA GANANDO'}
           </div>
         )}
         <div style={{ color: '#8C877F', fontSize: 11, marginBottom: 4 }}>{name}</div>
@@ -143,12 +143,12 @@ function CandidateCards({ kf_r2_share, proj_kf_r2_share, ci_low, ci_high, kf_vot
           {primary != null ? primary.toFixed(2) + '%' : '—'}
         </div>
         <div style={{ color: '#A8A29E', fontSize: 11, marginTop: 3 }}>
-          {proj != null ? 'Proyectado al 100% de actas' : (isDemo ? 'votos válidos (baseline R1)' : 'votos válidos contabilizados')}
+          {cerrada ? 'Resultado final de ONPE' : proj != null ? 'Proyectado al 100% de actas' : (isDemo ? 'votos válidos (baseline R1)' : 'votos válidos contabilizados')}
         </div>
 
-        {isLeader && ci_low != null && !isDemo && (
+        {isLeader && ci_low != null && !isDemo && !cerrada && (
           <div style={{ color: '#A8A29E', fontSize: 10, marginTop: 4 }}>
-            CI 90%: [{ci_low.toFixed(1)}, {ci_high.toFixed(1)}]
+            Margen de 95%: [{ci_low.toFixed(1)}, {ci_high.toFixed(1)}]
           </div>
         )}
 
@@ -770,10 +770,10 @@ export default function LiveResultsTab({ predictions }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <h2 style={{ color: '#1C1917', fontSize: 20, fontWeight: 700, margin: '0 0 6px' }}>
-          Resultados en Vivo · 7 de junio de 2026
+          {liveData?.cerrada ? 'Resultados' : 'Resultados en vivo'} · 7 de junio de 2026
         </h2>
         <p style={{ color: '#78716C', fontSize: 14, margin: 0, lineHeight: 1.5 }}>
-          Proyección a 100% de actas en tiempo real. Nueva data cada ~10 minutos durante el conteo.
+          {liveData?.cerrada ? 'Conteo terminado, con 100% de actas. La evolución muestra lo que habría proyectado Quipu 5.6 en cada corte.' : 'Proyección a 100% de actas en tiempo real, con Quipu 5.6.'}
         </p>
       </div>
 
@@ -782,6 +782,7 @@ export default function LiveResultsTab({ predictions }) {
         snapshot_ts={liveData?.snapshot_ts}
         isDemo={isDemo}
         shiftGranularity={isLive ? shiftGranularity : null}
+        cerrada={!!liveData?.cerrada}
       />
 
       <CandidateCards
@@ -792,6 +793,7 @@ export default function LiveResultsTab({ predictions }) {
         kf_votos={data?.kf_votos}
         rsp_votos={data?.rsp_votos}
         isDemo={isDemo}
+        cerrada={!!liveData?.cerrada}
       />
 
       {isLive && (
@@ -803,12 +805,12 @@ export default function LiveResultsTab({ predictions }) {
 
       <div style={{ background: '#FFFFFF', border: '1px solid #E5E0D8', borderRadius: 14, padding: '24px 16px 20px' }}>
         <div style={{ color: '#8C877F', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', textAlign: 'center', marginBottom: 4 }}>
-          {isDemo ? 'Proyección pre-electoral · Modelo R2' : 'Proyección a 100% · Conteo en vivo'}
+          {isDemo ? 'Proyección pre-electoral · Modelo R2' : liveData?.cerrada ? 'Resultado final' : 'Proyección a 100% · Conteo en vivo'}
         </div>
         <WinProbabilityNeedle keiko={needleKeiko} sanchez={needleSanchez} />
       </div>
 
-      <ElectionNightEvolutionChart history={isLive ? liveData?.history : null} />
+      <ElectionNightEvolutionChart history={isLive ? liveData?.history : null} historyJunio={isLive ? liveData?.history_junio : null} />
 
       <VoteBars
         total={isLive ? liveData?.national : DEMO.national}

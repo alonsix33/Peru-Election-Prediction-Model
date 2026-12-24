@@ -1,19 +1,27 @@
 {
   "name": "peru-election-model-2026",
   "version": "1.0.0",
-  "description": "Modelo de predicción electoral Perú 2026 — primera vuelta 12 abril",
+  "description": "Quipu 5.6: proyección de la noche electoral del Perú, y modelo de encuestas 2026",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:schema": "psql $DATABASE_URL -f db/schema.sql",
     "db:seed": "psql $DATABASE_URL -f db/seed.sql",
-    "db:reset": "psql $DATABASE_URL -f db/schema.sql && psql $DATABASE_URL -f db/seed.sql"
+    "db:reset": "psql $DATABASE_URL -f db/schema.sql && psql $DATABASE_URL -f db/seed.sql",
+    "backtest": "node ../scripts/pruebas/quipu.js",
+    "test": "node ../scripts/pruebas/todas.js",
+    "ensayo": "node ../scripts/noche/ensayo_noche.js"
   },
   "engines": {
     "node": ">=18"
   },
-  "keywords": ["peru", "election", "prediction", "polymarket"],
+  "keywords": [
+    "peru",
+    "election",
+    "prediction",
+    "polymarket"
+  ],
   "author": "Alonso + Claude",
   "license": "ISC",
   "dependencies": {

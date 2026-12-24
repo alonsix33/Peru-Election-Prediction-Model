@@ -20,8 +20,10 @@ const TIME_WINDOWS = [
   { label: '1h',   value: 1    },
 ];
 
-export default function ElectionNightEvolutionChart({ history }) {
+export default function ElectionNightEvolutionChart({ history: quipu, historyJunio }) {
   const [timeWindow, setTimeWindow] = useState(null);
+  const [modelo, setModelo] = useState('quipu');
+  const history = modelo === 'junio' && historyJunio?.length ? historyJunio : quipu;
 
   const filtered = useMemo(() => {
     if (!history?.length) return history;
@@ -225,13 +227,24 @@ export default function ElectionNightEvolutionChart({ history }) {
       borderRadius: 14,
       padding: '20px 16px 16px',
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
         <div style={{
           color: '#8C877F', fontSize: 11,
           textTransform: 'uppercase', letterSpacing: '0.06em',
         }}>
           Evolución del conteo · Observado vs Proyectado
         </div>
+        {historyJunio?.length > 0 && (
+          <div role="group" aria-label="Modelo" style={{ display: 'flex', background: '#F7F4EF', borderRadius: 8, padding: 3, gap: 2 }}>
+            {[['quipu', 'Quipu 5.6'], ['junio', 'Modelo de junio']].map(([id, t]) => (
+              <button key={id} onClick={() => setModelo(id)} aria-pressed={modelo === id} style={{
+                background: modelo === id ? '#FFFFFF' : 'transparent', border: 'none', borderRadius: 6, cursor: 'pointer',
+                padding: '4px 10px', fontSize: 11, fontWeight: modelo === id ? 600 : 400, color: modelo === id ? '#1C1917' : '#78716C',
+                boxShadow: modelo === id ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+              }}>{t}</button>
+            ))}
+          </div>
+        )}
         <div style={{ display: 'flex', background: '#F7F4EF', borderRadius: 8, padding: 3, gap: 2 }}>
           {TIME_WINDOWS.map(({ label, value }) => {
             const active = timeWindow === value;
