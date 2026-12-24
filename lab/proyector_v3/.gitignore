@@ -1,0 +1,5 @@
+data/*.pkl
+data/twinfeed.json
+data/realfeed.json
+data/cur*.json
+__pycache__/

@@ -1,0 +1,2 @@
+const {project}=require('../../backend/model/electionNightProjector.js');const L=JSON.parse(require('fs').readFileSync(__dirname+'/data/realfeed.json'));
+require('fs').writeFileSync(__dirname+'/data/curreal.json',JSON.stringify(L.map(s=>{const r=project({...s,pct_actas:+s.pct_actas});return {P:+s.pct_actas,m:r.projected.kf_r2_share,lo:r.projected.ci_95.lo,hi:r.projected.ci_95.hi,pw:r.projected.prob_kf_win,g:r.shift_granularity}})))
