@@ -8,7 +8,9 @@
     "dev": "node --watch server.js",
     "db:schema": "psql $DATABASE_URL -f db/schema.sql",
     "db:seed": "psql $DATABASE_URL -f db/seed.sql",
-    "db:reset": "psql $DATABASE_URL -f db/schema.sql && psql $DATABASE_URL -f db/seed.sql"
+    "db:reset": "psql $DATABASE_URL -f db/schema.sql && psql $DATABASE_URL -f db/seed.sql",
+    "backtest": "node ../scripts/test_projector_v3.js",
+    "test": "node ../scripts/test_projector_v3.js && node ../scripts/test_servicio_v3.js && node ../scripts/test_bookmarklet.js"
   },
   "engines": {
     "node": ">=18"

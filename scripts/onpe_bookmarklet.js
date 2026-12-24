@@ -282,6 +282,40 @@ async function g(path) {
   } catch { return null; }
 }
 
+// Como g(), pero distingue "no hay datos" (null) de "la consulta falló" (FALLO), para poder reintentar.
+const FALLO = Symbol('fallo');
+async function gEstricto(path) {
+  try {
+    const r = await fetch(`${BASE}/${path}`, { signal: AbortSignal.timeout(15000) });
+    if (r.status === 204) return null;
+    if (!r.ok) return FALLO;
+    const text = await r.text();
+    if (text.trimStart().startsWith('<')) return FALLO;
+    const j = JSON.parse(text);
+    return j?.data ?? j;
+  } catch { return FALLO; }
+}
+
+// Recorre un catálogo completo y reintenta SOLO lo que falló, cada vez más despacio.
+// En junio de 2026 ONPE frenaba tras ~1,500 consultas y, con orden fijo, se perdían siempre los
+// departamentos del final (Puno, San Martín, Tacna, Tumbes, Callao, Ucayali): 54 de 127 cortes.
+// Por eso el punto de partida rota en cada corte: si algo se pierde, no es siempre lo mismo.
+async function recorrer(catalogo, consulta, limite, nombre) {
+  const ini = Math.floor(Math.random() * catalogo.length);
+  let pend = [...catalogo.slice(ini), ...catalogo.slice(0, ini)];
+  const out = [];
+  for (const [lim, espera] of [[limite, 0], [Math.ceil(limite / 3), 1500], [4, 4000]]) {
+    if (!pend.length) break;
+    if (espera) await new Promise(ok => setTimeout(ok, espera));
+    const res = await pAll(pend, consulta, lim);
+    const fallaron = [];
+    res.forEach((r, i) => { if (r === FALLO) fallaron.push(pend[i]); else if (r) out.push(r); });
+    pend = fallaron;
+  }
+  if (pend.length) console.warn(`⚠️  ${nombre}: ${pend.length} de ${catalogo.length} siguen sin responder tras 3 intentos`);
+  return out;
+}
+
 function extractPair(arr) {
   if (!Array.isArray(arr) || !arr.length) return null;
   const kf  = arr.find(c => c.codigoAgrupacionPolitica === 8)
@@ -369,35 +403,35 @@ async function fetchDepartamentos() {
 }
 
 async function fetchProvincias() {
-  const results = await pAll(PROV_CATALOG, async ([deptUbigeo, provUbigeo]) => {
-    const data = await g(
+  return recorrer(PROV_CATALOG, async ([deptUbigeo, provUbigeo]) => {
+    const data = await gEstricto(
       `resumen-general/participantes?idEleccion=${ID_ELECCION}` +
       `&idAmbitoGeografico=${AMBITO_NAC}&tipoFiltro=ubigeo_nivel_02` +
       `&idUbigeoDepartamento=${deptUbigeo}&idUbigeoProvincia=${provUbigeo}`
     );
+    if (data === FALLO) return FALLO;
     const pair = extractPair(data);
     if (!pair) return null;
     if ((pair.keiko_votos + pair.sanchez_votos) === 0) return null;
     return { ubigeo: provUbigeo, deptUbigeo, ...pair };
-  }, 20);
-  return results.filter(Boolean);
+  }, 20, 'provincias');
 }
 
 async function fetchDistritos() {
-  const results = await pAll(DIST_CATALOG, async distUbigeo => {
+  return recorrer(DIST_CATALOG, async distUbigeo => {
     const deptUbigeo = distUbigeo.slice(0, 2) + '0000';
     const provUbigeo = distUbigeo.slice(0, 4) + '00';
-    const data = await g(
+    const data = await gEstricto(
       `resumen-general/participantes?idEleccion=${ID_ELECCION}` +
       `&idAmbitoGeografico=${AMBITO_NAC}&tipoFiltro=ubigeo_nivel_03` +
       `&idUbigeoDepartamento=${deptUbigeo}&idUbigeoProvincia=${provUbigeo}&idUbigeoDistrito=${distUbigeo}`
     );
+    if (data === FALLO) return FALLO;
     const pair = extractPair(data);
     if (!pair) return null;
     if ((pair.keiko_votos + pair.sanchez_votos) === 0) return null;
     return { ubigeo: distUbigeo, ...pair };
-  }, 25);
-  return results.filter(Boolean);
+  }, 25, 'distritos');
 }
 
 async function fetchExtranjero() {
@@ -522,7 +556,10 @@ async function buildSnapshot() {
   };
 }
 
+let _enCurso = false;
 async function poll() {
+  if (_enCurso) { console.warn('⏭️  El corte anterior sigue en curso; se salta este'); return; }
+  _enCurso = true;
   const t0 = Date.now();
   console.log(`🗳️  ONPE fetch start ${new Date().toLocaleTimeString('es-PE')}`);
   try {
@@ -562,6 +599,8 @@ async function poll() {
     }
   } catch (err) {
     console.error('❌ Poll error:', err.message);
+  } finally {
+    _enCurso = false;
   }
 }
 
@@ -586,6 +625,9 @@ startONPE();
 
 /*
  * ── BOOKMARKLET ONE-LINER ──────────────────────────────────────────
+ * ⚠️  DESACTUALIZADO, NO USAR: su catálogo tiene 1,518 distritos (le faltan 7 departamentos) y no
+ *     reintenta. Pegar este archivo completo en la consola del navegador.
+ *
  * Create a browser bookmark with this as the URL (replace CONFIG values first).
  * Clicking it while on resultadoelectoral.onpe.gob.pe starts auto-polling.
  * Includes dept + province + district (1886) + exterior + 77 países fetching.

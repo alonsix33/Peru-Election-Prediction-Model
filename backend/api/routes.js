@@ -949,6 +949,22 @@ router.get('/onpe/projection', async (req, res) => {
   }
 });
 
+// ─── GET /api/onpe/projection-v3 ─────────────────────────────
+// Proyector v3 en paralelo al actual, para compararlos. Solo lectura: recorre los cortes guardados
+// en orden y mantiene en memoria lo aprendido. No reemplaza a /live-projection.
+router.get('/onpe/projection-v3', async (req, res) => {
+  try {
+    const phase = electoralPhase();
+    if (phase === 'pre_veda' || phase === 'veda') return res.json({ status: 'pre_election' });
+    const { proyeccionActual } = require('../services/projectionV3');
+    res.json(await proyeccionActual(db));
+  } catch (err) {
+    if (err.code === '42P01') return res.json({ status: 'pre_election' });
+    await handleError('DB_CONNECTION_FAILED', { module: 'api/onpe/projection-v3' }, err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 // ─── GET /api/live-projection ────────────────────────────────
 // Frontend-facing adapter that transforms /api/onpe/projection output
 // into the flat shape the LiveResultsTab expects.

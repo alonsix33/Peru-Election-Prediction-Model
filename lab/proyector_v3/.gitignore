@@ -3,3 +3,4 @@ data/twinfeed.json
 data/realfeed.json
 data/cur*.json
 __pycache__/
+data/*.txt
