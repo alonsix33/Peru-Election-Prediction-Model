@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo piensa el proyector</title>
+<meta name="claude:search" content="Explicación interactiva de un modelo de proyección electoral de la segunda vuelta 2026 del Perú: en qué falló el anterior, cómo razona el nuevo distrito por distrito, y qué falta para usarlo en 2031, en primera y segunda vuelta. Con gráficos que se mueven, un distrito a elegir y datos reales de ONPE. Explicador, didáctico, noche electoral, modelo estadístico.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181a);--ink:light-dark(#14181a,#f2f1ed);--sub:light-dark(#545c60,#aab2b4);--vac:light-dark(#e8e5de,#2a3134);--lin:light-dark(#d6d2c8,#3a4347);--k:light-dark(#e4570a,#e8662a);--s:light-dark(#0081a3,#1a9aa6);--kt:light-dark(#b03f00,#ff9a66);--st:light-dark(#00647f,#5cc9d3);--pan:light-dark(#f4f2ec,#1c2225)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+section{padding:clamp(34px,5vw,76px) max(16px,4vw)}section>*{max-width:1180px;margin-inline:auto}
+h1,h2{font-stretch:118%;font-weight:750;line-height:1.06;letter-spacing:-.015em;margin:0 auto;text-wrap:balance}
+h1{font-size:clamp(33px,5.2vw,54px)}h2{font-size:clamp(27px,3.7vw,42px)}h3{font-size:21px;font-weight:700;margin:0;line-height:1.25;text-wrap:balance}
+p{margin:0;max-width:64ch;text-wrap:pretty}section>p{margin-top:14px}p+p{margin-top:10px}.sub{color:var(--sub)}.chico{font-size:15px}
+.pan{background:var(--pan)}.osc{background:var(--ink);color:var(--bg)}.osc .sub{color:inherit;opacity:.82}
+button,select,input{font:inherit;color:inherit}button,select{min-height:44px;border:1px solid var(--lin);background:var(--bg);border-radius:8px;padding:0 15px;cursor:pointer;transition:background .15s,transform .12s}
+button:hover{background:var(--pan)}button:active{transform:scale(.97)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:650}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}.ops{display:flex;gap:8px;flex-wrap:wrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,4vw,64px);align-items:center;margin-top:28px}.dos.inv{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+svg,canvas{display:block;width:100%}svg text{font:14px Archivo,sans-serif;fill:var(--sub)}svg .f{font-weight:650;fill:var(--ink)}
+/* tira y afloja */
+#tira{margin-top:26px;display:grid;gap:8px}.cu{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:6px 22px;align-items:center;padding:8px 0;border-top:1px solid var(--lin)}
+.cu>div:first-child b{display:block;line-height:1.25}.riel{position:relative;height:38px}.riel::before{content:'';position:absolute;left:var(--c);top:-9px;bottom:-9px;width:2px;background:var(--ink)}
+.riel i{position:absolute;top:6px;height:26px;border-radius:3px;transition:left .45s cubic-bezier(.2,.7,.2,1),width .45s cubic-bezier(.2,.7,.2,1);background:var(--k)}.riel i.n{background:var(--s)}.riel span{position:absolute;top:7px;font-weight:700;white-space:nowrap;transition:left .45s cubic-bezier(.2,.7,.2,1)}
+.cu.tot{border-top:2px solid var(--ink)}.cu.tot i{background:var(--ink)!important}
+.enc{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:22px;font-size:15px;font-weight:650}.enc div{display:flex;justify-content:space-between}
+/* cuenta de un distrito */
+#cuenta{display:grid;gap:0;margin-top:16px}.pa{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:6px 20px;align-items:center;border-top:1px solid var(--lin);padding:7px 0}.pa b{line-height:1.25}
+.pista{position:relative;height:30px}.pista i{position:absolute;top:9px;height:12px;border-radius:3px;background:var(--sub);transition:left .5s,width .5s}.pista u{position:absolute;top:2px;width:3px;height:26px;background:var(--ink);transition:left .5s}.pista span{position:absolute;top:2px;font-weight:650;white-space:nowrap;transition:left .5s;padding-inline:9px}
+.pa.fin{border-top:2px solid var(--ink)}.pa.fin u{background:var(--s);width:5px}
+.gran{font-size:clamp(42px,5.4vw,66px);font-weight:780;font-stretch:116%;line-height:1.05;letter-spacing:-.03em;display:block;margin-bottom:10px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px;margin-top:24px}.mini svg{height:170px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:18px}th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--lin);vertical-align:top}thead th{border:0;color:var(--sub);font-weight:500}td.c,th.c{text-align:center;padding-inline:4px}
+.ok,.no{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}.ok{background:var(--ink)}
+.scroll{overflow-x:auto}.fases{display:grid;gap:0;margin-top:26px}.fase{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 32px;padding:20px 0;border-top:2px solid var(--ink)}.fase ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}.fase li b{display:block}.fase li{max-width:70ch}
+.mar{display:grid;gap:3px;margin-top:20px}.mar div{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15.5px}.mar i{display:block;height:20px;border-radius:3px;background:var(--ink);margin-inline:auto}
+a{color:var(--st);text-underline-offset:3px}
+@media(max-width:780px){.dos,.dos.inv,.fase{grid-template-columns:minmax(0,1fr)}.dos.inv>:last-child{order:-1}.cu,.enc{grid-template-columns:minmax(0,1fr)}.enc>span{display:none}.pa{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>El modelo anterior tenía errores que se tapaban entre sí</h1>
+  <p class="sub">Desarmé el proyector de junio corte por corte y corregí una causa a la vez con el resultado ya conocido. Mueve la barra: cada fila es cuánto empujaba esa causa, en puntos.</p>
+  <div style="margin-top:22px"><label for="rc"><b id="lc"></b></label><input type="range" id="rc" min="0" max="7" value="0"></div>
+  <div class="enc"><span></span><div><span style="color:var(--st)">a favor de Sánchez</span><span style="color:var(--kt)">a favor de Keiko</span></div></div>
+  <div id="tira"></div>
+  <p id="tc" style="margin-top:18px;min-height:4.8em"></p>
+</section>
+
+<section class="pan">
+  <h2>Partía de una foto que no servía</h2>
+  <div class="dos inv">
+    <div><canvas id="nube" style="height:min(74vw,480px)" role="img" aria-label="Cada punto es un distrito: referencia usada contra resultado real de segunda vuelta 2026"></canvas></div>
+    <div>
+      <div class="ops" role="group" aria-label="Referencia"><button id="ba" aria-pressed="true">Primera vuelta 2026</button><button id="bb" aria-pressed="false">Segunda vuelta 2021</button></div>
+      <span class="gran" id="gd" style="margin-top:18px"></span>
+      <p id="td" style="min-height:11em"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Creía que lo contado se parecía a lo que faltaba</h2>
+  <p>El plan de junio esperaba que Lima reportara primero. No pasó: con 16.9% del país contado, Lima iba en 11.6% y Tacna en 49.6%. El sesgo estaba en otro lado, dentro de cada departamento, donde la ciudad llega antes que el campo.</p>
+  <div class="mini" id="deps"></div>
+  <p class="sub chico">Voto por Keiko en lo contado (línea) contra el resultado final del departamento (horizontal), según avanzaba el conteo. Datos reales de ONPE.</p>
+</section>
+
+<section class="osc">
+  <h2>El modelo nuevo corrige exámenes</h2>
+  <div class="dos" style="align-items:start">
+    <p style="font-size:19px">Imagina a un profesor que quiere saber el promedio del salón cuando recién entregaron los primeros. El conteo crudo promedia los exámenes que tiene en la mesa. Pero los que terminan antes suelen ser los que mejor van.</p>
+    <div><p>El modelo hace lo que haría un profesor que conoce a sus alumnos. Para cada distrito que falta, mira cómo le fue la última vez, se fija si este examen vino más difícil para su grupo, y anota cuánto duda.</p><p>Son 1,888 distritos y 73 países, cada uno con su propia cuenta. Se resuelve de una sola vez, sin simulaciones ni azar: con los mismos votos siempre da lo mismo.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Así calcula un distrito que todavía no tiene ni un voto</h2>
+  <p>Con 16.9% del país contado. Son los distritos más grandes de cada departamento que seguían en cero.</p>
+  <div class="dos" style="align-items:start;margin-top:20px">
+    <div><label for="sd" class="sub chico">Elige un distrito</label><br><select id="sd" style="width:100%;margin-top:6px"></select>
+      <span class="gran" id="gy" style="margin-top:20px"></span><p id="ty"></p></div>
+    <div id="cuenta"></div>
+  </div>
+  <p style="margin-top:26px" id="te"></p>
+</section>
+
+<section class="pan">
+  <h2>Y así lee uno que va por la mitad</h2>
+  <div class="dos">
+    <div><h3>Pangoa, en Junín: el caso más extremo</h3><p style="margin-top:10px">Con el 8% de sus votos contados, Keiko iba en 71%. Lo primero en llegar fue lo más favorable a ella. Terminó en 39.4%.</p><p>Una foto no alcanza para saberlo: «le falta contar» y «es distinto» se ven igual. Por eso el modelo compara cada corte con el anterior. Si el porcentaje cae a medida que entran votos, aprende cuánto se está adelantando la ciudad, y aplica esa lección en todo el país.</p><p class="sub chico" id="tder"></p></div>
+    <svg id="pang" style="height:340px" role="img" aria-label="Pangoa: voto contado contra proyección del modelo"></svg>
+  </div>
+</section>
+
+<section>
+  <h2>La duda también se calcula</h2>
+  <div class="dos" style="align-items:start">
+    <div><p>El margen crece cuando falta ver una región, cuando lo contado es raro frente a lo que falta, o cuando los datos contradicen al modelo. Con cero votos es de ±18 puntos, y nunca puede ser mayor.</p><p>El modelo anterior daba 96% de probabilidad a Keiko con 4.5% de actas, sobre una proyección que estaba 6 puntos desviada. El nuevo, en ese mismo corte, decía «no sé»: 50.2 con ±3.</p></div>
+    <div><p class="sub chico">Margen del modelo según el porcentaje de actas, el 7 de junio</p><div class="mar" id="mar"></div></div>
+  </div>
+  <h3 style="margin-top:44px">Solo llama la elección si se cumplen las cinco</h3>
+  <div class="scroll"><table id="reg"></table></div>
+  <p class="sub chico" style="margin-top:12px">La noche del 7 de junio, corte por corte. Círculo lleno: se cumple. La última regla es la que tardó, porque la diferencia fue de 0.27 puntos.</p>
+</section>
+
+<section class="pan">
+  <h2>¿Sirve para 2031? Segunda vuelta, sí. Primera, también, con cambios</h2>
+  <div class="dos" style="align-items:start">
+    <div><h3>Segunda vuelta</h3><p style="margin-top:8px">Es para lo que está hecho. Ya guardamos el resultado de 2026 por distrito, que será el historial de los alumnos para 2031. Si llegan dos candidatos sin antecedente, puede partir de la primera vuelta de ese año: en junio, eso costaba cerca de medio punto más de error al inicio y se emparejaba pasado el 60% del conteo.</p></div>
+    <div><h3>Primera vuelta</h3><p style="margin-top:8px">No estaba hecho para eso, así que lo probé con los votos reales de la primera vuelta de 2021, llegando en el orden de junio de 2026 y sin darle ningún historial, que es lo más difícil. Corre una vez por candidato y la pregunta cambia: ya no es quién gana, sino quiénes pasan.</p></div>
+  </div>
+  <svg id="pv" style="height:360px;margin-top:26px" role="img" aria-label="Probabilidad de pasar a segunda vuelta en 2021 según avanza el conteo"></svg>
+  <p id="tpv"></p>
+  <p>En 2026 tiene un límite claro: Sánchez le ganó el segundo lugar a López Aliaga por 21,209 votos, 0.13 puntos. Con 97% contado el margen por candidato todavía es de unos ±0.15, así que un empate de ese tamaño nadie lo puede llamar temprano.</p>
+  <p class="sub chico">Es un prototipo, probado con un solo orden de llegada. Falta examinarlo con miles de noches, como se hizo con la segunda vuelta.</p>
+</section>
+
+<section>
+  <h2>Qué hace falta para ponerlo a trabajar</h2>
+  <div class="fases" id="fases"></div>
+</section>
+<section style="padding-top:0"><p class="sub chico">Votos: ONPE 2021 y 2026; los de 2021, recopilados por J. M. Castagnetto y ronderos.pe. Proyecto independiente, sin vínculo con ONPE ni JNE. Para ver al modelo en acción con órdenes de llegada extremos: <a href="https://claude.ai/artifact/RRwReFMQTLb1fp82JStkGU">Rompe el proyector</a>.</p></section>
+</main>
+<script>
+{
+const D=/*DATOS*/;
+const $=i=>document.getElementById(i),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),sg=x=>Math.abs(x)<.05?'0.0':(x>0?'+':'−')+Math.abs(x).toFixed(1);
+/* 1. Tira y afloja */
+const CA=[['base','Punto de partida equivocado','Tomaba la primera vuelta contando solo a Keiko y Sánchez. En Lima eso daba 84.5% para Keiko; terminó en 63.5%.'],['lleg','Creer que lo contado se parece a lo que falta','En cada departamento llega primero la ciudad, donde a Keiko le va mejor.'],['peso','Lima pesaba menos de lo real',`Medía el tamaño de cada zona con esos mismos dos candidatos: le daba a Lima ${D.pesoLima[0]}% del voto en vez de ${D.pesoLima[1]}%.`],['zda','Las mesas de zonas difíciles, aparte','Proyectaba 4,703 mesas con un porcentaje fijo muy bajo para Keiko.']],ESC=7;
+$('tira').innerHTML=CA.map(([k,t,d])=>`<div class="cu"><div><b>${t}</b><span class="sub chico">${d}</span></div><div class="riel" style="--c:calc(50% - 1px)" data-k="${k}"><i></i><span></span></div></div>`).join('')+`<div class="cu tot"><div><b>Error total del modelo anterior</b><span class="sub chico" id="pr"></span></div><div class="riel" style="--c:calc(50% - 1px)" data-k="tot"><i></i><span></span></div></div>`;
+const REAL=50.135;function tira(){const c=D.causas[+$('rc').value],tot=c.v2-REAL,v={...c,tot};$('lc').textContent=`Con ${c.p.toFixed(1)}% de actas`;$('pr').textContent=`Proyectaba ${c.v2.toFixed(1)}%. El resultado fue 50.1%.`;
+  document.querySelectorAll('.riel').forEach(r=>{const x=v[r.dataset.k],w=Math.abs(x)/ESC*50,i=r.firstChild,s=r.lastChild;i.style.width=Math.max(w,.4)+'%';i.style.left=(x>=0?50:50-w)+'%';i.className=x<0?'n':'';const izq=x<0?w<14:false,der=x>=0&&w>36;s.style.left=x>=0?(der?`calc(${50+w}% - 3.2em)`:`calc(${50+w}% + 8px)`):`calc(${50-w}% - 3em)`;s.style.color=der?'#fff':'';s.textContent=sg(x)});
+  const i=+$('rc').value;$('tc').textContent=i<4?`Los dos primeros sumaban ${sg(c.base+c.lleg)} puntos para Keiko. Los otros dos quitaban ${Math.abs(c.peso+c.zda).toFixed(1)}. Sin ese contrapeso habría proyectado cerca de ${(REAL+c.base+c.lleg).toFixed(0)}%.`:i===4?'A mitad del conteo parecía funcionar muy bien: solo medio punto de error. Pero por dentro seguía 2.6 puntos cargado a un lado y 2.2 al otro. Acertaba porque los errores se cancelaban.':i<7?'La cancelación se iba perdiendo y el error volvió a subir. En estos cortes daba 96% y 99% de probabilidad a Keiko.':'Con 92% contado casi no queda qué proyectar, y las causas desaparecen solas. Desde aquí el modelo anterior también era bueno.'}
+$('rc').oninput=tira;tira();
+/* 2. Nube */
+let modo=0,pos=0,anim;const cv=$('nube'),cx=cv.getContext('2d');
+function nube(){const W=cv.clientWidth,H=cv.clientHeight,q=devicePixelRatio||1;if(!W)return;cv.width=W*q;cv.height=H*q;cx.setTransform(q,0,0,q,0,0);const est=getComputedStyle(cv),col=n=>{cx.canvas.style.color=`var(--${n})`;const c=getComputedStyle(cv).color;cx.canvas.style.color='';return c},ink=col('ink'),sub=col('sub'),lin=col('lin'),ck=col('k'),cs=col('s'),l=40,b=44,t=8,r=8,X=v=>l+(W-l-r)*v/100,Y=v=>t+(H-t-b)*(1-v/100);
+  cx.font='14px Archivo,sans-serif';cx.strokeStyle=lin;cx.fillStyle=sub;cx.lineWidth=1;for(const v of[0,25,50,75,100]){cx.beginPath();cx.moveTo(X(v),Y(0));cx.lineTo(X(v),Y(100));cx.moveTo(X(0),Y(v));cx.lineTo(X(100),Y(v));cx.stroke();cx.textAlign='right';cx.fillText(v,l-7,Y(v)+5);cx.textAlign=v===0?'left':v===100?'right':'center';cx.fillText(v+'%',X(v),H-b+19)}
+  cx.textAlign='center';cx.fillText(modo?'Keiko en la segunda vuelta de 2021':'Keiko en primera vuelta, solo contra Sánchez',X(50),H-4);cx.globalAlpha=.5;for(const[a,c,y,v]of D.puntos){const x=a+(c-a)*pos;cx.fillStyle=y>=50?ck:cs;cx.beginPath();cx.arc(X(x),Y(y),cl(Math.sqrt(v)/42,1.3,11),0,7);cx.fill()}cx.globalAlpha=1;cx.strokeStyle=ink;cx.lineWidth=2;cx.beginPath();cx.moveTo(X(0),Y(0));cx.lineTo(X(100),Y(100));cx.stroke();cx.fillStyle=ink;cx.font='650 14px Archivo,sans-serif';cx.save();cx.translate(X(84),Y(84));cx.rotate(-Math.atan2(Y(0)-Y(100),X(100)-X(0)));cx.textAlign='center';cx.fillText('acierto exacto',0,-12);cx.restore();cx.save();cx.fillStyle=sub;cx.font='14px Archivo,sans-serif';cx.textAlign='left';cx.fillText('Resultado 2026',X(0)+6,Y(100)+15);cx.restore()}
+function ir(m){modo=m;$('ba').setAttribute('aria-pressed',!m);$('bb').setAttribute('aria-pressed',!!m);$('gd').textContent=D.disp[m]+' puntos';$('td').textContent=m?'Es la distancia típica usando la segunda vuelta de 2021, Keiko contra Castillo. Los puntos se pegan a la diagonal: casi cada distrito votó parecido cinco años después. Este es el punto de partida del modelo nuevo.':'Es la distancia típica entre lo que suponía el modelo anterior y lo que pasó. Cada punto es un distrito. Casi todos quedan lejos de la diagonal porque faltaban los votantes de los otros 24 candidatos, que en junio tuvieron que elegir.';
+  cancelAnimationFrame(anim);const a=pos,t0=performance.now(),red=matchMedia('(prefers-reduced-motion:reduce)').matches;const f=t=>{const u=red?1:cl((t-t0)/900,0,1),e=1-(1-u)**3;pos=a+(m-a)*e;nube();if(u<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+$('ba').onclick=()=>ir(0);$('bb').onclick=()=>ir(1);
+/* 3. Departamentos */
+$('deps').innerHTML=D.deptos.map(d=>`<div><h3>${d.n}</h3><p class="sub chico">Empezó en ${d.P[0][1].toFixed(0)}% y terminó en ${d.real.toFixed(0)}%</p><svg></svg></div>`).join('');
+function lineas(){document.querySelectorAll('#deps svg').forEach((s,i)=>{const d=D.deptos[i],W=s.clientWidth,H=s.clientHeight,all=d.P.map(p=>p[1]).concat(d.real),m=(Math.min(...all)+Math.max(...all))/2,lo=m-10,hi=m+10,X=v=>4+(W-46)*v,Y=v=>8+(H-34)*(1-(v-lo)/(hi-lo));if(!W)return;s.innerHTML=`<line x1="4" x2="${W}" y1="${Y(d.real)}" y2="${Y(d.real)}" stroke="var(--s)" stroke-width="1.8"/><path d="${d.P.map((p,j)=>(j?'L':'M')+X(p[0])+' '+Y(p[1])).join('')}" fill="none" stroke="var(--k)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(d.P[0][0])}" cy="${Y(d.P[0][1])}" r="5" fill="var(--k)"/><text x="${X(d.P[0][0])+9}" y="${Y(d.P[0][1])-8}" class="f">${d.P[0][1]}</text><text x="${W}" y="${Y(d.real)+19}" class="f" text-anchor="end">${d.real}</text><text x="4" y="${H-3}">0%</text><text x="${X(1)}" y="${H-3}" text-anchor="end">100% contado</text>`});
+ pang();pvu()}
+/* 4. Cuenta */
+$('sd').innerHTML=D.ejemplos.map((e,i)=>[e,i]).sort((a,b)=>b[0].v-a[0].v).map(([e,i])=>`<option value="${i}">${e.n}, ${e.d}</option>`).join('');
+function cuenta(){const e=D.ejemplos[+$('sd').value],c=e.c,P=[['Cómo votó en 2021',c[0]],['Cambio en distritos de su tipo',c[1]+c[2]],['Cambio en su región',c[3]],['Cambio en su departamento',c[4]],['Cambio en su provincia',c[5]]];let ac=0;const vals=P.map(([t,x],i)=>{const a=ac;ac+=x;return[t,x,a,ac]});const vs=vals.map(v=>v[3]).concat(e.real,e.y),m=(Math.min(...vs)+Math.max(...vs))/2,am=Math.max(5,(Math.max(...vs)-Math.min(...vs))*.75),X=v=>cl((v-(m-am))/(2*am)*100,0,100);
+  $('cuenta').innerHTML=vals.map(([t,x,a,b],i)=>`<div class="pa"><b>${t}</b><div class="pista">${i?`<i style="left:${Math.min(X(a),X(b))}%;width:${Math.abs(X(b)-X(a))}%;background:var(--${x>=0?'k':'s'})"></i>`:''}<u style="left:${X(b)}%"></u><span style="${Math.max(X(b),i?X(a):0)>74?`right:${100-Math.min(X(b),i?X(a):100)}%`:`left:${Math.max(X(b),i?X(a):0)}%`}">${i?sg(x):x.toFixed(1)+'%'}</span></div></div>`).join('')+`<div class="pa fin"><b>Lo que proyectó</b><div class="pista"><u style="left:${X(e.y)}%;background:var(--ink)"></u><span style="${X(e.y)>70?`right:${100-X(e.y)}%`:`left:${X(e.y)}%`}">${e.y.toFixed(1)}%</span></div></div><div class="pa fin" style="border-top:1px solid var(--lin)"><b style="color:var(--st)">Lo que votó de verdad</b><div class="pista"><u style="left:${X(e.real)}%"></u><span style="color:var(--st);${X(e.real)>70?`right:${100-X(e.real)}%`:`left:${X(e.real)}%`}">${e.real.toFixed(1)}%</span></div></div>`;
+  $('gy').textContent=e.y.toFixed(1)+'%';$('ty').textContent=`para Keiko, sin haber visto un voto de ${e.n}. Falló por ${Math.abs(e.y-e.real).toFixed(1)} puntos.`}
+$('sd').onchange=cuenta;$('sd').value=D.ejemplos.findIndex(e=>e.n==='Tambo Grande');cuenta();{const q=D.error.find(x=>x[0]===16.91);$('te').textContent=`No siempre acierta tan fino. En ese corte había ${q[1].toLocaleString('en-US')} distritos sin ningún voto, y el error típico fue de ${q[2]} puntos. Como unos fallan hacia arriba y otros hacia abajo, al sumarlos el error del país es mucho menor: 0.1 a 0.4 puntos.`}
+/* 5. Pangoa */
+function pang(){const s=$('pang'),W=s.clientWidth,H=s.clientHeight,p=D.parcial;if(!W)return;const X=v=>38+(W-52)*v,Y=v=>16+(H-50)*(1-(v-30)/45);s.innerHTML=[30,45,60,75].map(v=>`<line x1="38" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--lin)"/><text x="31" y="${Y(v)+5}" text-anchor="end">${v}</text>`).join('')+`<line x1="38" x2="${W-14}" y1="${Y(p.real)}" y2="${Y(p.real)}" stroke="var(--s)" stroke-width="1.8"/><path d="${p.P.map((q,i)=>(i?'L':'M')+X(q[0])+' '+Y(q[1])).join('')}" fill="none" stroke="var(--k)" stroke-width="3"/><path d="${p.P.map((q,i)=>(i?'L':'M')+X(q[0])+' '+Y(q[2])).join('')}" fill="none" stroke="var(--ink)" stroke-width="3"/><text class="f" x="${X(p.P[1][0])+12}" y="${Y(p.P[1][1])+4}" style="fill:var(--kt)">Lo contado: 71%</text><text class="f" x="${X(.16)}" y="${Y(35.6)}">El modelo: 42%</text><text x="${W-14}" y="${Y(p.real)+20}" text-anchor="end" style="fill:var(--st)">Terminó en ${p.real}</text><text x="38" y="${H-6}">0%</text><text x="${W-14}" y="${H-6}" text-anchor="end">100% de Pangoa contado</text>`}
+$('tder').textContent=`Pangoa es la excepción. En los ${D.deriva.n} distritos grandes que seguí de principio a fin, la diferencia típica entre lo primero contado y el final fue de ${D.deriva.mediana} puntos.`;
+/* 6. Margen y reglas */
+$('mar').innerHTML=D.margen.map(([p,m])=>`<div><span>${p.toFixed(p<10?1:0)}%</span><i style="width:${m/3*100}%"></i><b>±${m<1?m.toFixed(2):m.toFixed(1)}</b></div>`).join('');
+const RG=['Ningún departamento grande sigue vacío','Hay detalle por distrito','Lo contado se parece a lo que falta','Vio suficientes cortes para medir el sesgo','El margen completo queda de un lado del 50%'];
+$('reg').innerHTML='<thead><tr><th>Regla</th>'+D.reglas.map(r=>`<th class="c">${r.p.toFixed(r.p<10?1:0)}%</th>`).join('')+'</tr></thead><tbody>'+RG.map((t,i)=>`<tr><td>${t}</td>${D.reglas.map(r=>`<td class="c"><span class="${r.c[i]?'ok':'no'}" role="img" aria-label="${r.c[i]?'se cumple':'no se cumple'}"></span></td>`).join('')}</tr>`).join('')+'</tbody>';
+/* 7. Primera vuelta */
+function pvu(){const s=$('pv'),W=s.clientWidth,H=s.clientHeight,B=D.r1.B;if(!W)return;const X=p=>40+(W-56)*p/100,Y=v=>14+(H-48)*(1-v),N=[['Castillo','var(--sub)'],['Keiko','var(--k)'],['De Soto','var(--s)'],['López Aliaga','var(--ink)']];let h=[0,.5,1].map(v=>`<line x1="40" x2="${W-16}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--lin)"/><text x="33" y="${Y(v)+5}" text-anchor="end">${v*100}</text>`).join('');const an=B.find(b=>b.p>30);h+=`<rect x="${X(4.5)}" y="${Y(1)}" width="${X(25.3)-X(4.5)}" height="${Y(0)-Y(1)}" fill="var(--s)" fill-opacity=".1"/><text x="${X(27)}" y="${Y(.6)}" style="fill:var(--st)">${W>560?'En la franja, el conteo crudo mostraba a De Soto en segunda vuelta':'Franja: el crudo'}</text>${W>560?'':`<text x="${X(27)}" y="${Y(.6)+18}" style="fill:var(--st)">mostraba a De Soto</text>`}`;
+  for(const[n,c]of N)h+=`<path d="${B.map((b,i)=>(i?'L':'M')+X(b.p)+' '+Y(b.cand[n].prob)).join('')}" fill="none" stroke="${c}" stroke-width="${n==='Keiko'?4:2.4}" stroke-linejoin="round" ${n==='López Aliaga'?'stroke-dasharray="7 5"':''}/>`;const m=B.find(b=>b.p>36);h+=`<text class="f" x="${X(56)}" y="${Y(.9)+4}" style="fill:var(--kt)">Keiko y Castillo pasan</text><text class="f" x="${X(m.p)+4}" y="${Y(.12)}">De Soto y López Aliaga no</text><text x="40" y="${H-6}">0%</text><text x="${W-16}" y="${H-6}" text-anchor="end">100% de actas</text><text x="${X(50)}" y="${H-6}" text-anchor="middle">50%</text>`;s.innerHTML=h}
+{const b=D.r1.B,q=p=>b.reduce((a,c)=>Math.abs(c.p-p)<Math.abs(a.p-p)?c:a);$('tpv').innerHTML=`Probabilidad de pasar a segunda vuelta en 2021. Con 17% de actas el modelo ya le daba a Keiko ${Math.round(100*q(16.9).cand.Keiko.prob)}%, y con 37%, ${Math.round(100*q(36.7).cand.Keiko.prob)}%. Con ese orden de llegada, el conteo crudo habría mostrado a De Soto en su lugar hasta pasado el 25%.`}
+/* 8. Fases */
+$('fases').innerHTML=[
+['Ahora, lo que no puede esperar',[['Guardar la primera vuelta de 2026 con todos los candidatos','Hoy solo tenemos por distrito a Keiko y a Sánchez. Nadie garantiza que ONPE mantenga ese detalle en línea, y sin ese archivo la primera vuelta de 2031 arrancaría sin historial. Se saca con un script en el navegador, como en junio.'],['Pasar la rama a producción','El modelo, los 127 cortes y el backtest ya están guardados en una rama de GitHub. Falta aprobar el cambio y desplegarlo junto al actual.']]],
+['Antes de la primera vuelta de 2031',[['Que los nombres no estén escritos en el código','Keiko, Sánchez, sus códigos de partido y las fechas aparecen a mano en el backend, el bookmarklet y la página. Hay que moverlos a un solo archivo de configuración.'],['Guardar a todos los candidatos en cada corte','La base de datos tiene solo dos columnas de votos. Para primera vuelta necesita la lista completa.'],['Terminar la versión de primera vuelta','El prototipo funcionó. Falta el cálculo de quiénes pasan y el mismo examen de miles de noches.'],['Actualizar los distritos','Entre 2021 y 2026 aparecieron 18 distritos que no estaban. La lista de hoy no servirá tal cual en 2031.']]],
+['Entre una vuelta y otra',[['Armar el historial de esa elección','La segunda vuelta de 2026 ya está guardada; se suma la primera de 2031, por distrito y por país.'],['Decidir a quién se parece cada candidato','El historial de 2026 es Keiko contra Sánchez. Hay que elegir qué lado hereda cada finalista, o partir solo de la primera vuelta si ninguno encaja.'],['Usar la primera vuelta como ensayo general','Es la única prueba real de la página de ONPE antes de la noche que importa.']]],
+['La noche',[['Encender desde el primer corte','El modelo aprende comparando cortes. En junio hubo cinco horas vacías, de 1 a 6 de la mañana.'],['Dos personas, dos computadoras','Los datos entran por un navegador abierto. Si se cierra, no hay plan B.'],['Revisar que ONPE no haya cambiado su página','Direcciones, códigos y bloqueos pueden ser otros en cinco años.']]]
+].map(([t,L])=>`<div class="fase"><h3>${t}</h3><ul>${L.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ul></div>`).join('');
+const ro=new ResizeObserver(()=>{nube();lineas()});ro.observe($('nube'));ro.observe($('pang'));ir(0);const mo=new MutationObserver(nube);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.fonts?.ready.then(nube);
+}
+</script>
+</body>
+</html>

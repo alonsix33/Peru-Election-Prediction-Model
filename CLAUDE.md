@@ -211,6 +211,18 @@ resultado oficial, paridad con Python, casos extremos y datos corruptos). `npm t
 - El bookmarklet perdía siempre la cola del catálogo (depts 20-25) en 54 de 127 cortes, porque ONPE frena tras
   ~1,500 consultas. Ahora reintenta y rota el orden.
 
+### De dónde salía el error de v2 (al 4.5% de actas, en pp a favor de Keiko)
+Base R1 bilateral **+5.4** · creer que lo contado se parece a lo que falta **+4.4** · Lima subponderada (peso por votos
+KF+RSP de R1: 26.7% en vez de 35.5%) **−2.0** · ZDA con tasa fija **−1.8** · total **+6.1**. Al 50% el error total era solo
++0.5, pero por cancelación (+2.6 y −2.2). Reproducir: `lab/proyector_v3/visual_como_piensa/causas.js`.
+
+### Uso en otras elecciones
+- **Segunda vuelta**: sí. Para 2031 la referencia será R2 2026 por distrito, ya guardada en `data/real/c.csv.gz`.
+- **Primera vuelta**: prototipo en `lab/proyector_v3/primera_vuelta.py` (una corrida por candidato). Con votos de R1 2021,
+  el orden de llegada del 7J y SIN referencia: P(Keiko pasa) 79% al 17% de actas y 96% al 37%. Falta el examen de estrés.
+- **Pendiente**: guardar R1 2026 por distrito con TODOS los candidatos (hoy solo hay KF y RSP), y sacar del código los
+  nombres, códigos de partido y fechas.
+
 ### Reglas para llamar la elección (`motivo` vacío = se puede)
 Intervalo de 95% completo de un lado del 50; menos de 15% de los votos en departamentos sin contar; lo contado
 parecido a lo que falta (`max_sel`); más de un corte visto o 90% contado; votos por distrito disponibles.

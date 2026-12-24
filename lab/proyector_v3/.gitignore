@@ -8,3 +8,7 @@ data/*.txt
 visual/datos.json
 visual/noche.json
 visual/projectorV3.js
+!data/primera_vuelta.json
+visual_como_piensa/model/
+visual_como_piensa/causas.json
+visual_como_piensa/pagina.html
