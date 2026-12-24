@@ -34,10 +34,14 @@ La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): descr
 2. Cada una copia `scripts/noche/recolector_onpe.js`, cambia las cuatro líneas de `CONFIG` (con distinto `OPERADOR`) y lo pega en la consola, dentro de la página de ONPE. **Los valores reales nunca se suben al repo.**
 3. **Encenderlo antes del primer reporte.** Quipu aprende comparando cortes: con una sola foto no se anima a llamar nada.
 4. Vigilar desde el celular: `/api/onpe/salud`. Dice hace cuánto llegó el último corte, qué falta y qué operador se cayó.
-5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada casi seis días.
+5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada unas 17 horas, y acercado el error a unos cientos de votos.
 
 ### Cuándo se puede decir que alguien ganó
-Cuando `llamable` es `true`. Si es `false`, `motivo` dice qué falta. No adelantarse: cada regla existe porque sin ella el modelo se equivocó en alguna prueba.
+Cuando `/api/quipu` trae en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
+
+Una vez firme no cambia. Si después aparece `en_duda: true`, los datos nuevos la contradicen: no insistir en público y revisar los datos.
+
+Tabla de qué tan temprano se puede llamar según la diferencia: `docs/QUIPU.md`.
 
 ## Entre las dos vueltas
 

@@ -4,7 +4,7 @@
  *   node examen_primera.js NOCHES SEMILLA ['{"individual":{...},"duelo":{...}}'] [año]
  * En la mitad de las noches se altera el resultado para que el pase sea reñido entre otros candidatos.
  */
-const { fork } = require('child_process'), W = require('./mundo'), PV = require('./primera'), { PARAMS } = require('../../backend/model/quipuPrimera');
+const { fork } = require('child_process'), W = require('./mundo'), PV = require('./primera'), { PARAMS } = require('../../backend/model/quipuPrimera'), { decidir } = require('../../backend/model/llamada');
 const QS = [0.03, 0.08, 0.16, 0.25, 0.37, 0.5, 0.65, 0.8, 0.9, 0.95, 0.98, 1], clip = (x, a, b) => Math.min(b, Math.max(a, x));
 function noche(y, semilla, params) {
   const z = PV.mundo(y, params), { X, val } = z, r = W.azar(semilla), P = X.partidos, tipo = r.elegir(['7J', '7J', 'azar', 'regional']), alt = r.u() < 0.6;
@@ -21,8 +21,8 @@ function noche(y, semilla, params) {
   }
   let nv = 0; for (let i = 0; i < X.n; i++) nv += +val(i); const est = {}, out = [], dT = (x, w) => T[x] - T[w];
   W.porOrden(t, QS.map(f => f * nv / X.n)).forEach((sel, j) => { const c = z.corte(sel, votos), o = z.mod.proyectar(c, est), C = o.candidatos, D = o.segundo_vs_tercero, cr = Object.entries(c.crudo).sort((p, w) => w[1] - p[1]).slice(0, 2).map(x => x[0]), p2 = real.slice(0, 2);
-    out.push([QS[j], C.reduce((h, x) => h + Math.abs(x.m - T[x.codigo]), 0) / C.length, C.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length / C.length, D ? +(Math.abs(D.ventaja - dT(D.segundo, D.tercero)) < D.margen) : 1, D ? D.margen : 0, o.pasan.length, o.pasan.filter(x => !p2.includes(x)).length, +!cr.every(x => p2.includes(x)), +!C.slice(0, 2).every(x => p2.includes(x.codigo)), C.reduce((h, x) => h + (x.p_pasa - +p2.includes(x.codigo)) ** 2, 0)]); });
-  return { y, semilla, tipo, alt, dif: T[real[1]] - T[real[2]], out };
+    out.push([QS[j], C.reduce((h, x) => h + Math.abs(x.m - T[x.codigo]), 0) / C.length, C.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length / C.length, D ? +(Math.abs(D.ventaja - dT(D.segundo, D.tercero)) < D.margen) : 1, D ? D.margen : 0, o.pasan.length, o.pasan.filter(x => !p2.includes(x)).length, +!cr.every(x => p2.includes(x)), +!C.slice(0, 2).every(x => p2.includes(x.codigo)), C.reduce((h, x) => h + (x.p_pasa - +p2.includes(x.codigo)) ** 2, 0), o.pasan.join('|')]); });
+  return { y, semilla, tipo, alt, real: real.slice(0, 2), dif: T[real[1]] - T[real[2]], out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [y, s] of L) process.send(noche(y, s, params)); process.send('fin'); });
 else if (require.main === module) {
@@ -32,6 +32,10 @@ else if (require.main === module) {
   function fin() {
     console.log(`${res.length} noches, ${Math.round((Date.now() - t0) / 1000)} s ${process.argv[4] || ''}`); console.log('año   actas | error medio | % dentro | 2do-3ro dentro, margen | llama 1, 2 | llamadas malas | crudo se equivoca | Quipu se equivoca de par | Brier');
     for (const y of [...ys, 'TODO']) for (const q of y === 'TODO' ? QS : [0.08, 0.25, 0.5, 0.8, 0.95]) { const S = res.filter(x => y === 'TODO' || x.y === y).map(x => x.out.find(v => v[0] === q)); if (!S.length) continue; console.log(y.padEnd(5), f(q), '|', me(S.map(x => x[1])).toFixed(2), '|', f(me(S.map(x => x[2]))), '|', f(me(S.map(x => x[3]))), '±' + me(S.map(x => x[4])).toFixed(2), '|', f(me(S.map(x => +(x[5] >= 1)))), f(me(S.map(x => +(x[5] === 2)))), '|', S.filter(x => x[6]).length, '|', f(me(S.map(x => x[7]))), '|', f(me(S.map(x => x[8]))), '|', me(S.map(x => x[9])).toFixed(3)); }
+    { // La llamada firme: sostenida, y no se deshace
+      const F = res.map(x => { const k = [...new Set(x.out.flatMap(v => v[10].split('|').filter(Boolean)))], d = k.map(c => [c, decidir(x.out.map(v => ({ t: 0, p: 100 * v[0], prob: v[10].split('|').includes(c) ? 1 : 0.5, alerta: '' })))]).filter(z => z[1].estado === 'llamada'), q = z => (z ? x.out[z[1].i][0] : 1), o = d.sort((a, b) => a[1].i - b[1].i); return { x, uno: q(o[0]), dos: q(o[1]), mal: d.filter(z => !x.real.includes(z[0])).length }; }), md = a => a.sort((p, w) => p - w)[Math.floor(a.length / 2)];
+      console.log('llamada firme: noches con error', F.filter(z => z.mal).length, 'de', F.length); for (const [a, b] of [[0, 0.5], [0.5, 1], [1, 2], [2, 4], [4, 99]]) { const L = F.filter(z => z.x.dif >= a && z.x.dif < b); if (L.length) console.log(`  2do sobre 3ro por ${a} a ${b} puntos: primer clasificado al ${f(md(L.map(z => z.uno)))}, los dos al ${f(md(L.map(z => z.dos)))} de actas, ${L.filter(z => z.mal).length} errores en ${L.length}`); }
+    }
     const mal = res.filter(x => x.out.some(v => v[6])); console.log('noches con llamada mala:', mal.length, 'de', res.length); mal.slice(0, 10).forEach(x => console.log('  ', x.y, x.semilla, x.tipo, x.alt, 'dif real', x.dif.toFixed(2), 'al', x.out.filter(v => v[6]).map(v => v[0]).join())); if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, require('zlib').gzipSync(JSON.stringify(res), { level: 9 }));
   }
 }

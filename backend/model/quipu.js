@@ -337,7 +337,7 @@
       return out;
     };
 
-    /** Por qué todavía NO se puede llamar la elección ('' = se puede). */
+    /** Lectura prudente de UN corte ('' = nada impide llamar). La llamada pública la deciden confianza.js y llamada.js */
     function motivo(pw, D) {
       if (D.vacio >= p.max_vacio) return 'falta representación: hay departamentos grandes sin contar';
       if (D.relleno > 0.15) return 'faltan los votos por distrito';
@@ -361,7 +361,7 @@
       const vOb = (100 / T) ** 2 * (ob.actas * (p.obs_acta / 2) ** 2 + (p.obs_anula * ob.votos / 2) ** 2);
       const sd = Math.sqrt((D.N / T) ** 2 * D.var + (E.N / T) ** 2 * E.var + ((100 * E.K / Math.max(E.N, 1) - media) / T) ** 2 * E.varVol + vOb);
       const pw = cdf((media - 50) / sd), mot = motivo(pw, D);
-      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
+      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, alerta: mot === 'diferencia dentro del margen' ? '' : mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
     }
     { const D0 = domestico(limpiar({}, {}), {}); previo = { m: D0.m, v: D0.varInfo }; }
     return { proyectar, limpiar, U, ref, params: p };

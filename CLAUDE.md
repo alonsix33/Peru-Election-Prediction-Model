@@ -27,6 +27,7 @@ cd backend && npm run backtest    # solo los 127 cortes reales
 DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo   # noche completa; base local y vacía
 node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1 min)
 node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
+node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz && node lab/noches/calibrar.js examinar x.json.gz   # la llamada, a ciegas (~8 min)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
@@ -62,7 +63,9 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
 - El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.
 - El modelo de junio acertaba a mitad del conteo porque sus errores se cancelaban (+2.6 y −2.2). Detalle: `lab/quipu/visual_como_piensa/`.
-- Las actas observadas ya muestran sus votos antes de contarse. Usarlas adelanta la llamada de 2026 del 14 al 8 de junio.
+- Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos.
+- **La llamada es irreversible, y se mide por noche, no por corte.** Exigir que se sostenga (1 punto más de conteo) evita más errores que subir el umbral. Por debajo de 85-90% de probabilidad los errores se disparan.
+- El motor exagera la duda 2 a 4 veces en noches ordenadas y es casi exacto en las raras. `confianza.js` lo corrige; `quipu.js` no se toca por eso.
 
 ## Reglas
 - Nunca commitear `ADMIN_SECRET` ni la URL real en el recolector.

@@ -41,7 +41,7 @@ function Grafico({ datasets, y, xMin = 0, alto = 260, unidad = '%', desc }) {
 }
 
 function NocheDe2026({ d }) {
-  const [obs, setObs] = useState(false), L = obs ? d.con_observadas : d.filas, xy = (F, k) => F.map(f => ({ x: f.p, y: f[k] })), llama = L.find((f, i) => L.slice(i).every(g => g.ll));
+  const [obs, setObs] = useState(false), L = obs ? d.con_observadas : d.filas, xy = (F, k) => F.map(f => ({ x: f.p, y: f[k] })), llama = d.llamada[obs ? 'con_observadas' : 'sin_observadas'];
   return (
     <section style={tarjeta}>
       <h3 style={h3}>La noche del 7 de junio, con los dos modelos</h3>
@@ -89,6 +89,32 @@ function Primera({ d }) {
   );
 }
 
+function Llamada({ d, hora }) {
+  const L = d.margen, ord = d.ordenadas.por, tod = d.todas.por, [m, setM] = useState(3), xy = k => d.porCorte.map(c => ({ x: 100 * c.q, y: c.por[m][k] }));
+  const cerca = q => { const k = Object.keys(hora).map(Number).sort((a, b) => Math.abs(a - 100 * q) - Math.abs(b - 100 * q))[0]; return Math.abs(k - 100 * q) <= 3 ? hora[k] : ''; };
+  const th = { textAlign: 'right', padding: '8px 4px', color: GRIS, fontWeight: 600, fontSize: 13, verticalAlign: 'bottom' }, td = { textAlign: 'right', padding: '10px 4px', color: TINTA, fontSize: 13.5, fontVariantNumeric: 'tabular-nums' };
+  return (
+    <section style={tarjeta}>
+      <h3 style={h3}>¿Qué tan temprano se puede llamar?</h3>
+      <p style={p}>Depende de la diferencia y de la noche. Quipu reconoce si el conteo llega ordenado o raro, y ajusta su confianza. Llama cuando pasa de {n(100 * d.regla.umbral)}% de probabilidad y se sostiene mientras el conteo avanza un punto más. Una vez que llama, no cambia.</p>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 300 }}>
+          <thead><tr style={{ borderBottom: `2px solid ${BORDE}` }}><th style={{ ...th, textAlign: 'left' }}>Diferencia final, en puntos</th><th style={th}>Noche como la del 7 de junio</th><th style={th}>Todo tipo de noches</th></tr></thead>
+          <tbody>{L.map((t, i) => <tr key={t} style={{ borderBottom: '1px solid #F0EDE8' }}><td style={{ ...td, textAlign: 'left', color: '#57534E' }}>{t.charAt(0).toUpperCase() + t.slice(1)}</td><td style={{ ...td, fontWeight: 700 }}>{n(100 * ord[i].mediana, 0)}% de actas</td><td style={td}>{n(100 * tod[i].mediana, 0)}%</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p style={{ ...p, margin: '12px 0' }}>El 7 de junio el conteo llegó a 8% {cerca(0.08).split(' a ')[1]} y a 20% {cerca(0.2).split(' a ')[1].replace(/\.$/, '')}. En la prueba a ciegas, con {miles(d.todas.noches)} noches nuevas, la llamada falló {d.todas.malas === 1 ? 'una vez' : `${d.todas.malas} veces`}; en las {d.ordenadas.noches} parecidas al 7 de junio, {d.ordenadas.malas === 0 ? 'ninguna' : d.ordenadas.malas}.</p>
+      <h4 style={{ ...h3, fontSize: 15, marginTop: 18 }}>Si te obligaran a llamar en ese momento</h4>
+      <p style={p}>Cuántas veces te equivocarías, según la diferencia con que termine la elección.</p>
+      <label style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#57534E', fontSize: 14, marginBottom: 8 }}>Diferencia final
+        <select value={m} onChange={e => setM(+e.target.value)} style={{ minHeight: 40, padding: '0 10px', borderRadius: 8, border: `1px solid ${BORDE}`, background: '#FFFFFF', color: TINTA, fontSize: 14 }}>{L.map((t, i) => <option key={t} value={i}>{t} puntos</option>)}</select>
+      </label>
+      <Leyenda items={[['Quipu', QUIPU], ['Conteo de ONPE', CRUDO]]} />
+      <Grafico desc="Porcentaje de veces que se equivocaría una llamada hecha en cada momento del conteo" alto={220} y={[0, 65]} unidad="p" datasets={[linea('Conteo de ONPE', xy(1), CRUDO), linea('Quipu', xy(0), QUIPU, { borderWidth: 3 })]} />
+    </section>
+  );
+}
+
 function VotoEstable({ d }) {
   const A = ['2016', '2021', '2026'], th = { textAlign: 'right', padding: '8px 4px', color: GRIS, fontWeight: 600, fontSize: 13 }, td = { textAlign: 'right', padding: '10px 4px', color: TINTA, fontSize: 13.5, fontVariantNumeric: 'tabular-nums' };
   return (
@@ -125,11 +151,12 @@ export default function QuipuTab() {
       <NocheDe2026 d={d.r2_2026} />
       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>{['2021', '2016'].map(y => <OtraVez key={y} y={y} d={d.recreacion[y]} />)}</div>
       <p style={{ ...p, color: GRIS, fontSize: 13, margin: '-4px 0 0' }}>Los votos de 2016 y 2021 son reales, mesa por mesa. El orden en que llegaron no se conoce: se probaron {d.recreacion['2021'].n} órdenes por año que pasan por las cifras que ONPE publicó esas noches. La franja cubre 90% de ellos.</p>
+      <Llamada d={d.llamada} hora={d.hora} />
       <Primera d={d.primera} />
       <VotoEstable d={d.voto} />
       <section style={tarjeta}>
         <h3 style={h3}>El examen</h3>
-        <p style={{ ...p, margin: 0 }}>Noches inventadas con votos reales alterados y órdenes de llegada al azar. En segunda vuelta: {miles(ex.segunda.noches)} noches, {ex.segunda.malas} con una llamada equivocada, y el resultado cayó dentro del margen en {n(ex.segunda.dentro)}% de los cortes. En primera: {miles(ex.primera.noches)} noches, {ex.primera.malas} con una llamada equivocada. El conteo crudo señalaba al perdedor en {n(ex.segunda.crudoMal, 0)}% de los cortes.</p>
+        <p style={{ ...p, margin: 0 }}>Noches inventadas con votos reales alterados y órdenes de llegada al azar. En segunda vuelta: {miles(d.llamada.todas.noches)} noches, {d.llamada.todas.malas} con una llamada equivocada, y el resultado cayó dentro del margen en {n(d.llamada.dentro)}% de los cortes. En primera: {miles(ex.primera.noches)} noches, {ex.primera.malas} con una llamada equivocada. El conteo crudo señalaba al perdedor en {n(ex.segunda.crudoMal, 0)}% de los cortes.</p>
       </section>
     </div>
   );

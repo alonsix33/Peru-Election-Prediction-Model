@@ -15,6 +15,7 @@ const M = {
   '2026 desde 2016': { x: 'r2_2026', a: '8', b: '10', base: { primera: 'r1_2026', a: '8', b: '10', anterior: 'r2_2016', a_ant: 'fp', b_ant: 'ppk' } },
 };
 const QS = [0.01, 0.03, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.88, 0.93, 0.97, 0.99, 1];
+const { rasgos } = require(R + '/backend/model/confianza');
 const cache = {}, clip = (x, a, b) => Math.min(b, Math.max(a, x));
 function mundo(n, params) {
   if (!cache[n]) { const c = M[n], X = W.leerMesas(c.x); cache[n] = { X, arm: W.armador(X, c.a, c.b), real: W.ordenReal(X), base: armarSegunda(c.base) }; }
@@ -26,7 +27,7 @@ function alterar(z, r) {
   for (let i = 0; i < X.n; i++) { const u = X.u[i], n = arm.A[i] + arm.B[i]; if (!n) continue; const s = clip(100 * arm.A[i] / n + nac + de(u[0] === '9' ? 'X' : u.slice(0, 1) + 'g', 1.5) + de('d' + u.slice(0, 2), 2.5) + de('p' + u.slice(0, 4), 1.2) + de(u, 1.5), 1, 99); A[i] = n * s / 100; B[i] = n - A[i]; }
   return [A, B];
 }
-function noche(n, semilla, params) {
+function noche(n, semilla, params, qs = QS) {
   const z = mundo(n, params), { X, arm } = z, r = W.azar(semilla), alt = r.u() < 0.6, [A, B] = alt ? alterar(z, r) : [arm.A, arm.B], T = arm.final(A, B), tipo = r.elegir(['7J', 'azar', 'azar', 'regional']);
   const p = new Float64Array(X.n), K = new Map(), por = (k, f) => { if (!K.has(k)) K.set(k, f()); return K.get(k); }, conc = r.elegir([0, 2, 8]), e0 = r.elegir([0, 0.5, 1]), sg = r.entre(0.3, 0.8);
   for (let i = 0; i < X.n; i++) {
@@ -36,7 +37,7 @@ function noche(n, semilla, params) {
     const ini = por('i' + (tipo === 'regional' ? { 14: 'L', 24: 'L' }[d] || (d < '09' ? 'A' : 'B') : d), () => sg * Math.pow(r.u(), 1.6)), vel = por('v' + d, () => r.entre(0.15, 1)), til = por('t' + d, () => 0.03 + 0.05 * r.n());
     const q = 1 / (1 + Math.exp((G - 0.58 + conc * por('c' + u, () => r.n()) + til * (s - 50)) / 1.3)); p[i] = ini + q * vel;
   }
-  const est = {}, out = []; W.porOrden(p, QS).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([QS[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50))]); });
+  const est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === ''), ...rasgos(y)]); });
   return { n, semilla, alt, tipo, T, out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [n, s] of L) process.send(noche(n, s, params)); process.send('fin'); });

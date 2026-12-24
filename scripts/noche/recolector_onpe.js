@@ -75,7 +75,7 @@
   }
   /**
    * Actas observadas (las que van al JEE). ONPE muestra sus votos por mesa mucho antes de sumarlas al conteo.
-   * En junio de 2026 fueron ~1,700, definieron la elección, y leerlas habría permitido llamarla casi seis días antes.
+   * En junio de 2026 fueron ~1,700, definieron la elección. Con ellas el error al 97.7% de actas era de unos cientos de votos.
    */
   async function leerObservadas() {
     const mesas = []; for (const amb of [1, 2]) {

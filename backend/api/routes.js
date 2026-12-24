@@ -1025,7 +1025,7 @@ router.get('/live-projection', async (req, res) => {
 
     // Proyección y recorrido de Quipu; los cortes de esta tabla son los de la segunda vuelta 2026, ya cerrada
     const E = eleccion('r2_2026'), H = quipu.historial('r2_2026'), oficial = Math.round(H.oficial.share * 1000) / 1000;
-    const recorrido = L => L.map(h => ({ time: h.time, pct_actas: h.pct_actas, obs_kf_r2_share: h.crudo, proj_kf_r2_share: h.proy, ci95_lo: h.lo, ci95_hi: h.hi, ...(h.llamable != null ? { llamable: h.llamable } : {}) }));
+    const recorrido = L => L.map(h => ({ time: h.time, pct_actas: h.pct_actas, obs_kf_r2_share: h.crudo, proj_kf_r2_share: h.proy, ci95_lo: h.lo, ci95_hi: h.hi }));
 
     // Snapshot de ~3h atrás: el crossover v2 detecta qué países exteriores
     // están ACTIVOS comparando su pct contra esta referencia

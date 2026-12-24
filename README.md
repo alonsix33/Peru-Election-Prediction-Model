@@ -9,10 +9,11 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Prueba | Resultado |
 |---|---|
 | Segunda vuelta 2026, 127 cortes reales de ONPE | Error medio 0.06 puntos (el modelo de junio: 0.77). El resultado cayó siempre dentro del margen |
-| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 50.1% ±1.9, empate técnico. Final: 49.9% |
-| Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.8, empate técnico. Final: 49.9% |
+| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 50.1% ±1.2, empate técnico. Final: 49.9% |
+| Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.2, empate técnico. Final: 49.9% |
 | Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
-| Examen de segunda vuelta: 1,500 noches al azar | 2 con una llamada equivocada; el resultado cayó dentro del margen en 99.2% de los cortes |
+| Prueba a ciegas de segunda vuelta: 1,200 noches | 1 con una llamada equivocada; el resultado cayó dentro del margen en 97.7% de los cortes |
+| Cuándo puede llamar, en una noche como la del 7 de junio | Con 4 puntos de diferencia, al 8% de actas; con 2 a 4, al 20%; con menos de medio punto, al 97% |
 | Examen de primera vuelta: 900 noches al azar | Ninguna llamada equivocada |
 
 En 2016 y 2021 los votos son reales, pero el orden de llegada está reconstruido. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
@@ -23,6 +24,7 @@ backend/                    API en Node (Railway)
   config/elecciones.js      ← nombres, códigos y fechas de cada elección. Lo único que se edita para la próxima
   model/quipu.js            motor de Quipu, carrera entre dos
   model/quipuPrimera.js     primera vuelta: quiénes pasan
+  model/confianza.js        reconoce el tipo de noche · llamada.js decide cuándo llamar
   model/lineaBase.js        convierte el historial en punto de partida
   model/historico/          proyector que corrió el 7 de junio de 2026
   model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas

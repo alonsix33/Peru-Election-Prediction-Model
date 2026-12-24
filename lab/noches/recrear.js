@@ -5,7 +5,7 @@
  * ajusta para que el conteo crudo pase por las cifras que ONPE publicó esas noches. Uso: node recrear.js [ÓRDENES]
  */
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
-const Q = require(R + '/backend/model/quipu'), { armarSegunda } = require(R + '/backend/model/lineaBase'), W = require('./mundo');
+const Q = require(R + '/backend/model/quipu'), { armarSegunda } = require(R + '/backend/model/lineaBase'), { evaluar } = require(R + '/backend/model/confianza'), { decidir } = require(R + '/backend/model/llamada'), W = require('./mundo');
 // Cortes publicados: [fracción de actas, % crudo de Keiko]. Prensa de esas fechas citando a ONPE (ver README).
 const NOCHES = {
   2016: { x: 'r2_2016', a: 'fp', b: 'ppk', rival: 'Kuczynski', base: { primera: 'r1_2016', a: 'fp', b: 'ppk' },
@@ -23,7 +23,7 @@ function ordenes(X, real, r) {
 const prep = y => { const N = NOCHES[y], X = W.leerMesas(N.x), arm = W.armador(X, N.a, N.b); return { N, X, arm, real: W.ordenReal(X), T: arm.final(), mod: Q.crear(armarSegunda(N.base)) }; };
 function una(z, semilla, pub) {
   const { N, X, arm, real, mod } = z, o = semilla ? ordenes(X, real, W.azar(semilla)) : real, S = pub ? W.comoSePublico(X, arm, o, N.pub) : W.porOrden(o, QS), est = {};
-  return S.map(s => { const c = arm.corte(s), y = mod.proyectar(c, est); return { p: c.pct_actas, crudo: c.crudo, m: y.m, ic: 1.96 * y.sd, ll: y.llamable }; });
+  return S.map(s => { const c = arm.corte(s), y = mod.proyectar(c, est), v = evaluar(y); return { t: 0, p: c.pct_actas, crudo: c.crudo, m: y.m, ic: 1.96 * v.sd, prob: v.prob, alerta: v.alerta }; }).map((x, i, L) => { const d = decidir(L); return { ...x, ll: d.estado === 'llamada' && i >= d.i, lado: d.lado }; });
 }
 if (process.send) process.on('message', ({ y, S }) => { const z = prep(y); for (const s of S) process.send({ y, T: z.T, r: una(z, s, true) }); process.send('fin'); });
 else if (require.main === module) {
@@ -34,7 +34,7 @@ else if (require.main === module) {
     const out = {};
     for (const y in R_) {
       const { T, L } = R_[y], N = NOCHES[y]; console.log(`\n${y}: Keiko contra ${N.rival}. Resultado ${T.toFixed(3)}%. ${L.length} órdenes de llegada compatibles con lo publicado`);
-      out[y] = { rival: N.rival, final: T, n: L.length, cortes: N.pub.map((p, i) => { const c = L.map(l => l[i]), m = c.map(x => x.m); return { p: 100 * p[0], publicado: p[1], crudo: pct(c.map(x => x.crudo), 0.5), q: [0.05, 0.25, 0.5, 0.75, 0.95].map(q => pct(m, q)), ic: pct(c.map(x => x.ic), 0.5), dentro: c.filter(x => Math.abs(x.m - T) < x.ic).length / c.length, err: c.reduce((s, x) => s + Math.abs(x.m - T), 0) / c.length, crudoMal: c.filter(x => (x.crudo > 50) !== (T > 50)).length / c.length, llama: c.filter(x => x.ll).length / c.length, mal: c.filter(x => x.ll && (x.m > 50) !== (T > 50)).length }; }) };
+      out[y] = { rival: N.rival, final: T, n: L.length, cortes: N.pub.map((p, i) => { const c = L.map(l => l[i]), m = c.map(x => x.m); return { p: 100 * p[0], publicado: p[1], crudo: pct(c.map(x => x.crudo), 0.5), q: [0.05, 0.25, 0.5, 0.75, 0.95].map(q => pct(m, q)), ic: pct(c.map(x => x.ic), 0.5), dentro: c.filter(x => Math.abs(x.m - T) < x.ic).length / c.length, err: c.reduce((s, x) => s + Math.abs(x.m - T), 0) / c.length, crudoMal: c.filter(x => (x.crudo > 50) !== (T > 50)).length / c.length, llama: c.filter(x => x.ll).length / c.length, mal: c.filter(x => x.ll && (x.lado === 'A') !== (T > 50)).length }; }) };
       for (const c of out[y].cortes) console.log(`${c.p.toFixed(1).padStart(6)}% crudo ${c.crudo.toFixed(2)} (ONPE ${c.publicado || '-'}) | Quipu mediana ${c.q[2].toFixed(2)}, 90% entre ${c.q[0].toFixed(2)} y ${c.q[4].toFixed(2)}, margen ±${c.ic.toFixed(2)}, error medio ${c.err.toFixed(2)}, dentro ${(100 * c.dentro).toFixed(0)}% | llama ${(100 * c.llama).toFixed(0)}%, mal ${c.mal}`);
     }
     fs.writeFileSync(path.join(__dirname, 'resultados', 'recreacion.json'), JSON.stringify(out));
