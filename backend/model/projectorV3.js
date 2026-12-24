@@ -119,6 +119,8 @@
       return { c, v };
     });
 
+    let previo = null;   // lo que el modelo cree sin ningún voto contado: { m, v }
+
     /** Normaliza un corte: descarta basura, rellena distritos ausentes y cuadra contra provincias y departamentos. */
     function limpiar(snap, est) {
       const leer = L => { const o = new Map(); for (const x of Array.isArray(L) ? L : []) if (x && typeof x === 'object') o.set(String(x.ubigeo), [num(x.keiko_votos), num(x.sanchez_votos)]); return o; };
@@ -249,7 +251,8 @@
       }
       const lq = fwd(L, m, q), Cq = bwd(L, m, lq); for (let b = 0; b < nr; b++) qr[b] += dot(Cq, B[b]);
       const lr = fwd(Lr, nr, qr), forma = qr[0] * dr[0] + qr[1] * (p.eta + dr[1]) + dl.reduce((s, _, i) => s + qr[i + 2] * dr[i + 2], 0);
-      let media = 100 * KK / N, varz = phi2 * (dot(lq, lq) + ve) + dot(lr, lr) + (p.s_forma * forma) ** 2;
+      const varInfo = phi2 * (dot(lq, lq) + ve) + dot(lr, lr);   // incertidumbre estadística; lo que se suma después es duda sobre los datos
+      let media = 100 * KK / N, varz = varInfo + (p.s_forma * forma) ** 2;
       let contado = 0, remT = 0, sel_d = 0, vacio = 0, cr = 0, rr = 0; const deptos = [];
       for (let i = 0; i < nd; i++) {
         let sv = 0, sV = 0, sR = 0, lev = 0, l2 = 0, a = 0, b = 0, ks = 0;
@@ -264,9 +267,16 @@
       // Sin detalle distrital no se ve qué zonas llegaron: se suma el sesgo típico dentro de un departamento.
       const S2 = sel_d ** 2 + sel_n ** 2;
       varz += (relleno * p.sesgo_dep * 10 * g(clip(pt, 0.005, 0.9995))) ** 2 + (p.kap * td / p.t_dist * (1 + Math.sqrt(S2) / p.max_sel)) ** 2 * S2 + ((p.dc + p.dc3 * pt ** 3) * remT / N) ** 2 + p.piso ** 2;
+      // Lo contado nunca puede dejarnos sabiendo menos que sin contar nada. Se separa lo que aportan los datos de lo que ya
+      // se creía, y la duda sobre los datos (selección, forma, volumen) degrada solo a los datos. Sin votos queda la creencia inicial.
+      if (previo) {
+        const p0 = 1 / previo.v, pd = 1 / varInfo - p0; let mf = previo.m, vf = previo.v;
+        if (pd > 1e-9) { const vd = 1 / pd, w = 1 / (vd + Math.max(varz - varInfo, 0)); vf = 1 / (w + p0); mf = vf * ((media / varInfo - previo.m * p0) * vd * w + previo.m * p0); }
+        KK += N * (mf - media) / 100; varz = vf;
+      }
       const N0 = N; for (const [d, [a, b]] of extra) { const q0 = pct.get(d), fe = Number.isFinite(q0) ? Math.max(q0, 0.2) : 1; KK += a / fe; N += (a + b) / fe; }
       media = 100 * KK / N;
-      return { m: media, var: varz, K: KK, N, contado, fraccion: contado / N0, vacio, relleno, sel: [sel_d, sel_n], s_eta, eta: p.eta + dr[1], phi: Math.sqrt(phi2), t_dist: td, deptos, y, V };
+      return { m: media, var: varz, varInfo, K: KK, N, contado, fraccion: contado / N0, vacio, relleno, sel: [sel_d, sel_n], s_eta, eta: p.eta + dr[1], phi: Math.sqrt(phi2), t_dist: td, deptos, y, V };
     }
 
     /** Cada país por separado: su referencia, su % de actas y sus votos. Comparten un ajuste común del exterior. */
@@ -312,6 +322,7 @@
       const pw = cdf((media - 50) / sd), mot = motivo(pw, D);
       return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, contado: (D.contado + E.contado) / T, domestico: D, exterior: E };
     }
+    { const D0 = domestico(limpiar({}, {}), {}); previo = { m: D0.m, v: D0.varInfo }; }
     return { proyectar, limpiar, U, ref, params: p };
   }
   return { crear, PARAMS, cdf, ppf, g };

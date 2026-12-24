@@ -16,3 +16,13 @@ Necesita Python con numpy, scipy, pandas, matplotlib y los dos repos públicos d
 python3 build.py && python3 e2.py && python3 twin.py && python3 chk.py && python3 realfeed.py && python3 examen.py
 ```
 Orden de lectura: `e1`/`e2` (qué predice la 2da vuelta) → `e3` (sesgo de llegada) → `lite` (v3 por depto) → `twin` (gemelo por mesa) → `gp` (v3 distrital) → `examen` (modelo congelado antes de ver los datos reales) → `minis` (calibración) → `cut21` (corte real 2021) → `gp31` (v3.1) → `v31` (ablaciones).
+
+## Etapa 3: a prueba de estrés (v3.2, `v32.py`)
+| Script | Qué hace |
+|---|---|
+| `estres.py N semilla [v32\|gp31] [b]` | Fotos sueltas: 25 formas extremas de llegada × 5 mundos. `b` corre las 10 familias de examen |
+| `noches.py N semilla [procesos] [x]` | Noches completas de 24 cortes con orden propio. `x` = sesgo extremo |
+| `examen_final.py` | Junta el examen en `data/examen.json` |
+| `paridad.py` | Valores de referencia para la prueba de paridad con JavaScript |
+
+Las noches usan los votos reales por distrito y, en 4 de cada 5, un resultado alterado al azar o el de 2021.

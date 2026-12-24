@@ -24,7 +24,7 @@ class Modelo:
         hat=np.maximum(0,1-abs(np.clip(s.ref,5,95)[:,None]-KN)/10);K=np.exp(-.5*((KN[:,None]-KN)/p['l_esp'])**2)+1e-6*np.eye(len(KN));Bs=hat@np.linalg.cholesky(K)
         reg=np.array([x['reg'] for x in d]);dep=np.array([u[:2] for u in s.U]);prov=np.array([u[:4] for u in s.U]);s.dl,s.di=np.unique(dep,return_inverse=True);one=lambda a:(np.unique(a)[:,None]==a).T.astype(float)
         s.Z=one(dep);bl=[(np.ones((n,1)),p['sa']),*[(x[:,None],q) for x,q in X],(Bs,p['t_esp']),(one(reg),p['t_reg']),(s.Z,p['t_dep']),(one(prov),p['t_prov'])]
-        s.H=np.column_stack([b for b,_ in bl]);s.k0=np.concatenate([np.full(b.shape[1],q**2) for b,q in bl]);s.pa=B.get('paises',[])
+        s.H=np.column_stack([b for b,_ in bl]);s.k0=np.concatenate([np.full(b.shape[1],q**2) for b,q in bl]);s.pa=B.get('paises',[]);s.previo=None;s.relleno=0.;z0=np.zeros(n);D0=s.domestico(z0,z0,{});s.previo=(D0['m'],D0['vi'])
     def limpiar(s,snap,est):
         """normaliza el corte: ignora basura, rellena distritos ausentes con el último valor visto escalado a su provincia"""
         rd=lambda L:{str(x.get('ubigeo')):(num(x.get('keiko_votos')),num(x.get('sanchez_votos'))) for x in (L or []) if isinstance(x,dict)}
@@ -96,7 +96,7 @@ class Modelo:
             if best is None or ll>best[0]:best=(ll,t,te,Dg,M_,bb,(z*z/Dg).sum()-x@x)
         _,td,te,Dg,M_,bb,chi=best;C=np.linalg.inv(M_);mu=C@bb;phi2=max(1.,chi/len(z)) if len(z)>=10 else 1.
         kap=np.zeros(n);kap[ob]=te[ob]/Dg;rr=np.where(ob,o-s.ref-G*rho-s.H@mu,0.);Jr=C@((A/Dg[:,None]).T@(-G[ob][:,None]*W[ob]))   # d mu / d rho
-        y=s.ref+s.H@mu+kap*rr;Aq=s.H*(1-kap)[:,None];Ar=Aq@Jr-(kap*G)[:,None]*W;ve=te*(1-kap);rem=V-v;sr=np.where(f<.98,(y-f*o)/np.maximum(1-f,.02),o);sr=np.clip(np.where(ob,sr,y),1,99);kk=k+rem*sr/100;N=V.sum();m=100*kk.sum()/N;w=np.where(f<.98,V,rem)/N;q=w@Aq;qr=w@Ar;var=phi2*(q@C@q+(w*w*ve).sum())+qr@Cr@qr+(p['s_forma']*float(qr@np.r_[dr[0],p['eta']+dr[1],dr[2:]]))**2  # duda sobre la forma de la curva de llegada, proporcional a cuánto corrige
+        y=s.ref+s.H@mu+kap*rr;Aq=s.H*(1-kap)[:,None];Ar=Aq@Jr-(kap*G)[:,None]*W;ve=te*(1-kap);rem=V-v;sr=np.where(f<.98,(y-f*o)/np.maximum(1-f,.02),o);sr=np.clip(np.where(ob,sr,y),1,99);kk=k+rem*sr/100;N=V.sum();m=100*kk.sum()/N;w=np.where(f<.98,V,rem)/N;q=w@Aq;qr=w@Ar;var=phi2*(q@C@q+(w*w*ve).sum())+qr@Cr@qr;vi=float(var);var+=(p['s_forma']*float(qr@np.r_[dr[0],p['eta']+dr[1],dr[2:]]))**2  # duda sobre la forma de la curva de llegada, proporcional a cuánto corrige
 
         for i in range(nd):
             t=s.di==i;pd=v[t].sum()/V[t].sum();rd=rem[t].sum()/N;var+=((rem[t]*(sr[t]-m)).sum()/N*.03)**2+((rem[t]/N)**2*(sr[t]-m)**2*.15**2).sum()+((p['dd']+p['dd3']*pd**3)*rd)**2
@@ -108,10 +108,17 @@ class Modelo:
         rl=getattr(s,'relleno',0.);var+=(rl*p['sesgo_dep']*10*g(np.clip(pt,.005,.9995)))**2
         # representatividad: % de votos esperados en deptos con casi nada contado
         vac=sum(V[s.di==i].sum() for i in range(nd) if v[s.di==i].sum()<.03*V[s.di==i].sum())/N
+        # Lo contado nunca puede dejarnos sabiendo menos que sin contar nada. Se separa lo que aportan los datos de lo que ya se
+        # creía, y la duda sobre los datos (selección, forma, volumen) degrada solo a los datos. Sin votos queda la creencia inicial.
         K=kk.sum();N0=N
+        if s.previo:
+            m0,p0=s.previo[0],1/s.previo[1];pd_=1/vi-p0
+            if pd_<=1e-9:mf,var=m0,s.previo[1]
+            else:vd_=1/pd_;w_=1/(vd_+max(var-vi,0.));var=1/(w_+p0);mf=var*((m/vi-m0*p0)*vd_*w_+m0*p0)
+            K+=N*(mf-m)/100
         for d,(a,b) in (extra or {}).items():fe=dp.get(d,np.nan);fe=max(fe,.2) if np.isfinite(fe) else 1.;K+=a/fe;N+=(a+b)/fe
         m=100*K/N
-        return dict(m=m,var=var,N=N,K=K,y=y,V=V,vacio=vac,contado=v.sum(),relleno=rl,mu=mu,phi=phi2**.5,rho_med=float((rho*rem).sum()/max(rem.sum(),1)),rho=dr[0],eta=p['eta']+dr[1],s_eta=Cr[1,1]**.5,td=td,sel=(sel_d,sel_n))
+        return dict(m=m,var=var,vi=vi,N=N,K=K,y=y,V=V,vacio=vac,contado=v.sum(),relleno=rl,mu=mu,phi=phi2**.5,rho_med=float((rho*rem).sum()/max(rem.sum(),1)),rho=dr[0],eta=p['eta']+dr[1],s_eta=Cr[1,1]**.5,td=td,sel=(sel_d,sel_n))
     def exterior(s,pais,cont=None):
         """cada país por separado: su referencia 2021, su % de actas y sus votos; comparten un ajuste común del exterior"""
         p=s.p;pb={}

@@ -185,6 +185,43 @@ manualmente. La deduplicación es idempotente (IF NOT EXISTS por pollster + fiel
 
 ---
 
+## Proyector v3 (dic 2026) — en paralelo, todavía no reemplaza a v2
+
+Regresión jerárquica bayesiana por distrito. Determinista (sin simulación ni azar), ~30 ms por corte.
+
+| Archivo | Propósito |
+|---|---|
+| `backend/model/projectorV3.js` | Motor. Corre igual en Node y en el navegador |
+| `backend/data/linea_base_v3.json` | Línea base: 1,888 distritos + 73 países |
+| `backend/services/projectionV3.js` | Recorre los cortes en orden y guarda memoria. Solo hace SELECT |
+| `GET /api/onpe/projection-v3` | Proyección v3 para compararla con `/live-projection` |
+| `lab/proyector_v3/` | Investigación en Python, **127 cortes reales con votos por distrito** y examen de estrés |
+
+**Correr SIEMPRE antes de tocar el proyector:** `cd backend && npm run backtest` (127 cortes reales contra el
+resultado oficial, paridad con Python, casos extremos y datos corruptos). `npm test` suma servicio y bookmarklet.
+
+### Hallazgos que cambian supuestos anteriores
+- **"Lima reporta primero" fue FALSO en 2026**: con 16.9% nacional, Lima iba en 11.6%. El sesgo está DENTRO de cada
+  departamento (llega antes lo urbano). ~70% del sesgo es entre distritos y ~30% dentro de cada distrito.
+- **La segunda vuelta 2021 predice la de 2026 mucho mejor que R1**: RMSE por distrito 2.4 pp contra 8.5 pp del
+  shift bilateral. Sin 2021 el modelo funciona igual, con ~0.5 pp más de error al inicio.
+- **El sesgo de llegada dentro del distrito NO se puede aprender de una foto**: "poco contado" y "distinto" se ven
+  igual, y el modelo aprendía el signo al revés. Se aprende solo de la trayectoria entre cortes (`est`).
+- La duda sobre ese sesgo es COMÚN al país. Tratarla como independiente por departamento la promedia y la borra.
+- El bookmarklet perdía siempre la cola del catálogo (depts 20-25) en 54 de 127 cortes, porque ONPE frena tras
+  ~1,500 consultas. Ahora reintenta y rota el orden.
+
+### Reglas para llamar la elección (`motivo` vacío = se puede)
+Intervalo de 95% completo de un lado del 50; menos de 15% de los votos en departamentos sin contar; lo contado
+parecido a lo que falta (`max_sel`); más de un corte visto o 90% contado; votos por distrito disponibles.
+
+### Al cambiar el modelo
+1. Editar `lab/proyector_v3/v32.py` y `projectorV3.js` a la vez; `python3 paridad.py` y `npm run backtest`.
+2. Examen con **semillas nuevas**: `noches.py`, `estres.py`. Ajustar con unas semillas y juzgar con otras.
+3. No agregar parches por escenario: si algo se rompe, buscar qué supuesto general está mal.
+
+---
+
 ## Archivos críticos
 
 | Archivo | Propósito |

@@ -4,3 +4,7 @@ data/realfeed.json
 data/cur*.json
 __pycache__/
 data/*.txt
+!data/examen.json
+visual/datos.json
+visual/noche.json
+visual/projectorV3.js

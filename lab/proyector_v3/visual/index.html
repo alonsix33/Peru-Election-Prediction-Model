@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rompe el proyector</title>
+<meta name="claude:search" content="Simulador electoral interactivo de la segunda vuelta 2026 del Perú. Un mapa animado se llena de votos por departamento y país mientras el conteo crudo y un modelo de proyección corren en un gráfico. Se eligen órdenes de llegada extremos o se arma uno propio para ver cuándo el modelo se equivoca. Mapa electoral, noche electoral, prueba de estrés, simulación.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181a);--ink:light-dark(#14181a,#f2f1ed);--sub:light-dark(#545c60,#aab2b4);--vac:light-dark(#e8e5de,#2a3134);--lin:light-dark(#d6d2c8,#3a4347);--k:light-dark(#e4570a,#e8662a);--s:light-dark(#0081a3,#1a9aa6);--kt:light-dark(#b03f00,#ff9a66);--st:light-dark(#00647f,#5cc9d3);--pan:light-dark(#f4f2ec,#1c2225)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main>section{padding:clamp(24px,4vw,56px) max(16px,4vw)}
+main>section>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-stretch:118%;font-weight:750;line-height:1.05;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;font-weight:700;margin:0;line-height:1.25}
+p{margin:0;max-width:66ch;text-wrap:pretty}.sub{color:var(--sub)}
+b.k{color:var(--kt)}b.s{color:var(--st)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--lin);background:var(--bg);border-radius:8px;padding:0 14px;cursor:pointer;transition:background .15s,transform .12s}
+button:hover{background:var(--pan)}button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.fuerte{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:650}.fuerte:hover{background:var(--sub)}
+#casos{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+#casos button{flex:none;scroll-snap-align:start;white-space:nowrap}#casos [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:650}
+.escena{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,44px);margin-top:14px;align-items:start}
+#mapa{width:100%;height:auto;max-height:min(74vh,720px);display:block}
+#mapa .f{fill:var(--vac)}#mapa .b{fill:none;stroke:var(--bg);stroke-width:1.6}#mapa g{cursor:pointer}#mapa .sel .b{stroke:var(--ink);stroke-width:2.6}
+#mapa .n{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,.7,.2,1),fill .3s,fill-opacity .3s}
+#mapa text{font:650 15px Archivo,sans-serif;text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;pointer-events:none}
+#ficha{min-height:3em;font-size:15px}
+.cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.cifras div>span{display:block}.cifras .r{color:var(--sub);font-size:15px}.cifras .g{font-size:clamp(34px,5vw,54px);font-weight:750;font-stretch:112%;line-height:1.05;letter-spacing:-.02em}
+#fallo{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--pan);min-height:4.9em}
+#fallo b{display:block;font-size:19px;line-height:1.25}#fallo.si{background:var(--ink);color:var(--bg)}#fallo.si .sub{color:inherit}
+#carrera{width:100%;height:clamp(230px,34vh,320px);display:block;margin-top:12px;touch-action:pan-y}
+#carrera text{font:14px Archivo,sans-serif;fill:var(--sub)}#carrera .et{font-weight:650;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.mando{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.mando input[type=range]{flex:1 1 140px}
+input[type=range]{accent-color:var(--ink);height:44px;width:100%}
+#paises{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px 10px;margin-top:10px}
+#paises div{font-size:14px;line-height:1.2}#paises i{display:block;height:9px;border-radius:3px;background:var(--vac);overflow:hidden;margin-top:4px}#paises u{display:block;height:100%;transform-origin:0 50%;transition:transform .4s}
+#propio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 28px;background:var(--pan);border-radius:12px;padding:14px 16px;margin-top:12px}#propio[hidden]{display:none}
+#propio label{font-size:15px;display:block}#propio output{font-weight:700;float:right}.bot{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+#propio select{width:100%;margin-top:4px}
+.oscuro{background:var(--ink);color:var(--bg)}.oscuro .sub{color:inherit;opacity:.82}
+.dos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,60px);align-items:start}
+.hito{font-size:clamp(54px,9vw,104px);font-weight:780;font-stretch:120%;line-height:.95;letter-spacing:-.03em;display:block;margin:18px 0 6px}
+.filas{display:grid;gap:2px;margin-top:18px}.fila{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,1fr);gap:4px 18px;align-items:center;padding:9px 0;border-top:1px solid var(--lin);font-size:15px}
+.fila.cab{color:var(--sub);border:0;padding-bottom:4px}.barra{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:8px;align-items:center}.barra i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--sub);min-width:2px}.barra .m{background:var(--k)}
+.oscuro .fila.cab{color:inherit}#limites{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.oscuro .fila,.oscuro .barra i{border-color:color-mix(in srgb,currentColor 30%,transparent)}.oscuro .barra i{background:color-mix(in srgb,currentColor 62%,transparent)}.oscuro .barra .m{background:var(--k)}
+.arreglos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 44px;margin-top:24px}.arreglos p{margin-top:6px;font-size:15.5px}
+#carga{padding:20px 0;color:var(--sub)}
+@media(max-width:820px){.escena,.dos{grid-template-columns:minmax(0,1fr)}#mapa{max-height:50vh}.escena>div{display:contents}.cifras{order:1}#fallo{order:2;margin-top:0}#mapa{order:3}.mando{order:4;margin-top:0}#carrera{order:5;margin-top:0}#cierre{order:6}#ficha{order:3}.ext{order:7}.fila{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fila>:first-child{grid-column:1/-1;font-weight:650}.fila.cab>:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>Intenta romper el proyector</h1>
+  <p class="sub" style="margin-top:10px">Elige en qué orden llegan los votos. El mapa se llena con los votos reales de la segunda vuelta 2026, y el modelo nuevo proyecta en vivo dentro de esta página, corte por corte.</p>
+  <div id="casos" role="group" aria-label="Orden de llegada" style="margin-top:18px"></div>
+  <p id="desc" style="min-height:3em"></p>
+  <div id="propio" hidden>
+    <label>Departamento <select id="pdep"></select></label>
+    <label>Contado en ese departamento <output id="opct"></output><input type="range" id="ppct" min="0" max="100"></label>
+    <label>Exterior contado <output id="oext"></output><input type="range" id="pext" min="0" max="100"></label>
+    <label>Dentro de cada departamento llega primero <output id="otil"></output><input type="range" id="ptil" min="-100" max="100"></label>
+    <div class="bot"><button id="b0">Vaciar el Perú</button><button id="b50">Todo a la mitad</button><button id="b100">Todo al 100%</button><button id="bal">Al azar</button></div>
+  </div>
+  <p id="carga" role="status">Cargando los 1,888 distritos…</p>
+  <div class="escena" id="escena" hidden>
+    <div>
+      <svg id="mapa" role="img" aria-label="Mapa del Perú por departamento, lleno según el porcentaje de votos contados"></svg>
+      <p id="ficha" class="sub">Toca un departamento para ver su detalle.</p>
+      <div class="ext"><h3 style="margin-top:10px">Exterior, país por país</h3><div id="paises"></div></div>
+    </div>
+    <div class="der">
+      <div class="cifras">
+        <div><span class="r">Conteo crudo</span><span class="g" id="ncr"></span><span class="r" id="tcr"></span></div>
+        <div><span class="r">Modelo nuevo</span><span class="g" id="nmo"></span><span class="r" id="tmo"></span></div>
+      </div>
+      <div id="fallo" role="status"><b></b><span class="sub"></span></div>
+      <svg id="carrera" role="img" aria-label="Conteo crudo y modelo según avanza el conteo"></svg>
+      <div class="mando"><button id="play" class="fuerte">Pausar</button><input type="range" id="barra" min="0" value="0" aria-label="Avance del conteo"><label class="sub">Mundo <select id="mundo"><option value="real">Resultado real</option><option value="k">Keiko gana por 9</option><option value="s">Sánchez gana por 9</option><option value="sur">El sur se voltea a Keiko</option><option value="roto">Mapa revuelto al azar</option></select></label></div>
+      <p id="cierre" class="sub" style="margin-top:10px;min-height:4.5em"></p>
+    </div>
+  </div>
+</section>
+<section class="oscuro">
+  <div class="dos">
+    <div><h2 id="ht"></h2><span class="hito" id="hh"></span><p class="sub" id="hp"></p></div>
+    <div><h3>En cada tramo de la noche, cuántas veces se señaló al perdedor</h3><div class="filas" id="tnoches"></div></div>
+  </div>
+</section>
+<section>
+  <h2>Dónde se rompía y dónde ya no</h2>
+  <p class="sub" style="margin-top:10px" id="pf"></p>
+  <div class="filas" id="tfam"></div>
+</section>
+<section style="background:var(--pan)">
+  <h2>Lo que se rompió y cómo se arregló</h2>
+  <div class="arreglos" id="arreglos"></div>
+</section>
+<section>
+  <h2>Lo que todavía lo puede engañar</h2>
+  <div class="arreglos" id="limites"></div>
+</section>
+<section style="padding-top:0"><p class="sub" style="font-size:15px">Votos: ONPE, segunda vuelta del 7 de junio de 2026, con 1,886 distritos y 73 países. Referencia de 2021: ONPE, recopilada por J. M. Castagnetto. En los escenarios inventados los votos de cada distrito son los reales y lo que cambia es el orden en que llegan, salvo que elijas otro mundo. Proyecto independiente, sin vínculo con ONPE ni JNE.</p></section>
+</main>
+<script src="projectorV3.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),pc=x=>(100*x).toFixed(0)+'%',cl=(x,a,b)=>Math.min(b,Math.max(a,x)),NS='http://www.w3.org/2000/svg';
+let D,NOCHE,M,n,V,Y,dep,porDep,deps,H,caso='real',mundo='real',marcos=[],cur=0,sonando=true,turno=0,selD=null,K,R,EK,ER,T,semilla=7,timer=null;
+const SUR=['03','04','05','07','08','17','20','22'],COSTA=['14','24','10','13','12','19','23'],NORTE=['23','19','13','12','06','01','21'];
+const propio={f:{},ext:0,tilt:30};
+const azar=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ram=(t,a,b)=>cl((t-a)/(b-a),0,1);
+/* Cada caso: qué fracción de cada departamento y país va contada en el momento t (0 a 1). tilt: orden dentro del depto. rho: sesgo dentro del distrito */
+const CASOS=[
+ {id:'real',n:'La noche real',d:'7 al 28 de junio de 2026, con los cortes que guardó tu backend. Aquí no se simula nada. La línea punteada fina es el proyector que tienes hoy en producción.'},
+ {id:'ext',n:'Exterior 100%, Perú 0%',d:'Todos los países cierran primero, uno por uno, y el Perú arranca recién después. El conteo crudo muestra 63% para Keiko con el 1.7% de los votos.',f:(d,t)=>ram(t,.3,1),e:(i,t)=>ram(t,.012*i,.012*i+.06)},
+ {id:'puno',n:'Puno 70%, Lima 5%',d:'Puno se adelanta sola mientras Lima apenas empieza. Es la zona más favorable a Sánchez del país contra la más grande a favor de Keiko.',f:(d,t)=>d==='20'?.7*ram(t,0,.25)+.3*ram(t,.5,.9):d==='14'?.05*ram(t,0,.3)+.95*ram(t,.4,1):.04*ram(t,0,.3)+.96*ram(t,.35,.95)},
+ {id:'sur',n:'Solo el sur',d:'El sur llega completo antes de que nadie más reporte. Después el centro y la selva, luego el norte y al final Lima.',f:(d,t)=>SUR.includes(d)?ram(t,0,.3):NORTE.includes(d)?ram(t,.5,.8):COSTA.includes(d)?ram(t,.7,1):ram(t,.3,.55)},
+ {id:'costa',n:'Solo la costa',d:'Lima y la costa terminan antes de que la sierra y la selva empiecen. Es la versión extrema de lo que se temía el 7 de junio.',f:(d,t)=>COSTA.includes(d)?ram(t,0,.35):ram(t,.35,1)},
+ {id:'lima',n:'Lima al último',d:'Un tercio de los votos del país queda guardado hasta el final.',f:(d,t)=>d==='14'||d==='24'?ram(t,.65,1):ram(t,0,.7)},
+ {id:'uno',n:'Uno por uno',d:'Los departamentos cierran de a uno, en orden al azar. Dale otra vez al botón para cambiar el orden.',f:(d,t,z)=>{const i=z.orden.indexOf(d);return ram(t,i/27,(i+2)/27)},e:(i,t)=>ram(t,.4,.9)},
+ {id:'campo',n:'El campo primero',d:'Lo contrario de lo normal: en cada departamento llegan primero los distritos rurales, y dentro de cada distrito también.',tilt:-1.6,rho:-.5,f:(d,t)=>t},
+ {id:'ciudad',n:'La ciudad primero, extremo',d:'En cada departamento llega primero lo urbano, con una fuerza mucho mayor a la de 2021 o 2026. Este caso rompía la versión anterior.',tilt:1.8,rho:.8,f:(d,t)=>t},
+ {id:'advk',n:'Adversario pro Keiko',d:'Imposible en la vida real: alguien ordena los distritos mirando el resultado y suelta primero los mejores de Keiko.',adv:1},
+ {id:'advs',n:'Adversario pro Sánchez',d:'El mismo truco al revés. Primero los distritos donde Sánchez arrasó.',adv:-1},
+ {id:'falla',n:'Se cae el bookmarklet',d:'Noche normal, pero en la mitad de los cortes faltan los distritos de seis departamentos y el % de actas de Lima viene corrupto, como pasó en junio.',tilt:.5,rho:.05,roto:1,f:(d,t)=>ram(t,0,.8+.2*((+d*7)%5)/4)},
+ {id:'loco',n:'Al azar',d:'Cada departamento y cada país arranca cuando quiere y va a la velocidad que quiere. Dale otra vez al botón para otra noche.',f:(d,t,z)=>ram(t,z.a[d],z.b[d]),e:(i,t,z)=>ram(t,z.ea[i],z.ea[i]+.25)},
+ {id:'propio',n:'Ármalo tú',d:'Toca un departamento en el mapa o elígelo de la lista y mueve su avance. El modelo recorre seis cortes hasta llegar a ese estado, como lo haría en vivo.'}];
+
+function preparar(){
+  n=D.base.distritos.length;const w=mundo;const rnd=azar(11),K0=D.kf,R0=D.rs;K=new Float64Array(n);R=new Float64Array(n);V=new Float64Array(n);Y=new Float64Array(n);
+  for(let i=0;i<n;i++){const v=K0[i]+R0[i];V[i]=v;if(!v)continue;const u=D.base.distritos[i].u.slice(0,2);let l=Math.log(cl(K0[i]/v,.005,.995)/(1-cl(K0[i]/v,.005,.995)));l+=w==='k'?.21:w==='s'?-.22:w==='sur'?(SUR.includes(u)?.9:0):w==='roto'?(rnd()+rnd()+rnd()-1.5)*1.1:0;const s=w==='real'?K0[i]/v:1/(1+Math.exp(-l));K[i]=v*s;R[i]=v-K[i];Y[i]=100*s}
+  EK=D.pais.map(p=>p.k);ER=D.pais.map(p=>p.r);const s=a=>a.reduce((x,y)=>x+y,0);T=w==='real'?D.oficial:100*(s(K)+s(EK))/(s(V)+s(EK)+s(ER));
+}
+/* Construye un corte a partir de fracciones por departamento y país, con orden dentro del departamento */
+function corte(Fd,Fe,c,z,j){
+  const dk=new Float64Array(n),dr=new Float64Array(n),tl=c.tilt??.6,rh=c.rho??.06;
+  for(const d of deps){const F=typeof Fd==='function'?null:Fd[d];for(let a=0;a<z.ord[d].length;a++){const i=z.ord[d][a];if(!V[i])continue;const q=z.q[i];let f=F==null?Fd(i):cl((F*1.45-q)/.45,0,1);if(f<=0)continue;const s=f<1?cl(Y[i]+rh*D.base.distritos[i].sd*ProjectorV3.g(cl(f,.01,.99)),1,99)/100:Y[i]/100;const k=cl(f*V[i]*s,Math.max(0,f*V[i]-R[i]),Math.min(K[i],f*V[i]));dk[i]=Math.round(k);dr[i]=Math.round(f*V[i]-k)}}
+  const dep_=[],dist=[];const falta=c.roto&&j%2===1?['20','21','22','23','24','25']:[];
+  for(const d of deps){let v=0,t=0,k=0,r=0;for(const i of porDep[d]){v+=dk[i]+dr[i];t+=V[i];k+=dk[i];r+=dr[i];if(dk[i]+dr[i]>0&&!falta.includes(d))dist.push({ubigeo:D.base.distritos[i].u,keiko_votos:dk[i],sanchez_votos:dr[i]})}dep_.push({ubigeo:d+'0000',keiko_votos:k,sanchez_votos:r,pct_actas:c.roto&&d==='14'&&j%3===0?99:100*v/t,_f:v/t})}
+  const pv={};for(let i=0;i<n;i++)if(dk[i]+dr[i]>0){const q=D.base.distritos[i].u.slice(0,4)+'00';(pv[q]??=[0,0])[0]+=dk[i];pv[q][1]+=dr[i]}
+  const pa=D.pais.map((p,i)=>({ubigeo:p.u,keiko_votos:EK[i]*Fe[i],sanchez_votos:ER[i]*Fe[i],pct_actas:100*Fe[i]}));
+  return{district_breakdown:dist,dept_breakdown:dep_,province_breakdown:Object.entries(pv).map(([u,v])=>({ubigeo:u,keiko_votos:v[0],sanchez_votos:v[1]})),pais_breakdown:pa.filter(p=>p.pct_actas>0),_pa:pa}
+}
+function orden(c){const r=azar(semilla*97+3),z={ord:{},q:new Float64Array(n),a:{},b:{},ea:[],orden:[...deps].map(d=>[r(),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+  for(const d of deps){const I=porDep[d];let s=0,v=0;for(const i of I){s+=V[i]*Y[i];v+=V[i]}const m=s/v;let q=0;for(const i of I)q+=V[i]*(Y[i]-m)**2;const sd=Math.sqrt(q/v)||1;const sc=I.map(i=>[-(c.tilt??.6)*(Y[i]-m)/sd-Math.log(V[i]+50)*.25+(r()-.5)*2.6,i]).sort((a,b)=>a[0]-b[0]);let ac=0;z.ord[d]=sc.map(x=>x[1]);for(const i of z.ord[d]){z.q[i]=(ac+V[i]/2)/v;ac+=V[i]}z.a[d]=r()**1.6*.75;z.b[d]=z.a[d]+.12+r()*(.95-z.a[d])}
+  z.ea=D.pais.map(()=>r()*.75);if(c.adv){const o=[...Array(n).keys()].filter(i=>V[i]).sort((a,b)=>c.adv*(Y[b]-Y[a]));let t=0,ac=0;for(const i of o)t+=V[i];z.g=new Float64Array(n);for(const i of o){z.g[i]=ac/t;ac+=V[i]}}return z}
+function resumen(s,p){let k=0,r=0;const a=s.dept_breakdown,b=s.pais_breakdown||[];for(const x of a.concat(b)){k+=x.keiko_votos;r+=x.sanchez_votos}
+  return{raw:k+r?100*k/(k+r):null,m:p.m,lo:p.lo,hi:p.hi,sd:p.sd,pw:p.pw,ll:p.llamable,mot:p.motivo,x:p.contado,dep:Object.fromEntries(a.map(d=>[d.ubigeo.slice(0,2),{k:d.keiko_votos,r:d.sanchez_votos,f:d._f}])),pais:s._pa,pd:p.domestico.deptos}}
+/* El área pintada es exactamente el porcentaje contado */
+const alto=(d,f)=>{const q=cl(f,0,1)*20,i=Math.min(19,Math.floor(q)),y=d.niv[i]+(d.niv[i+1]-d.niv[i])*(q-i);return(d.b[3]-y)/(d.b[3]-d.b[1])}
+/* Calcula los cortes de a uno para no trabar la página; la animación avanza sobre lo ya calculado */
+function lanzar(){
+  const yo=++turno,c=CASOS.find(x=>x.id===caso);marcos=[];cur=0;const est={};let N,hacer;$('cierre').textContent='';
+  if(caso==='real'){N=NOCHE.length;hacer=j=>{const q=NOCHE[j],U=D.base.distritos;const s={district_breakdown:[],dept_breakdown:q.dp.map(d=>({ubigeo:d[0],keiko_votos:d[1],sanchez_votos:d[2],pct_actas:d[3],_f:Math.min(1,(d[1]+d[2])/H[d[0].slice(0,2)])})),province_breakdown:q.pv.map(p=>({ubigeo:p[0],keiko_votos:p[1],sanchez_votos:p[2]})),pais_breakdown:q.pa.map(p=>({ubigeo:p[0],keiko_votos:p[1],sanchez_votos:p[2],pct_actas:p[3]}))};for(let i=0;i<n;i++)if(q.dk[i]+q.dr[i])s.district_breakdown.push({ubigeo:U[i].u,keiko_votos:q.dk[i],sanchez_votos:q.dr[i]});const m=Object.fromEntries(s.pais_breakdown.map(p=>[p.ubigeo,p]));s._pa=D.pais.map(p=>m[p.u]||{ubigeo:p.u,keiko_votos:0,sanchez_votos:0,pct_actas:0});const o=resumen(s,M.proyectar(s,est));o.x=q.p/100;o.v2=q.v2;o.t=q.t;return o}}
+  else{const z=orden(c.id==='propio'?{tilt:propio.tilt/45}:c);
+    if(caso==='propio'){N=6;hacer=j=>{const q=[.12,.3,.5,.7,.88,1][j],s=corte(Object.fromEntries(deps.map(d=>[d,q*(propio.f[d]||0)])),D.pais.map(()=>q*propio.ext),{tilt:propio.tilt/45,rho:propio.tilt/220},z,j);return resumen(s,M.proyectar(s,est))}}
+    else{N=34;hacer=j=>{const t=(j+1)/N;const Fe=D.pais.map((p,i)=>cl(c.e?c.e(i,t,z):ram(t,.55,.95),0,1));const s=corte(c.adv?i=>cl((t*1.04-z.g[i])/.04,0,1):Object.fromEntries(deps.map(d=>[d,c.f(d,t,z)])),Fe,c,z,j);return resumen(s,M.proyectar(s,est))}}}
+  $('barra').max=N-1;$('barra').value=0;sonando=caso!=='propio';boton();
+  const paso=()=>{if(yo!==turno)return;if(marcos.length<N){marcos.push(hacer(marcos.length));if(marcos.length===1||caso==='propio'){cur=caso==='propio'?marcos.length-1:0;pintar()}else dibCarrera();setTimeout(paso,0)}else fin()};paso();
+}
+function fin(){const c=marcos.filter(m=>m.raw!=null),g=T>50,mr=c.filter(m=>(m.raw>50)!==g).length,mm=marcos.filter(m=>m.ll&&(m.m>50)!==g).length,l=marcos.findIndex((m,i)=>marcos.slice(i).every(x=>x.ll)),q=g?'Keiko':'Sánchez';
+  $('cierre').innerHTML=caso==='propio'?`Resultado verdadero de este mundo: ${T.toFixed(2)}% para Keiko. El modelo falla por ${Math.abs(marcos.at(-1).m-T).toFixed(2)} puntos con un margen de ±${(1.96*marcos.at(-1).sd).toFixed(1)}.`:`Resultado verdadero: ${T.toFixed(2)}% para Keiko. El conteo crudo señaló al perdedor en ${mr} de ${c.length} cortes. El modelo ${mm?`<b>llamó mal en ${mm}</b>`:'no llamó mal en ninguno'}${l>=0?` y llama a ${q} de forma estable desde el ${pc(marcos[l].x)} contado`:' y prefirió no llamar a nadie'}.`}
+function quien(x){return x==null?'Sin votos':x>=50?`gana Keiko por ${(2*x-100).toFixed(1)}`:`gana Sánchez por ${(100-2*x).toFixed(1)}`}
+function pintar(){const m=marcos[cur];if(!m)return;$('barra').value=cur;
+  $('ncr').textContent=m.raw==null?'0':m.raw.toFixed(1)+'%';$('tcr').textContent=quien(m.raw);$('nmo').textContent=m.m.toFixed(1)+'%';$('tmo').textContent=`para Keiko, margen ±${(m.hi-m.m).toFixed(1)}`;
+  const f=$('fallo');f.className=m.ll?'si':'';f.firstChild.textContent=m.ll?`Se puede llamar: gana ${m.m>50?'Keiko':'Sánchez'}`:'Todavía no se puede llamar';f.lastChild.textContent=(m.ll?'El margen completo queda del mismo lado del 50%.':m.mot[0].toUpperCase()+m.mot.slice(1)+'.')+` Contado: ${m.x<.1?(100*m.x).toFixed(1):(100*m.x).toFixed(0)}%${m.t?`, ${hora(m.t)}`:''}.`;
+  D.mapa.forEach((d,i)=>{const x=m.dep[d.u]||{k:0,r:0,f:0},e=$('n'+d.u),s=x.k+x.r?100*x.k/(x.k+x.r):50;e.style.transform=`scaleY(${alto(d,x.f)})`;e.style.fill=s>=50?'var(--k)':'var(--s)';e.style.fillOpacity=.42+.58*Math.min(1,Math.abs(s-50)/22);const t=$('t'+d.u);if(t)t.textContent=pc(cl(x.f,0,1))});
+  let ot=[0,0,0,0];$('paises').querySelectorAll('u').forEach((u,j)=>{let k,r,f;if(j<PT.length){const p=m.pais[PT[j]];k=p.keiko_votos;r=p.sanchez_votos;f=(k+r)/(EK[PT[j]]+ER[PT[j]])}else{k=r=0;let t=0;m.pais.forEach((p,i)=>{if(!PT.includes(i)){k+=p.keiko_votos;r+=p.sanchez_votos;t+=EK[i]+ER[i]}});f=(k+r)/t}u.style.transform=`scaleX(${cl(f||0,0,1)})`;u.style.background=k>=r?'var(--k)':'var(--s)'});
+  if(selD)ficha();dibCarrera()}
+const hora=t=>{const d=new Date(t.replace(' ','T'));return `${d.getDate()} de junio, ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function ficha(){const i=D.mapa.findIndex(d=>d.u===selD),m=marcos[cur];if(!m)return;const x=m.dep[selD]||{k:0,r:0,f:0},p=m.pd[i];let k=0,v=0;for(const j of porDep[selD]){k+=K[j];v+=V[j]}$('ficha').textContent=`${D.mapa[i].n}: ${pc(cl(x.f,0,1))} contado${x.k+x.r?`, va Keiko ${(100*x.k/(x.k+x.r)).toFixed(1)}%`:''}. El modelo proyecta ${p.proyectado.toFixed(1)}%; terminó en ${(100*k/v).toFixed(1)}%.`;
+  document.querySelectorAll('#mapa .sel').forEach(e=>e.classList.remove('sel'));$('g'+selD).classList.add('sel')}
+function dibCarrera(){const s=$('carrera'),W=s.clientWidth,A=s.clientHeight,l=38,r=12,t=14,b=30;if(!W)return;const Xm=W-l-r,vis=marcos.slice(0,cur+1),rw=marcos.map(m=>m.raw??50),lo=Math.max(25,Math.min(40,Math.floor(T-9),Math.floor(Math.min(...rw)-1))),hi=Math.min(75,Math.max(60,Math.ceil(T+9),Math.ceil(Math.max(...rw)+1))),X=v=>l+Xm*cl(v,0,1),Yy=v=>t+(A-t-b)*(1-(cl(v,lo,hi)-lo)/(hi-lo));let h='';
+  for(const v of[...new Set([30,40,45,50,55,60,70].filter(v=>v>=lo&&v<=hi))])h+=`<line x1="${l}" x2="${W-r}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="var(--lin)" stroke-width="${v===50?1.6:.7}"/><text x="${l-6}" y="${Yy(v)+5}" text-anchor="end">${v}</text>`;
+  for(const v of[0,.25,.5,.75,1])h+=`<text x="${X(v)}" y="${A-8}" text-anchor="${v===0?'start':v===1?'end':'middle'}">${v===.5&&W>420?'50% contado':pc(v)}</text>`;
+  const P=(a,f)=>a.map((m,i)=>(i?'L':'M')+X(m.x).toFixed(1)+' '+Yy(f(m)).toFixed(1)).join('');
+  if(vis.length>1){h+=`<path d="${P(vis,m=>m.hi)}L${[...vis].reverse().map(m=>X(m.x).toFixed(1)+' '+Yy(m.lo).toFixed(1)).join('L')}Z" fill="var(--ink)" fill-opacity=".14"/>`;const c=vis.filter(m=>m.raw!=null);h+=`<path d="${P(c,m=>m.raw)}" fill="none" stroke="var(--sub)" stroke-width="2" stroke-dasharray="7 5"/>`;if(vis[0].v2)h+=`<path d="${P(vis,m=>m.v2[0])}" fill="none" stroke="var(--k)" stroke-width="1.8" stroke-dasharray="2 4"/>`;h+=`<path d="${P(vis,m=>m.m)}" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>`}
+  h+=`<line x1="${l}" x2="${W-r}" y1="${Yy(T)}" y2="${Yy(T)}" stroke="var(--s)" stroke-width="1.6"/>`;
+  const m=vis.at(-1);if(m){const x=X(m.x);h+=`<circle cx="${x}" cy="${Yy(m.m)}" r="5.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;const izq=m.x>.6,ax=x+(izq?-10:10),an=izq?'end':'start';if(m.raw!=null){h+=`<circle cx="${x}" cy="${Yy(m.raw)}" r="4.5" fill="var(--sub)" stroke="var(--bg)" stroke-width="2"/>`;let ya=Yy(m.raw),yb=Yy(m.m);const sep=22;if(Math.abs(ya-yb)<sep){const c=(ya+yb)/2;[ya,yb]=ya<=yb?[c-sep/2-6,c+sep/2+6]:[c+sep/2+6,c-sep/2-6]}h+=`<text class="et" x="${ax}" y="${cl(ya,t+10,A-b-6)+5}" text-anchor="${an}" style="fill:var(--sub)">Crudo ${m.raw.toFixed(1)}</text><text class="et" x="${ax}" y="${cl(yb,t+10,A-b-6)+5}" text-anchor="${an}">Modelo ${m.m.toFixed(1)}</text>`}else h+=`<text class="et" x="${ax}" y="${Yy(m.m)-10}" text-anchor="${an}">Modelo ${m.m.toFixed(1)}</text>`;if(m.v2&&vis.length>2)h+=`<text class="et" x="${X(vis[0].x)+6}" y="${Yy(vis[0].v2[0])-9}" style="fill:var(--kt)">Proyector de hoy</text>`}
+  h+=`<text x="${m&&m.x>.6?l+6:W-r-4}" y="${Yy(T)+18}" text-anchor="${m&&m.x>.6?'start':'end'}" style="fill:var(--st)">Resultado ${T.toFixed(2)}</text>`;s.innerHTML=h}
+function boton(){$('play').textContent=sonando?'Pausar':cur>=marcos.length-1&&marcos.length>1?'Repetir':'Seguir'}
+function latido(){clearInterval(timer);timer=setInterval(()=>{if(!sonando||caso==='propio')return;if(cur<marcos.length-1){cur++;pintar()}else if(marcos.length-1>=+$('barra').max){sonando=false;boton()}},matchMedia('(prefers-reduced-motion:reduce)').matches?900:430)}
+function elegir(id,rep){if(rep&&id===caso)semilla++;caso=id;document.querySelectorAll('#casos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));$('desc').textContent=CASOS.find(c=>c.id===id).d;$('propio').hidden=id!=='propio';$('mundo').disabled=id==='real';if(id==='real'&&mundo!=='real'){mundo='real';$('mundo').value='real';preparar()}$('play').hidden=id==='propio';lanzar()}
+function pPropio(){const d=$('pdep').value;$('ppct').value=100*(propio.f[d]||0);$('opct').textContent=pc(propio.f[d]||0);$('pext').value=100*propio.ext;$('oext').textContent=pc(propio.ext);$('ptil').value=propio.tilt;$('otil').textContent=Math.abs(propio.tilt)<8?'nadie en especial':propio.tilt>0?(propio.tilt>60?'la ciudad, extremo':'la ciudad'):(propio.tilt<-60?'el campo, extremo':'el campo')}
+let PT=[],esp;const pedir=()=>{pPropio();clearTimeout(esp);esp=setTimeout(lanzar,120)};
+function montar(){
+  deps=[...new Set(D.base.distritos.map(d=>d.u.slice(0,2)))].sort();porDep=Object.fromEntries(deps.map(d=>[d,[]]));D.base.distritos.forEach((d,i)=>porDep[d.u.slice(0,2)].push(i));H=Object.fromEntries(deps.map(d=>[d,porDep[d].reduce((s,i)=>s+D.kf[i]+D.rs[i],0)]));
+  M=ProjectorV3.crear(D.base);preparar();
+  const ET=['14','20','19','07','04','15','06','11','25','02'],Mv=$('mapa');Mv.setAttribute('viewBox',`0 0 ${D.ancho} ${D.alto}`);
+  Mv.innerHTML='<defs>'+D.mapa.map(d=>`<clipPath id="c${d.u}"><path d="${d.d}"/></clipPath>`).join('')+'</defs>'+D.mapa.map(d=>`<g id="g${d.u}" data-d="${d.u}"><title>${d.n}</title><path class="f" d="${d.d}"/><g clip-path="url(#c${d.u})"><rect class="n" id="n${d.u}" x="${d.b[0]}" y="${d.b[1]}" width="${d.b[2]-d.b[0]}" height="${d.b[3]-d.b[1]}"/></g><path class="b" d="${d.d}"/></g>`).join('')+D.mapa.filter(d=>ET.includes(d.u)).map(d=>{const x=(d.b[0]+d.b[2])/2,y=(d.b[1]+d.b[3])/2;return`<text x="${x}" y="${y-3}">${d.n}</text><text x="${x}" y="${y+15}" id="t${d.u}"></text>`}).join('');
+  Mv.addEventListener('click',e=>{const g=e.target.closest('g[data-d]');if(!g)return;selD=g.dataset.d;ficha();if(caso==='propio'){$('pdep').value=selD;pPropio()}});
+  PT=D.pais.map((p,i)=>[p.k+p.r,i]).sort((a,b)=>b[0]-a[0]).slice(0,11).map(x=>x[1]);$('paises').innerHTML=PT.map(i=>`<div>${D.pais[i].n}<i><u></u></i></div>`).join('')+`<div>${D.pais.length-PT.length} países más<i><u></u></i></div>`;
+  $('pdep').innerHTML=D.mapa.map(d=>`<option value="${d.u}">${d.n}</option>`).join('');deps.forEach(d=>propio.f[d]=.03);propio.f['20']=.7;propio.f['14']=.05;$('pdep').value='20';pPropio();
+  $('ppct').oninput=e=>{propio.f[$('pdep').value]=e.target.value/100;pedir()};$('pdep').onchange=()=>{selD=$('pdep').value;pPropio();ficha()};$('pext').oninput=e=>{propio.ext=e.target.value/100;pedir()};$('ptil').oninput=e=>{propio.tilt=+e.target.value;pedir()};
+  const todos=v=>()=>{deps.forEach(d=>propio.f[d]=typeof v==='function'?v():v);if(v===1)propio.ext=1;pedir()};$('b0').onclick=todos(0);$('b50').onclick=todos(.5);$('b100').onclick=todos(1);$('bal').onclick=()=>{semilla++;propio.ext=Math.random()<.5?0:Math.random();todos(()=>Math.random()**2)()};
+  $('mundo').onchange=e=>{mundo=e.target.value;preparar();lanzar()};$('barra').oninput=e=>{sonando=false;cur=Math.min(+e.target.value,marcos.length-1);pintar();boton()};
+  $('play').onclick=()=>{if(!sonando&&cur>=marcos.length-1)cur=0;sonando=!sonando;boton();pintar()};
+  $('escena').hidden=false;$('carga').hidden=true;const ro=new ResizeObserver(dibCarrera);ro.observe($('carrera'));latido();elegir('real')}
+$('casos').innerHTML=CASOS.map(c=>`<button data-c="${c.id}" aria-pressed="false">${c.n}</button>`).join('');$('casos').onclick=e=>{const b=e.target.closest('button');if(b&&D&&NOCHE)elegir(b.dataset.c,true)};
+/*EXAMEN*/
+const FAM=[["Adversario pro Sánchez", 42.0, 83.0], ["Adversario pro Keiko", 35.0, 81.0], ["Costa 100%, sierra 0%", 22.0, 99.5], ["La ciudad primero, extremo", 19.0, 77.0], ["Solo la costa", 18.0, 99.5], ["El campo primero", 12.0, 84.0], ["Solo el sur", 12.0, 99.5], ["Casi todo, el sur a medias", 5.0, 100.0], ["Todo al azar", 3.0, 100.0], ["Distritos grandes primero", 3.0, 100.0], ["Todos menos un departamento", 2.0, 93.5], ["Un departamento alto, Lima al 5%", 2.0, 97.0], ["Un solo departamento", 2.0, 98.0], ["Lima 0%, resto alto", 2.0, 99.5], ["Puno 70%, Lima 5%", 2.0, 100.0], ["Lima 100%, resto 0%", 1.0, 99.5], ["Solo la selva", 1.0, 99.5], ["Sesgos opuestos por departamento", 1.0, 99.5], ["Exterior 100%, Perú recién empieza", 0.0, 95.0], ["Un solo país", 0.0, 96.5], ["Distritos chicos primero", 0.0, 98.0], ["Perú 100%, exterior 0%", 0.0, 99.0], ["Exterior 100%, Perú 0%", 0.0, 99.5], ["Mitad del país completa, mitad en cero", 0.0, 99.5], ["De 1 a 200 mesas", 0.0, 100.0]],NOC=[[5.0, 40.1, 0.0, 0.0], [20.0, 36.2, 0.0, 6.9], [40.0, 34.0, 0.0, 26.7], [60.0, 31.1, 0.0, 42.9], [80.0, 26.5, 0.0, 50.1], [94.0, 20.1, 0.0, 60.1], [99.0, 6.7, 0.0, 95.4]];
+$('ht').textContent='En 1,500 noches inventadas, el modelo nunca llamó al perdedor';$('hh').textContent='0 de 36,000';$('hp').textContent='cortes con una llamada equivocada. Cada noche tuvo su propio orden de llegada y en 500 de ellas el sesgo fue extremo. El conteo crudo señaló al perdedor en 31% de los cortes. Lo que se paga es paciencia: a mitad del conteo el modelo había llamado en 35% de las noches, porque muchas eran casi un empate.';
+const bar=(v,m)=>`<span class="barra"><i class="${m||''}" style="width:${v}%"></i><span>${v<1&&v>0?v.toFixed(1):Math.round(v)}%</span></span>`;
+$('tnoches').innerHTML='<div class="fila cab"><span>Contado</span><span>El conteo crudo señala al perdedor</span><span>El modelo ya llamó</span></div>'+NOC.map(([p,c,m,l])=>`<div class="fila"><span>${Math.round(p)}% de las mesas</span>${bar(c)}${bar(l,'m')}</div>`).join('');
+$('pf').textContent='Cada fila son fotos sueltas, sin cortes previos: la prueba más dura. La versión anterior llamaba al perdedor en 7% de ellas. La nueva lo hizo en 0 de 5,000, en parte porque ante una sola foto se niega a llamar antes del 90%. Por eso importa la segunda columna: dice cuántas veces su margen de 95% contuvo el resultado verdadero.';
+$('tfam').innerHTML='<div class="fila cab"><span>Qué llegó</span><span>La versión anterior llamaba mal</span><span>El margen nuevo contiene el resultado</span></div>'+FAM.map(([n,a,b])=>`<div class="fila"><span>${n}</span>${bar(a,'m')}${bar(b)}</div>`).join('');
+const blo=L=>L.map(([t,a,b])=>`<div><h3>${t}</h3><p>${a}</p><p>${b}</p></div>`).join('');
+$('arreglos').innerHTML=blo([
+['Veía un lado del país y se confiaba','Con solo el sur contado llamaba mal en 12% de los casos, y con solo la costa en 18%. Suponía que lo no visto se comportaría igual.','Ahora cada región y cada tipo de distrito cargan su propia duda hasta que llegan sus votos.'],
+['Aprendía el sesgo con el signo al revés','Si el campo llegaba primero, confundía «distrito poco contado» con «distrito distinto», y llamaba mal en 12% de los casos. En una foto fija las dos cosas se ven iguales.','Ahora ese sesgo se aprende solo comparando un corte con el siguiente.'],
+['Su duda se promediaba hasta desaparecer','Trataba el sesgo de cada departamento como independiente. Al juntar 25, el margen quedaba falsamente angosto: 19% de llamadas malas si la ciudad se adelantaba mucho.','Ahora la duda es común a todo el país, porque el sesgo también lo es.'],
+['Le creía a un dato corrupto','Con un porcentaje de actas incoherente encogía a Lima y proyectaba 39.5 ±2 cuando la verdad era 50.1.','Ahora ignora cualquier porcentaje incompatible con los votos que trae.'],
+['Preguntaba tantas veces que alguna salía mal','Con 95% de certeza bastaba un corte raro para llamar. En las noches extremas, 5 de cada 100 tuvieron un error momentáneo.','Ahora llama solo cuando el margen completo queda del mismo lado del 50%.'],
+['Siempre se perdían los mismos departamentos','En junio, 54 de 127 cortes llegaron sin Puno, Tacna, Callao u otros del final de la lista, porque ONPE frenaba las consultas.','El bookmarklet ahora reintenta lo que falló y cambia el orden en cada corte.']]);
+$('limites').innerHTML=blo([
+['Alguien que ordene los votos mirando el resultado','Si primero llegan justo los distritos más extremos de un candidato, el margen de 95% acierta en cerca de 82% de los casos.','No llama a nadie, pero en ese momento su margen es menos confiable de lo que dice.'],
+['Prenderlo a mitad de la noche','Sin cortes anteriores no puede medir quién se está adelantando. Con una sola foto y la ciudad muy adelantada, su margen de 95% acierta en 77% de los casos.','El bookmarklet tiene que correr desde el primer corte. En junio hubo cinco horas sin datos, de 1 a 6 de la mañana.'],
+['Una elección sin precedente','Parte de la segunda vuelta de 2021 y de la primera vuelta de 2026. Solo hay dos elecciones reales para comprobarlo, y una sola con el orden de llegada completo.','Con candidatos que rompan el mapa conocido, los primeros cortes serán menos precisos y el margen más ancho.'],
+['Un empate','En junio la diferencia fue de 0.27 puntos. Con las reglas de ahora, el modelo habría llamado a Keiko de forma estable recién con 98.5% de actas.','Cuando dos candidatos están así de cerca, esperar es la respuesta correcta.']]);
+Promise.all(['datos.json','noche.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.json()}))).then(([a,b])=>{D=a;NOCHE=b;montar()}).catch(e=>{$('carga').textContent='No se pudieron cargar los datos ('+e.message+'). Recarga la página.'});
+}
+</script>
+</body>
+</html>
