@@ -52,7 +52,7 @@ else if (require.main === module) {
     for (const n of [...nom, 'TODO']) { const S = res.filter(x => n === 'TODO' || x.n === n), f = q => { const o = S.map(x => x.out.find(y => y[0] === q)); return `${media(o.map(y => Math.abs(y[2]))).toFixed(2)} ${media(o.map(y => y[3])).toFixed(2)} ${(100 * media(o.map(y => +(Math.abs(y[2]) < y[3])))).toFixed(0).padStart(3)}%`; }, t = S.flatMap(x => x.out);
       console.log(n.padEnd(20), '|', [0.05, 0.2, 0.5, 0.8, 0.97].map(f).join(' | '), '|', (100 * media(t.map(y => +(Math.abs(y[2]) < y[3])))).toFixed(1) + '%', '|', S.filter(x => x.out.some(y => y[5])).length, 'de', S.length, '|', (100 * media(S.map(x => { const i = x.out.findIndex(y => y[4]); return i < 0 ? 1 : x.out[i][0]; }))).toFixed(0) + '%', '|', (100 * media(t.map(y => y[6]))).toFixed(0) + '%', S.some(x => x.out.some(y => !Number.isFinite(y[2]))) ? 'NaN!' : ''); }
     const mal = res.filter(x => x.out.some(y => y[5])); mal.slice(0, 12).forEach(x => { const y = x.out.find(q => q[5]); console.log('  mala:', x.n, x.semilla, x.tipo, x.alt ? 'alterada' : 'real', 'T', x.T.toFixed(2), 'al', y[0], 'err', y[2].toFixed(2), '±', y[3].toFixed(2)); });
-    if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, JSON.stringify(res));
+    if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, require('zlib').gzipSync(JSON.stringify(res), { level: 9 }));
   }
 }
 module.exports = { M, mundo, noche };

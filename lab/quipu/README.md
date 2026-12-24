@@ -1,6 +1,6 @@
-# Laboratorio del proyector v3
+# Investigación original de Quipu (Python)
 
-Investigación y pruebas del modelo de noche electoral v3. **No forma parte de producción.**
+Cómo se llegó al modelo. **No forma parte de producción.** Lo vigente: `backend/model/quipu.js`; los exámenes actuales, en `lab/noches/`. Aquí "v3" y "v3.2" son los nombres de trabajo de Quipu.
 
 ## Datos guardados aquí
 | Archivo | Contenido |

@@ -1,0 +1,73 @@
+# CLAUDE.md — Modelo electoral del Perú
+
+Contexto para trabajar en este repo. El mapa de carpetas está en `README.md`; aquí va lo que no se deduce del código.
+Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
+
+## Estado
+- **Quipu 5.6** es el proyector vigente de la noche electoral, para primera y segunda vuelta. Explicación y límites: `docs/QUIPU.md`.
+- El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Sus proyecciones originales están en `backend/data/historico/proyecciones_v2_r2_2026.json`.
+- El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`.
+- Próxima elección: guía completa en `docs/NOCHE_ELECTORAL.md`. Ya están generadas la configuración (`r1_2031`, `r2_2031` en `backend/config/elecciones.js`) y la línea base de la primera vuelta.
+- Las notas de trabajo de 2026, completas: `docs/historico/CLAUDE_junio_2026.md`.
+
+## Despliegue
+| Parte | Dónde | Cuándo |
+|---|---|---|
+| Backend | Railway (`railway.toml`, `nixpacks.toml`) | Cada merge a `main` |
+| Frontend | Cloudflare Pages | Cada merge a `main` |
+| Base | PostgreSQL en Railway | `startup.js` crea lo que falte, sin borrar |
+
+**Un merge a `main` va directo a producción.** Antes: `npm test`, `npm run ensayo` y `npm run build` del frontend.
+Variables en Railway: `DATABASE_URL`, `ADMIN_SECRET`, `ELECCION_ACTIVA` (opcional). En el frontend, `VITE_API_URL`.
+
+## Comandos
+```bash
+cd backend && npm test            # ~1 min: backtest, servicio, tres elecciones
+cd backend && npm run backtest    # solo los 127 cortes reales
+DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo   # noche completa; base local y vacía
+node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1 min)
+node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
+node lab/noches/recrear.js 120              # 2016 y 2021
+node lab/noches/recrear_primera.js 40       # primeras vueltas
+node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
+node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js   # refrescar la página
+```
+
+## Datos: todo está en el repo
+| Qué | Dónde |
+|---|---|
+| Seis elecciones, mesa por mesa (2016, 2021, 2026) | `lab/historico/mesas/` |
+| Lo mismo por distrito y país | `backend/data/historico/*.csv.gz` |
+| 127 cortes reales de ONPE del 7 al 28 de junio de 2026 | `lab/quipu/data/real/` (leer con `scripts/pruebas/lib_cortes_r2_2026.js`) |
+| En qué corte de ONPE entró cada mesa | `lab/historico/orden_7j.csv.gz` |
+| Actas observadas, con sus votos y fechas | `lab/historico/observadas_7j.csv.gz` |
+| Resultados de los exámenes | `lab/noches/resultados/` |
+
+Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
+
+## Trampas conocidas
+- **Ubigeo de ONPE ≠ INEI.** Lima 14, Callao 24, Puno 20, Cusco 07. Exterior: 91 a 95, el país son los 4 primeros dígitos.
+- **ONPE solo responde desde su propia página.** A un servidor externo le devuelve HTML con código 200. Por eso existe el recolector en el navegador. `ONPE_POLLING_ENABLED` nunca funcionó.
+- **ONPE frena tras ~1,500 consultas seguidas.** El recolector reintenta y rota el orden; el de junio perdía siempre los departamentos del final (54 de 127 cortes).
+- **`llegada` en `mesas/r2_2026.csv.gz` no es la hora de ONPE** en la primera noche: es cuándo la leyó otro recolector que iba atrasado. Para el orden real usar `orden_7j.csv.gz`.
+- **La primera vuelta de 2021 por mesa está incompleta**: 10,285 mesas sin votos (Lima y exterior). Por distrito sí está completa en el Perú.
+- En `onpe_live_snapshots`, `keiko_votos` y `sanchez_votos` **no** incluyen el exterior, y `captured_at` exportado a los CSV está en hora de Lima.
+- Una coma de más en `backend/package.json` tumba el despliegue. `npm test` no lo detecta si se corre con `node` directo.
+
+## Hallazgos que no hay que volver a descubrir
+- "Lima reporta primero" fue **falso en 2026**: con 16.9% nacional, Lima iba en 11.6%. El sesgo está dentro de cada departamento, donde llega antes lo urbano.
+- La segunda vuelta de 2021 predice la de 2026 mucho mejor que la primera vuelta: 2.4 puntos de error por distrito contra 8.5.
+- Entre 2021 y 2026 el mapa casi no cambió (correlación 0.99 por distrito, 98% del voto con el mismo ganador). Entre 2016 y 2021 sí (0.28), porque cambió el rival. **Una mala referencia es el mayor riesgo para 2031.**
+- El sesgo de llegada dentro de un distrito **no se puede aprender de una foto**: "poco contado" y "distinto" se ven igual. Solo de la trayectoria entre cortes (`est`).
+- La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
+- El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.
+- El modelo de junio acertaba a mitad del conteo porque sus errores se cancelaban (+2.6 y −2.2). Detalle: `lab/quipu/visual_como_piensa/`.
+- Las actas observadas ya muestran sus votos antes de contarse. Usarlas adelanta la llamada de 2026 del 14 al 8 de junio.
+
+## Reglas
+- Nunca commitear `ADMIN_SECRET` ni la URL real en el recolector.
+- Ajustar parámetros con unas semillas y juzgar con otras. Anotar ambas.
+- `quipu.js` y `lab/quipu/v32.py` deben dar lo mismo (diferencia menor a 1e-6): cambiar los dos.
+- Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
+- Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
+- Documentación en español. No afirmar 100% de probabilidad con actas pendientes.

@@ -1,1 +1,68 @@
-# Peru-Election-Prediction-Model
+# Modelo electoral del Perú
+
+Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
+
+- **Quipu 5.6**, la noche electoral: con las primeras actas de ONPE calcula cómo terminará el conteo. Sirve para primera y segunda vuelta.
+- **Modelo de encuestas 2026**: combinaba encuestas y mercados antes de la votación. Congelado desde el 7 de junio de 2026.
+
+## Qué tan bueno es Quipu
+| Prueba | Resultado |
+|---|---|
+| Segunda vuelta 2026, 127 cortes reales de ONPE | Error medio 0.06 puntos (el modelo de junio: 0.77). El resultado cayó siempre dentro del margen |
+| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 50.1% ±1.9, empate técnico. Final: 49.9% |
+| Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.8, empate técnico. Final: 49.9% |
+| Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
+| Examen de segunda vuelta: 1,500 noches al azar | 2 con una llamada equivocada; el resultado cayó dentro del margen en 99.2% de los cortes |
+| Examen de primera vuelta: 900 noches al azar | Ninguna llamada equivocada |
+
+En 2016 y 2021 los votos son reales, pero el orden de llegada está reconstruido. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
+
+## Dónde está cada cosa
+```
+backend/                    API en Node (Railway)
+  config/elecciones.js      ← nombres, códigos y fechas de cada elección. Lo único que se edita para la próxima
+  model/quipu.js            motor de Quipu, carrera entre dos
+  model/quipuPrimera.js     primera vuelta: quiénes pasan
+  model/lineaBase.js        convierte el historial en punto de partida
+  model/historico/          proyector que corrió el 7 de junio de 2026
+  model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas
+  services/                 quipu.js (recorre los cortes) · cortes.js (recibe y revisa)
+  api/noche.js              rutas de la noche electoral
+  data/historico/           ← resultados por distrito, 2016 · 2021 · 2026, ambas vueltas
+  data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
+frontend/                   página en React (Cloudflare Pages)
+  public/quipu.json         datos de la pestaña Quipu
+scripts/
+  noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js
+  pruebas/                  pruebas automáticas
+  armar_linea_base.js · generar_historia_quipu.js · generar_datos_pagina.js
+  historico_2026/           recolección y análisis de ese año
+lab/
+  historico/                ← las seis elecciones mesa por mesa, y la hora en que llegó cada mesa
+  noches/                   recreaciones y exámenes; resultados/ guarda lo medido
+  quipu/                    investigación original en Python y los 127 cortes reales de 2026
+docs/                       QUIPU · NOCHE_ELECTORAL · ONPE_API · MODELO_ENCUESTAS · historico/
+```
+
+## Uso
+```bash
+cd backend && npm ci && npm test
+```
+```bash
+cd frontend && npm ci && npm run dev
+```
+Para la próxima elección, sigue [docs/NOCHE_ELECTORAL.md](docs/NOCHE_ELECTORAL.md).
+
+## API
+| Ruta | Qué da |
+|---|---|
+| `GET /api/quipu` | Proyección vigente |
+| `GET /api/onpe/salud` | Si están llegando los cortes |
+| `GET /api/elecciones` | Elecciones configuradas |
+| `GET /api/onpe/resultados/:eleccion.csv` | Último corte guardado, por distrito y con todos los candidatos |
+| `GET /api/historico/resultados/:eleccion.csv` | Archivo histórico (`r1_2016` … `r2_2026`) |
+| `GET /api/historico/junio-2026` | Lo que proyectó el modelo anterior |
+| `POST /api/admin/cortes` | Recibe un corte. Exige `ADMIN_SECRET` |
+
+## Fuentes
+Votos de ONPE, recopilados por anpicasso (2016), jmcastagnetto y ronderos.pe (2021) y oscarzamora (2026). Proyecto independiente, sin vínculo con ONPE ni el JNE.

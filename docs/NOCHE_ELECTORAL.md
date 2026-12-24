@@ -50,7 +50,7 @@ curl https://TU_SERVIDOR/api/onpe/resultados/r1_2031.csv | gzip > backend/data/h
 ```bash
 node scripts/armar_linea_base.js r2_2031 --primera r1_2031 --a CODIGO_A --b CODIGO_B --anterior r2_2026 --a_ant 8 --b_ant 10
 ```
-`a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). Si ningún finalista se parece, genera la línea base **sin** `--anterior`: parte solo de la primera vuelta. Una referencia equivocada cuesta precisión al inicio, pero en las pruebas no produjo llamadas malas.
+`a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). Si ningún finalista se parece, genera la línea base **sin** `--anterior`: parte solo de la primera vuelta. Una referencia equivocada cuesta precisión al inicio y es de donde salieron las 2 llamadas malas del examen (2 en 1,000 noches).
 
 **3. Probarla antes de usarla:** `node lab/noches/examen.js 240 1` corre noches al azar en un minuto.
 

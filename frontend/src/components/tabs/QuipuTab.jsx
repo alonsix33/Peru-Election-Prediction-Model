@@ -34,7 +34,7 @@ function Grafico({ datasets, y, xMin = 0, alto = 260, unidad = '%', desc }) {
     plugins: { legend: { display: false }, tooltip: { backgroundColor: '#FFFFFF', titleColor: TINTA, bodyColor: '#57534E', borderColor: BORDE, borderWidth: 1, filter: c => !c.dataset.label.startsWith('_'), callbacks: { title: c => (c[0] ? `${n(c[0].parsed.x)}% de actas` : ''), label: c => `${c.dataset.label}: ${n(c.parsed.y, unidad === '%' ? 2 : 0)}%` } } },
     scales: {
       x: { type: 'linear', min: xMin, max: 100, grid: { color: '#F5F0EB' }, ticks: { color: GRIS, font: { size: 12 }, maxTicksLimit: 6, callback: v => `${v}%` }, title: { display: true, text: 'Actas contadas', color: GRIS, font: { size: 12 } } },
-      y: { min: y[0], max: y[1], grid: { color: c => (c.tick.value === 50 ? '#D6CFC4' : '#F5F0EB') }, ticks: { color: GRIS, font: { size: 12 }, maxTicksLimit: 6, callback: v => `${v}%` } },
+      y: { min: y[0], max: y[1], grid: { color: c => (c.tick.value === 50 ? '#D6CFC4' : '#F5F0EB') }, ticks: { color: GRIS, font: { size: 12 }, stepSize: y[1] - y[0] > 50 ? 25 : 2, callback: v => `${v}%` } },
     },
   };
   return <div style={{ height: alto }} role="img" aria-label={desc}><Line data={{ datasets }} options={options} /></div>;
@@ -68,29 +68,35 @@ function OtraVez({ y, d }) {
   );
 }
 
+const NOTA = {
+  2016: 'Kuczynski le ganó a Mendoza por 2.3 puntos.',
+  2021: 'Keiko le ganó a De Soto por 2.1 puntos.',
+  2026: 'Sánchez le ganó a López Aliaga por apenas 0.13 puntos: Quipu asegura a Keiko temprano y trata el segundo lugar como un empate casi hasta el final.',
+};
+
 function Primera({ d }) {
-  const [y, setY] = useState('2026'), z = d[y], a50 = z.cortes.find(c => c.p === 50), a90 = z.cortes.find(c => c.p === 90);
+  const [y, setY] = useState('2021'), z = d[y], q = z.cortes.find(c => c.p === (y === '2026' ? 98 : 25));
   return (
     <section style={tarjeta}>
       <h3 style={h3}>Primera vuelta: ¿quiénes pasan?</h3>
       <div style={{ display: 'flex', gap: 6, margin: '8px 0 12px' }}>
         {['2016', '2021', '2026'].map(k => <button key={k} onClick={() => setY(k)} aria-pressed={y === k} style={{ minHeight: 40, padding: '0 16px', borderRadius: 8, border: `1px solid ${y === k ? TINTA : BORDE}`, background: y === k ? TINTA : '#FFFFFF', color: y === k ? '#FFFFFF' : TINTA, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>{k}</button>)}
       </div>
-      <p style={p}>Probabilidad de pasar a segunda vuelta que Quipu le daba a cada candidato. A mitad del conteo, los dos primeros de ONPE eran los correctos en {n(100 * a50.aciertaCrudo, 0)}% de los casos; los de Quipu, en {n(100 * a50.acierta, 0)}%. Con 90% de actas: {n(100 * a90.aciertaCrudo, 0)}% contra {n(100 * a90.acierta, 0)}%.</p>
+      <p style={p}>Probabilidad de pasar a segunda vuelta que Quipu le daba a cada candidato, en {z.n} órdenes de llegada posibles. {NOTA[y]} Con {q.p}% de actas, los dos primeros del conteo eran los correctos en {n(100 * q.aciertaCrudo, 0)}% de los casos; los de Quipu, en {n(100 * q.acierta, 0)}%. Nunca dio por clasificado a quien no pasó.</p>
       <Leyenda items={z.candidatos.map((c, i) => [`${c.nombre} (${n(c.real)}%)`, COLORES[i]])} />
-      <Grafico desc={`Probabilidad de pasar a segunda vuelta por candidato en ${y}`} y={[0, 100]} unidad="p" datasets={z.candidatos.map((c, i) => linea(c.nombre, z.cortes.map(q => ({ x: q.p, y: 100 * q.pasa[i] })), COLORES[i], { borderWidth: i < 2 ? 3 : 2 }))} />
+      <Grafico desc={`Probabilidad de pasar a segunda vuelta por candidato en ${y}`} y={[0, 100]} unidad="p" datasets={z.candidatos.map((c, i) => linea(c.nombre, z.cortes.map(e => ({ x: e.p, y: 100 * e.pasa[i] })), COLORES[i], { borderWidth: i < 2 ? 3 : 2 }))} />
     </section>
   );
 }
 
 function VotoEstable({ d }) {
-  const A = ['2016', '2021', '2026'], th = { textAlign: 'right', padding: '8px 6px', color: GRIS, fontWeight: 600, fontSize: 13 }, td = { textAlign: 'right', padding: '10px 6px', color: TINTA, fontSize: 14, fontVariantNumeric: 'tabular-nums' };
+  const A = ['2016', '2021', '2026'], th = { textAlign: 'right', padding: '8px 4px', color: GRIS, fontWeight: 600, fontSize: 13 }, td = { textAlign: 'right', padding: '10px 4px', color: TINTA, fontSize: 13.5, fontVariantNumeric: 'tabular-nums' };
   return (
     <section style={tarjeta}>
       <h3 style={h3}>Tres finales decididas por casi nada</h3>
       <p style={p}>Entre 2021 y 2026 casi no cambió el mapa: el distrito promedio se movió {n(d.pares['2021-2026'].cambioMedio)} puntos y en {d.pares['2021-2026'].pctMismoGanador}% del voto ganó el mismo lado. Entre 2016 y 2021 fue otra historia, {n(d.pares['2016-2021'].cambioMedio)} puntos, porque cambió el rival.</p>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 420 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 300 }}>
           <thead><tr style={{ borderBottom: `2px solid ${BORDE}` }}><th style={{ ...th, textAlign: 'left' }}>Segunda vuelta</th>{A.map(y => <th key={y} style={th}>{y}</th>)}</tr></thead>
           <tbody>
             {[['Diferencia, en votos', e => miles(Math.abs(e.diferencia))], ['Ganó', e => (e.diferencia > 0 ? 'Keiko' : e.rival)], ['Bastaba que cambiara 1 de cada', e => miles(e.unoDeCada)], ['Blancos y nulos', e => miles(e.blancosNulos)], ['No fueron a votar', e => miles(e.noVotaron)]].map(([t, f]) => (
