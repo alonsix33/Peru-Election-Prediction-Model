@@ -46,6 +46,9 @@ def distritos2021r1(G, cl):
     G.loc[com, cl] = T.loc[com, cl].values
     for a, b in (('blancos', 'BLANCO'), ('nulos', 'NULOS')):
         c = [q for q in M.columns if b in q][0]; G.loc[com, a] = M.reindex(com)[c].fillna(0).astype(int).values
+    q = [c for c in M.columns if 'EMITIDOS' in c][0]; G.loc[com, 'emitidos'] = M.reindex(com)[q].fillna(0).astype(int).values
+    E = pd.read_csv(B + 'presidencial-datos-generales.csv', dtype=str).drop_duplicates('ubigeo').set_index('ubigeo').reindex(com)
+    G.loc[com, 'electores'] = pd.to_numeric(E.ELECTORES_HABIL.str.replace(',', '')).fillna(0).astype(int).values; G.loc[com, 'mesas'] = pd.to_numeric(E.ACTAS_PROCESADAS.str.replace(',', '')).fillna(0).astype(int).values
     return G
 
 # Totales oficiales de ONPE al 100% (votos por organización)
@@ -65,6 +68,9 @@ if __name__ == '__main__':
         D[col].to_csv(f'{A}/mesas/{e}.csv.gz', index=False, compression=dict(method='gzip', compresslevel=9, mtime=0))
         D['ubigeo'] = np.where(D.ubigeo.str[:2].astype(int) >= 90, D.ubigeo.str[:4] + '00', D.ubigeo)
         G = D.groupby('ubigeo')[num].sum(); G.insert(0, 'mesas', D.groupby('ubigeo').size())
+        if e[1] == '2':   # dispersión del voto entre mesas de un mismo distrito, en puntos
+            n = D[cl[0]] + D[cl[1]]; w = n.clip(lower=1e-9); sh = 100 * D[cl[0]] / w; u = D.ubigeo; W = w.groupby(u).sum(); mu = (sh * w).groupby(u).sum() / W
+            G['sd'] = np.sqrt((w * (sh - u.map(mu)) ** 2).groupby(u).sum() / W).round(3)
         if e == 'r1_2021': G = distritos2021r1(G, cl); dif = {c: int(G[c].sum()) - t for c, t in OFICIAL[e].items()}; ok = all(abs(x) <= .035 * OFICIAL[e][c] for c, x in dif.items()); mal = [q for q in mal if q != e] + ([] if ok else [e])
         G.to_csv(f'{H}/{e}.csv.gz', compression=dict(method='gzip', compresslevel=9, mtime=0))
         ex = G.index.str[:2].astype(int) >= 90

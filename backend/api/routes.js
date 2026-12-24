@@ -8,7 +8,7 @@ const { HOUSE_EFFECTS } = require('../model/aggregator');
 const { runFullPipeline } = require('../model/pipeline');
 const { handleError } = require('../errors/errorHandler');
 const { scrapePolymarket } = require('../scraper/polymarket');
-const { computeCrossover } = require('../model/crossoverTracker');
+const { computeCrossover } = require('../model/historico/crossoverTracker');
 const db = require('../db');
 
 // ─── GET /api/status ────────────────────────────────────────
@@ -898,7 +898,7 @@ router.get('/onpe/projection', async (req, res) => {
       return res.json({ status: 'pre_election', message: 'Sin datos ONPE aún' });
     }
 
-    const { project } = require('../model/electionNightProjector');
+    const { project } = require('../model/historico/electionNightProjector');
 
     const snapshot = {
       pct_actas:          latest.pct_actas         != null ? parseFloat(latest.pct_actas)  : 0,
@@ -956,7 +956,7 @@ router.get('/onpe/projection-v3', async (req, res) => {
   try {
     const phase = electoralPhase();
     if (phase === 'pre_veda' || phase === 'veda') return res.json({ status: 'pre_election' });
-    const { proyeccionActual } = require('../services/projectionV3');
+    const { proyeccionActual } = require('../services/quipu');
     res.json(await proyeccionActual(db));
   } catch (err) {
     if (err.code === '42P01') return res.json({ status: 'pre_election' });
@@ -989,7 +989,7 @@ router.get('/live-projection', async (req, res) => {
     );
     if (!latest) return res.json({ status: 'pre_election', pct_actas: 0 });
 
-    const { project } = require('../model/electionNightProjector');
+    const { project } = require('../model/historico/electionNightProjector');
 
     // Fallback: calculate pct_actas from actas counts if the field is missing/zero
     let pct_actas_val = latest.pct_actas != null ? parseFloat(latest.pct_actas) : 0;
@@ -1251,7 +1251,7 @@ router.post('/admin/inject-snapshot', async (req, res) => {
         ` actas=${snap.pct_actas ?? '?'}% depts=${snap.dept_breakdown?.length ?? 0}` +
         ` provs=${pCnt} dists=${dCnt}`
       );
-      const { project } = require('../model/electionNightProjector');
+      const { project } = require('../model/historico/electionNightProjector');
       try {
         const pr = project({
           pct_actas:          snap.pct_actas          ?? 0,
@@ -1315,7 +1315,7 @@ router.post('/admin/re-project-all', async (req, res) => {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const { project } = require('../model/electionNightProjector');
+  const { project } = require('../model/historico/electionNightProjector');
 
   const { rows: snapshots } = await db.query(
     `SELECT * FROM onpe_live_snapshots WHERE has_data = true ORDER BY captured_at ASC`

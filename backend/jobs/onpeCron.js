@@ -1,7 +1,7 @@
 const cron = require('node-cron');
 const db = require('../db');
 const { fetchOnpeLiveSnapshot } = require('../services/onpeLive');
-const { project } = require('../model/electionNightProjector');
+const { project } = require('../model/historico/electionNightProjector');
 
 let cronJob = null;
 
