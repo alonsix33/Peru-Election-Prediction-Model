@@ -1,6 +1,7 @@
 /* Cómo se escriben los números en toda la página. Cada función devuelve texto listo para leer. */
 export const num = (x, k = 1) => Number(x).toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
 export const pct = (x, k = 1) => (x == null ? 'Sin datos' : num(x, k) + '%');
+export const veces = n => (n === 0 ? 'ninguna vez' : n === 1 ? '1 vez' : `${num(n, 0)} veces`);
 export const lista = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L[0] || '');
 /** % de actas: sin decimal cuando es redondo. Nunca dice 100% si todavía falta algo. */
 export const actas = p => { const t = num(p, 1); return (t === '100.0' && p < 100 ? '99.9' : t.replace('.0', '')) + '%'; };

@@ -68,7 +68,7 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 | G. Primeras vueltas inventadas | 750 | detenido | **No aprobado**: 5 de 83 en un tipo de llegada |
 | H. Las combinaciones más raras de segunda vuelta, 50 veces cada una | 750 | 2 de 50 (5 si van en contra de la guía) | máximo 2 (y 4) |
 | I. **La segunda vuelta de 2011**, que Quipu nunca vio | 820 | 3, 7 y 1 | 0 |
-| J. Primera vuelta corregida después de G | 3,680 | ver `CRITERIOS.md` | PENDIENTE_J |
+| J. Primera vuelta corregida después de G: 3,000 inventadas, 200 raras y 480 con votos reales | 3,680 | 30; 2 de 50; 2 y 2 | 1; 1; 0 y 0 |
 
 El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: es prudente a propósito.
 
@@ -119,7 +119,7 @@ En ese primer corte el número central caía apenas del lado equivocado en 2016 
 | 2021 | 45% / 100% | 68% / 100% | 100% / 100% | 100% / 100% | 0 |
 | 2026 | 18% / 10% | 23% / 18% | 23% / 25% | 45% / 100% | 0 |
 
-En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 42% a Sánchez y 58% a López Aliaga; con 98%, 82% y 19%. No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
+En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 46% a Sánchez y 55% a López Aliaga; con 98%, 74% y 26% (medianas de 40 órdenes). No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
 
 **Exámenes anteriores, corte por corte** (regla de 97.5%, sin exigir que se sostenga): 2 equivocadas en 1,500 noches de segunda vuelta (semilla 1003) y 0 en 900 de primera (semilla 1002). En ellas el conteo de ONPE señalaba al perdedor en 3 de cada 10 cortes.
 

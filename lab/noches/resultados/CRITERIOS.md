@@ -121,6 +121,21 @@ Semillas nuevas. Los límites son los mismos que G no pasó.
 
 J3 es nuevo: las primeras vueltas reales tampoco se habían examinado con llegadas difíciles.
 
+**Resultado de J.** Se corrió una vez, después del commit `34a3d6e`, con una copia congelada del código. Aprobado.
+
+| Examen | Límite | Noches con alguna llamada equivocada | Margen de 95% | |
+|---|---|---|---|---|
+| J1. 3,000 elecciones inventadas | 30, y ningún tipo de llegada sobre 3% | **1** (0.03%). Fue en llegadas sesgadas: 1 de 303 | 98.9% | Aprobado |
+| J2. 4 combinaciones raras × 50 | 2 de 50 | **1** en total (máximo 1 de 50) | 97% | Aprobado |
+| J3. Primeras vueltas reales, llegadas difíciles | 2 | **0** de 240 | | Aprobado |
+| J4. Primeras vueltas reales, llegadas normales | 2 | **0** de 240 | | Aprobado |
+
+En G las llegadas sesgadas fallaban 5 de 83. Con 38 candidatos no hay diferencia: 0 de 755 en J1, contra 1 de 747 con 6.
+
+**Lo que cuesta.** Llama tarde: la mediana para nombrar a los dos es 91% de actas en J1. Los dos errores que quedan son llamadas del segundo lugar, con 70% y 96% de actas.
+
+**Lo que J no prueba.** El generador es nuestro. Dentro de un distrito inventado las mesas votan parecido y llegan sin orden; el sesgo de llegada interno solo lo miden J3 y J4, con mesas reales de tres elecciones.
+
 ---
 
 ## Examen I: la segunda vuelta de 2011, anotado antes de correr el modelo sobre ella

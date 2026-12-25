@@ -17,7 +17,7 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | **2011, una elección que nunca vio** | 0 equivocadas de 820. Con 75% de actas ONPE daba 50.1% a Humala; Quipu, 51.6%; terminó 51.4% |
 | 7,000 segundas vueltas inventadas | 8 equivocadas (0.11%), todas con rivales nuevos |
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
-| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,140 noches |
+| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 480 noches con votos de 2016, 2021 y 2026; 1 de 3,000 en elecciones inventadas, con hasta 38 candidatos |
 
 En 2016 y 2021 los votos son reales, pero el orden de llegada está reconstruido. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
 
