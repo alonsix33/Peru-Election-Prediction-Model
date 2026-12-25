@@ -163,3 +163,31 @@ En I1 e I3 todas las noches comparten el mismo resultado: si Quipu lee mal el pa
 | I3. Lo que publicó ONPE | 0 de 120 | 100% | 82% |
 
 Con 10% de actas, el conteo se equivocaba por 3.9 puntos de porcentaje (mediana) y Quipu por 0.7. En el primer corte que se conoce (5 de junio de 2011, 10:07 p. m., 75.3% de actas) ONPE daba 50.09% a Humala y 49.91% a Keiko; Quipu, 51.61% y 48.39% ±0.74; terminó 51.45% y 48.55%. Habría llamado a Humala con 82% de actas, a esa misma medianoche.
+
+---
+
+## Examen K: ¿qué elección anterior sirve de referencia? Anotado antes de correrlo
+
+**Qué se encontró al sumar 2011.** Se compararon las mismas noches con y sin la segunda vuelta anterior (semillas 8801 a 8803, llegadas de los siete tipos).
+
+| Proyectando | Referencia | Parecido* | Llamadas equivocadas | Error con 10% de actas |
+|---|---|---|---|---|
+| 2016 | ninguna | | 0 de 364 | 1.20 |
+| 2016 | 2011 | -0.27 | 1 de 364 | 1.02, pero con 5% de actas el margen contiene el resultado solo en 85% |
+| 2021 | ninguna | | 0 de 280 | 1.49 |
+| 2021 | 2016 | 0.39 | 13 de 560 | 2.41 |
+| 2021 | 2011 | 0.80 | 0 de 196 | 1.32 |
+
+*Correlación por distrito entre la primera vuelta de ese año (solo los dos finalistas) y la segunda vuelta de referencia. Se conoce antes de la segunda vuelta.
+
+Las recreaciones de 2021 usaban 2016 como referencia, en contra de nuestra propia guía. Se corrige: parten solo de la primera vuelta.
+
+**Regla que se propone.** Usar la segunda vuelta anterior solo si el parecido es 0.6 o más. Los casos conocidos quedan lejos del límite: 2026 con 2021 da 0.95.
+
+| Examen | Se aprueba si |
+|---|---|
+| K1. 2026 con 2011 (parecido 0.77, la regla la acepta), 196 noches, semilla 8804 | 2 o menos llamadas equivocadas (1%), y con 20% de actas el error no supera en más de 10% al de no usar ninguna |
+| K2. 2026 con 2016 (parecido 0.23, la regla la rechaza), mismas noches | Sale peor que no usar ninguna: más error con 20% de actas |
+| K3. Las 8 noches que fallaron en F y las 7 de H | La regla rechaza la referencia en 12 o más de las 15 |
+| K4. Noches de F con los mismos rivales, 200 al azar | La regla acepta la referencia en 95% o más |
+
