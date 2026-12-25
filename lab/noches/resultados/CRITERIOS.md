@@ -17,3 +17,17 @@
 Además: el margen de 95% debe contener el resultado en 95% o más de los cortes en A, y en 90% o más en B.
 
 La regla de llamada (umbral y cuánto debe sostenerse) se elige solo con las noches de aprendizaje, dejando fuera cada elección. Si algún examen no se aprueba, se anota aquí y no se repite con la misma semilla.
+
+---
+
+## Cambio de plan, anotado antes de abrir cualquier examen
+
+La restricción no arreglaba la falla: con las noches de desarrollo (semilla 61 y órdenes 1 a 120 en vivo) el calibrador fallaba 17 de 120 en 2016, con o sin ella. Sin calibrador, usando solo la duda que declara el motor, fallaba 0. **Se elimina el calibrador.** No queda ningún parámetro aprendido en la llamada.
+
+**Regla congelada:** probabilidad del motor sobre 99%, sin ninguna de sus alertas, sostenida mientras el conteo avanza 2 puntos (o 2 horas, solo desde 90% de actas). Se eligió porque da 0 errores en las 2,640 noches de desarrollo y sus vecinas (sostener 1 o 3 puntos) también: no está en un borde.
+
+Los exámenes A, B y C y sus límites no cambian. Se agrega:
+
+| Examen | Noches | Se aprueba si las llamadas equivocadas son |
+|---|---|---|
+| D. Primera vuelta empezando tarde y con un corte por punto al inicio (semilla 3003) | 240 | 2 o menos (1%) |

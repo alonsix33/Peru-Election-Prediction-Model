@@ -337,7 +337,7 @@
       return out;
     };
 
-    /** Lectura prudente de UN corte ('' = nada impide llamar). La llamada pública la deciden confianza.js y llamada.js */
+    /** Lectura prudente de UN corte ('' = nada impide llamar). La llamada pública la decide llamada.js sobre toda la noche */
     function motivo(pw, D) {
       if (D.vacio >= p.max_vacio) return 'falta representación: hay departamentos grandes sin contar';
       if (D.relleno > 0.15) return 'faltan los votos por distrito';

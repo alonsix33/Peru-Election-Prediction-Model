@@ -15,7 +15,6 @@ const M = {
   '2026 desde 2016': { x: 'r2_2026', a: '8', b: '10', base: { primera: 'r1_2026', a: '8', b: '10', anterior: 'r2_2016', a_ant: 'fp', b_ant: 'ppk' } },
 };
 const QS = [0.01, 0.03, 0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.88, 0.93, 0.97, 0.99, 1];
-const { rasgos } = require(R + '/backend/model/confianza');
 const cache = {}, clip = (x, a, b) => Math.min(b, Math.max(a, x));
 function mundo(n, params) {
   if (!cache[n]) { const c = M[n], X = W.leerMesas(c.x); cache[n] = { X, arm: W.armador(X, c.a, c.b), real: W.ordenReal(X), base: armarSegunda(c.base) }; }
@@ -63,7 +62,7 @@ function noche(n, semilla, params, qs = QS, op = {}) {
   return jugar(z, p, A, B, qs, { n, semilla, alt, tipo, T });
 }
 function jugar(z, p, A, B, qs, x) {
-  const { arm } = z, { T } = x, est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === ''), ...rasgos(y)]); });
+  const { arm } = z, { T } = x, est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === '')]); });
   return { ...x, out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [n, s] of L) process.send(noche(n, s, params)); process.send('fin'); });

@@ -72,7 +72,8 @@ function comoSePublico(X, arm, orden, publicados) {
   const sel = new Uint8Array(X.n), out = []; let ka = 0, kb = 0, k = 0;
   for (const [q, crudo] of publicados) {
     const h = Math.round(q * X.n) - k, R = []; for (let i = 0; i < X.n; i++) if (!sel[i]) R.push(i);
-    const prueba = l => { const s = R.map(i => orden[i] + l * urb[i]), o = R.map((_, j) => j).sort((x, y) => s[x] - s[y]).slice(0, h).map(j => R[j]); let a = ka, b = kb; for (const i of o) { a += A[i]; b += B[i]; } return { o, a, b, c: 100 * a / (a + b) }; };
+    // Las h mesas de menor puntaje: se halla el valor de corte ordenando solo números, que es mucho más rápido que ordenar mesas
+    const v = new Float64Array(R.length), prueba = l => { for (let j = 0; j < R.length; j++) v[j] = orden[R[j]] + l * urb[R[j]] + R[j] * 1e-12; const lim = h > 0 ? Float64Array.from(v).sort()[Math.min(h, R.length) - 1] : -Infinity, o = []; let a = ka, b = kb; for (let j = 0; j < R.length; j++) if (v[j] <= lim) { o.push(R[j]); a += A[R[j]]; b += B[R[j]]; } return { o, a, b, c: 100 * a / (a + b) }; };
     let r = prueba(0);
     if (crudo !== null) { let x = -12, y = 12, fx = prueba(x).c, fy = prueba(y).c; const sube = fy > fx; for (let t = 0; t < 18; t++) { const m = (x + y) / 2; r = prueba(m); if ((r.c < crudo) === sube) x = m; else y = m; } }
     for (const i of r.o) sel[i] = 1; ka = r.a; kb = r.b; k += h; out.push(Uint8Array.from(sel));
