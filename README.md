@@ -38,12 +38,14 @@ backend/                    API en Node (Railway)
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
   resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
+  aplicacion.js, sw.js      Quipu como aplicación instalable: se pone al día sola y abre sin internet. api.js guarda lo último que llegó
   en_vivo/                  la elección inventada que se ve desde Nuestras pruebas (datos: scripts/generar_en_vivo.js)
   pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js
   textos.js                 cómo se escriben los números
-  marca.css                 colores, letras y medidas con nombre. Las reglas, en docs/MARCA.md; para verlas, /marca.html con npm run dev
+  marca.css                 colores, letras y medidas con nombre
   logo.json, Logo.jsx       el logo. Los iconos de public/ se generan con scripts/generar_iconos.js
   Icono.jsx, Quipu.jsx      iconos de Phosphor · el nombre en negrita
+brandbook/                  ← la marca: brandbook.html (doble clic), logo, letras, colores y las reglas de diseño
 scripts/
   noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js · noche_inventada.js (ver la
                             página en vivo con candidatos ficticios)

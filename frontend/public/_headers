@@ -1,0 +1,5 @@
+# El archivo que revisa si hay versión nueva: nunca guardado
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/manifest.webmanifest
+  Cache-Control: no-cache

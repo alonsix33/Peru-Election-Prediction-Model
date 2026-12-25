@@ -8,6 +8,7 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 - El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Sus proyecciones originales están en `backend/data/historico/proyecciones_v2_r2_2026.json`.
 - El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`. Ya no aparece en la página.
 - **La página** (`frontend/src`) tiene dos partes: Resultados y Nuestras pruebas. No lleva nombres de candidatos: todo llega de `/api/quipu`. Diseño aprobado por el usuario como "El marcador".
+- **También es una aplicación instalable** (PWA) en iPhone, Android y computadora. Al abrir pide lo último a internet; sin internet muestra lo último que llegó y lo dice. `frontend/src/sw.js` y `aplicacion.js`.
 - Próxima elección: guía completa en `docs/NOCHE_ELECTORAL.md`. Ya están generadas la configuración (`r1_2031`, `r2_2031` en `backend/config/elecciones.js`) y la línea base de la primera vuelta.
 - Las notas de trabajo de 2026, completas: `docs/historico/CLAUDE_junio_2026.md`.
 
@@ -18,7 +19,7 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 | Frontend | Cloudflare Pages | Cada merge a `main` |
 | Base | PostgreSQL en Railway | `startup.js` crea lo que falte, sin borrar |
 
-**Un merge a `main` va directo a producción.** Antes: `npm test`, `npm run ensayo`, `npm run build` del frontend y `node scripts/pruebas/pantallas.js`.
+**Un merge a `main` va directo a producción.** Antes: `npm test`, `npm run ensayo`, `npm run build` del frontend, `node scripts/pruebas/pantallas.js` y `node scripts/pruebas/aplicacion.js`.
 Variables en Railway: `DATABASE_URL`, `ADMIN_SECRET`, `ELECCION_ACTIVA` (opcional). En el frontend, `VITE_API_URL`.
 
 ## Comandos
@@ -27,6 +28,7 @@ cd backend && npm test            # ~1 min: backtest, servicio, tres elecciones
 cd backend && npm run backtest    # solo los 127 cortes reales
 DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo   # noche completa; base local y vacía
 node scripts/pruebas/pantallas.js [320,412]  # si cambia la página: textos que se salen, se cortan o se montan, en 15 anchos (~1 min; antes, npm run build)
+node scripts/pruebas/aplicacion.js          # si cambia sw.js, aplicacion.js, api.js o vite.config.js: instalar, sin internet, versión nueva, falla de Cloudflare (~30 s)
 node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1 min)
 node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
 node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noches/llamada.js medir x.json.gz   # la llamada (~8 min)
@@ -61,7 +63,8 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - **La primera vuelta de 2021 por mesa está incompleta**: 10,285 mesas sin votos (Lima y exterior). Por distrito sí está completa en el Perú.
 - En `onpe_live_snapshots`, `keiko_votos` y `sanchez_votos` **no** incluyen el exterior, y `captured_at` exportado a los CSV está en hora de Lima.
 - **Redondear una sola vez, al mostrar.** El servidor manda 5 decimales; con 3, el 50.1349 de Keiko salía 50.14%.
-- **Los dos primeros minutos después de un merge**, Cloudflare puede entregar la página nueva sin sus archivos (devuelve HTML con código 200). `index.html` lo detecta y recarga sola. No desplegar en plena noche electoral.
+- **Los dos primeros minutos después de un merge**, Cloudflare puede entregar la página nueva sin sus archivos (devuelve HTML con código 200). `index.html` lo detecta y recarga sola. No desplegar en plena noche electoral. Por lo mismo: `sw.js` revisa cada archivo antes de guardarlo, y en `_headers` **no** se marca `/assets/` como permanente (guardaría un HTML malo por un año).
+- **Si la aplicación instalada se rompe**, publicar `sw.js` con las dos líneas que están en su comentario: se apaga sola en todos los teléfonos.
 - Una coma de más en `backend/package.json` tumba el despliegue. `npm test` no lo detecta si se corre con `node` directo.
 
 ## Hallazgos que no hay que volver a descubrir
@@ -89,6 +92,6 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
 - **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. En la elección inventada, "inventada" tiene que leerse en cualquier captura. El titular vive solo en `backend/services/lectura.js`.
 - **Desde 80% de probabilidad** el titular pasa de "Sin favorito claro" a "Falta confirmar quién gana", y la aguja dice quién va adelante. Sin nombrar a nadie en el titular hasta la llamada. La probabilidad se muestra (titular, cédula y franja) salvo con alerta, y está comprobada: `inventadas.js medir` imprime qué tan seguido se cumple. Suele quedarse corta.
-- **Marca:** `docs/MARCA.md`. Los colores se escriben solo en `frontend/src/marca.css` y se usan por su nombre (`var(--azul)`). Con significado: azul = lo que calculamos; tinta o círculo hueco = ONPE; amarillo = todavía no se sabe o empate técnico; rojo = errores; apagado = quien ya no pasa. Iconos de Phosphor (`Icono.jsx`), con su palabra. "Quipu", siempre en negrita (`Quipu.jsx`). El logo sale de `logo.json` y los iconos de la app, de `scripts/generar_iconos.js`.
+- **Marca:** antes de tocar el diseño, leer `brandbook/README.md` (las siete reglas) y ver `brandbook/brandbook.html`. Si cambia, `node scripts/generar_brandbook.js`. Los colores se escriben solo en `frontend/src/marca.css` y se usan por su nombre (`var(--azul)`). Con significado: azul = lo que calculamos; tinta o círculo hueco = ONPE; amarillo = todavía no se sabe o empate técnico; rojo = errores; apagado = quien ya no pasa. Iconos de Phosphor (`Icono.jsx`), con su palabra. "Quipu", siempre en negrita (`Quipu.jsx`). El logo sale de `logo.json` y los iconos de la app, de `scripts/generar_iconos.js`.
 - Lo que va fijo en la pantalla se dibuja fuera de `#root` (`createPortal`): dentro, en Safari anteriores no se queda fijo.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.

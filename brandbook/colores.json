@@ -1,0 +1,51 @@
+{
+  "nota": "Generado desde frontend/src/marca.css. No se edita a mano.",
+  "colores": {
+    "azul": {
+      "valor": "#1d3fd1",
+      "uso": "Azul Quipu: lo que calculamos nosotros. Proyección, aguja, anuncio"
+    },
+    "amarillo": {
+      "valor": "#ffe98a",
+      "uso": "Amarillo espera: todavía no se sabe. Sin anuncio, empate técnico"
+    },
+    "rojo": {
+      "valor": "#c8102e",
+      "uso": "Rojo error: cuando nos equivocamos"
+    },
+    "tinta": {
+      "valor": "#111111",
+      "uso": "Tinta: texto, y todo lo que es de ONPE"
+    },
+    "apagado": {
+      "valor": "#717171",
+      "uso": "Apagado: quien ya no pasa o ya no gana (texto)"
+    },
+    "apagado-barra": {
+      "valor": "#bdbdb9",
+      "uso": "lo mismo, en barras y bolitas"
+    },
+    "papel": {
+      "valor": "#ffffff",
+      "uso": "Papel: el fondo"
+    },
+    "arena": {
+      "valor": "#f4f4f1",
+      "uso": "Arena: fondo de las historias de cada año"
+    },
+    "pista": {
+      "valor": "#ececea",
+      "uso": "Pista: lo que falta llenar de una barra, y el mapa"
+    },
+    "linea": {
+      "valor": "#d6d6d2",
+      "uso": "Línea: separa filas"
+    }
+  },
+  "candidatos": [
+    "#ea6a14",
+    "#0f6b45",
+    "#7b3fa0",
+    "#0e7c86"
+  ]
+}

@@ -1,8 +1,26 @@
-# La marca de Quipu
+# Brand book de Quipu
 
-Para verla con las piezas reales: `cd frontend && npm run dev` y abrir `/marca.html`. No se publica con el sitio.
-Los valores viven en un solo lugar cada uno: aquí está qué significan y cuándo se usan.
+**Para verlo:** abre `brandbook.html` con doble clic. Es un solo archivo, funciona sin internet y no se carga con el sitio.
 
+| Aquí adentro | Qué es |
+|---|---|
+| `brandbook.html` | El libro, con las piezas reales de la página |
+| `logo/` | El logo en SVG y PNG: solo, con el nombre, sobre azul, claro (sin fondo, para fondos oscuros) y en una tinta. Ya trae su espacio libre |
+| `letras/` | Sofia Sans y Sofia Sans Extra Condensed, con su licencia libre (OFL). La página usa estos mismos archivos |
+| `colores.json` | Los colores, para usarlos en otra herramienta |
+
+Nada de esto se edita a mano. Se cambia donde vive cada cosa y se corre `node scripts/generar_brandbook.js`. `npm test` avisa si quedó desactualizado.
+
+## Las siete reglas
+1. **Primero, lo que la persona vino a saber.** Quién va ganando y qué tan seguro es.
+2. **Cada color significa algo.** Nada se pinta para decorar.
+3. **Un número va pegado a lo que mide.** Ninguno flota.
+4. **Lo que va lado a lado mide lo mismo.** Misma altura, letra y esquina.
+5. **Si no hace falta, se quita.**
+6. **Nada se sale, se corta ni se monta.** De 320 a 1,536 píxeles, y con el apellido más largo.
+7. **Se entiende en una captura.** Cada pedazo dice de qué elección es y si es inventada.
+
+## Dónde se cambia cada cosa
 | Qué | Dónde se cambia |
 |---|---|
 | Colores, letras, esquinas, movimiento | `frontend/src/marca.css` |

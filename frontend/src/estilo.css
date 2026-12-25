@@ -102,6 +102,8 @@ details{border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}sum
 @container (max-width:355px){.fr-actas{--mide:106px}.fr-actas i{display:none}}
 @media(min-width:820px){.franja{--lado:max(48px,calc((100vw - 1184px)/2))}.fr-dice{display:flex;align-items:baseline;gap:20px}.fr-dice p{font-size:17px;margin:0}}
 @media print{.franja{display:none}}
+/* ---------- Instalar ---------- */
+.instalar{border-top:1px solid var(--linea);margin-top:34px;padding-bottom:6px}.instalar h2{margin-top:26px}.instalar p,.instalar li{max-width:54ch}.instalar .final{display:inline-flex;align-items:center;gap:8px;margin-top:14px}.instalar ol{list-style:decimal;padding-left:22px;margin-top:10px}.instalar li{padding:4px 0}.instalar li .icono{margin:0 1px}
 /* ---------- Iconos (Icono.jsx) y pantallas chicas ---------- */
 .icono{width:1.15em;height:1.15em;flex:none;fill:currentColor;vertical-align:-.2em}.verenvivo .final,.mando button,.corta{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .corta{display:none;gap:6px}@container (max-width:400px){.larga{display:none}.corta{display:inline-flex}}@container (max-width:350px){.que button,.que .sello{font-size:14px;padding:0 9px}}

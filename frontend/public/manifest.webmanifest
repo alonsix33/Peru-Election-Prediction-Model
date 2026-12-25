@@ -1,12 +1,22 @@
 {
+  "id": "/",
   "name": "Quipu · Elecciones del Perú",
   "short_name": "Quipu",
+  "description": "Cómo va el conteo de ONPE, quién ganaría y qué tan seguro es.",
   "lang": "es-PE",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1d3fd1",
+  "theme_color": "#ffffff",
+  "categories": [
+    "news",
+    "politics"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "icons": [
     {
       "src": "/favicon.svg",
@@ -34,6 +44,60 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "monochrome"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Resultados",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Nuestras pruebas",
+      "url": "/#pruebas",
+      "icons": [
+        {
+          "src": "/icono-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/capturas/celular-1.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Quién ganó y por cuánto"
+    },
+    {
+      "src": "/capturas/celular-2.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Cómo avanzó el conteo"
+    },
+    {
+      "src": "/capturas/celular-3.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tu región, provincia y distrito"
+    },
+    {
+      "src": "/capturas/computadora.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Todo en una pantalla"
     }
   ]
 }
