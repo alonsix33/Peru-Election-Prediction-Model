@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { actas, num, puntos, veces } from '../textos';
 import { Dial } from '../resultados/Aguja';
 import Puntos from './Puntos';
+import VerEnVivo from '../en_vivo/VerEnVivo';
 import { PRACTICAS } from './cifras';
 import NOCHES from './noches.json';
 
@@ -78,7 +79,7 @@ export default function Pruebas() {
       {ANOS.map(y => <Ano key={y.a} y={y} />)}
       <section className="cap"><h2>¿Y si fue suerte?</h2><p>Cuatro elecciones son pocas para confiar en alguien. Por eso pusimos a Quipu a practicar miles de veces en la computadora, de dos maneras.</p>
         <h3>Primero, con votos reales</h3><p>Hicimos {num(PRACTICAS.reales.noches, 0)} prácticas con los votos de las segundas vueltas de 2011, 2016, 2021 y 2026. En cada una las actas llegan en otro orden, y en muchas cambiamos también quién ganaba, para ver si Quipu se daba cuenta. Se equivocó de ganador en {PRACTICAS.reales.fallas}. Los votos oficiales no se tocan.</p>
-        <h3>Después, con elecciones inventadas</h3><p>Inventamos {num(PRACTICAS.noches, 0)} elecciones: {num(PRACTICAS.segunda.noches, 0)} segundas vueltas y {num(PRACTICAS.primera.noches, 0)} primeras vueltas, con hasta 38 candidatos. Cada una tiene otros candidatos, otro resultado y otro orden de llegada. Ninguna se repite.</p><Puntos />
+        <h3>Después, con elecciones inventadas</h3><p>Inventamos {num(PRACTICAS.noches, 0)} elecciones: {num(PRACTICAS.segunda.noches, 0)} segundas vueltas y {num(PRACTICAS.primera.noches, 0)} primeras vueltas, con hasta 38 candidatos. Cada una tiene otros candidatos, otro resultado y otro orden de llegada. Ninguna se repite.</p><Puntos /><VerEnVivo />
         <h3>Cuándo se equivoca en segunda vuelta</h3><p>Falló {veces(PRACTICAS.segunda.fallas)} de {num(PRACTICAS.segunda.noches, 0)}. En todas había alguien que no estuvo en la segunda vuelta anterior. Cuando los dos ya se habían enfrentado, no falló en ninguna de {num(PRACTICAS.segunda.mismosRivales, 0)}.</p>
         <h3>Cuándo se equivoca en primera vuelta</h3><p>Falló {veces(PRACTICAS.primera.fallas)} de {num(PRACTICAS.primera.noches, 0)}. Lo más difícil es un candidato con toda su fuerza en lugares que se cuentan al final: casi no aparece durante la noche y sube de golpe. Por eso ahí Quipu se toma más tiempo para decir quién pasa.</p></section>
       <section className="cap"><h2>Cómo lo hace</h2><ol className="como"><li><b>Mira cada distrito por separado.</b> El promedio del país no sirve cuando faltan lugares enteros.</li><li><b>Lo compara con cómo votó ese distrito en la elección anterior.</b> Así sabe cuánto cambió y calcula los votos que faltan.</li><li><b>Dice qué tan seguro está.</b> Solo nombra a un ganador cuando está casi totalmente seguro: más de 99 de cada 100.</li></ol>

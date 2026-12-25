@@ -38,6 +38,7 @@ backend/                    API en Node (Railway)
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
   resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
+  en_vivo/                  la elección inventada que se ve desde Nuestras pruebas (datos: scripts/generar_en_vivo.js)
   pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js
   textos.js                 cómo se escriben los números
 scripts/

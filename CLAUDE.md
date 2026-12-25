@@ -35,6 +35,7 @@ node lab/noches/recrear_primera.js 40       # primeras vueltas
 node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
 node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~1 min)
+node scripts/generar_en_vivo.js            # si cambia el modelo o /api/quipu: la elección inventada de la página (#en-vivo)
 node scripts/noche/noche_inventada.js 7 4   # ver la página en vivo con candidatos ficticios (con npm run dev en frontend)
 node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventadas.js medir x.json.gz   # elecciones inventadas
 ```
@@ -85,6 +86,6 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - `quipu.js` y `lab/quipu/v32.py` deben dar lo mismo (diferencia menor a 1e-6): cambiar los dos.
 - Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
-- **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. El titular vive solo en `backend/services/lectura.js`.
+- **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. En la elección inventada, "inventada" tiene que leerse en cualquier captura. El titular vive solo en `backend/services/lectura.js`.
 - Colores con significado: azul = lo que calculamos; negro o círculo hueco = ONPE; amarillo = empate técnico; rojo = errores; gris = quien ya no pasa.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.

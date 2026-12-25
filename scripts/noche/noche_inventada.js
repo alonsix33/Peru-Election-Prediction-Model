@@ -22,10 +22,10 @@ function noche(vuelta, semilla, fija) {
   const f = (M, ab) => M.map(d => ({ ubigeo: d.ubigeo, votos: ab ? { [ab[0]]: d.keiko_votos, [ab[1]]: d.sanchez_votos } : d.votos, ...(d.pct_actas != null ? { pct_actas: d.pct_actas } : {}) }));
   return { x, base, dos, cortes: L.map(({ corte: c }) => (vuelta === 'segunda' ? { pct_actas: c.pct_actas, distritos: f(c.district_breakdown, dos), provincias: f(c.province_breakdown, dos), departamentos: f(c.dept_breakdown, dos), paises: f(c.pais_breakdown, dos) } : { pct_actas: c.pct_actas, distritos: f(c.distritos), provincias: f(c.provincias), departamentos: f(c.departamentos), paises: f(c.paises) })) };
 }
-/** Registra las dos vueltas de un año ficticio en la configuración, solo en este proceso. */
-function preparar(semilla, fija = {}) {
-  const P = noche('primera', semilla, { CANDIDATOS: 38, RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.primera }), S = noche('segunda', semilla, { RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.segunda }), cod = k => +k.slice(1) - 1;
-  ELECCIONES.r1_9999 = { tipo: 'primera', nombre: 'Primera vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: [], base: P.base }; ELECCIONES.r2_9999 = { tipo: 'segunda', nombre: 'Segunda vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: S.dos.map(k => ({ codigo: k, ...quien(cod(k)), corto: quien(cod(k)).nombre.split(' ')[1] })), base: S.base };
+/** Registra las dos vueltas de un año ficticio en la configuración, solo en este proceso. Quienes pasan la primera son los de la segunda. */
+function preparar(semilla, fija = {}, semilla2 = semilla) {
+  const P = noche('primera', semilla, { CANDIDATOS: 38, RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.primera }), S = noche('segunda', semilla2, { RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.segunda }), cod = k => +k.slice(1) - 1, pasan = P.x.real.slice(0, 2).map(k => quien(cod(k)));
+  ELECCIONES.r1_9999 = { tipo: 'primera', nombre: 'Primera vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: [], base: P.base }; ELECCIONES.r2_9999 = { tipo: 'segunda', nombre: 'Segunda vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: S.dos.map((k, i) => ({ codigo: k, ...pasan[i], corto: pasan[i].nombre.split(' ')[1] })), base: S.base };
   const nombres = {}, partidos = {}; for (let i = 0; i < 38; i++) { nombres['c' + (i + 1)] = quien(i).nombre; partidos['c' + (i + 1)] = quien(i).partido; }
   return { r1_9999: P.cortes.map(c => ({ ...c, nombres, partidos })), r2_9999: S.cortes, P, S };
 }
