@@ -5,8 +5,9 @@ import Puntos from './Puntos';
 import { PRACTICAS } from './cifras';
 import NOCHES from './noches.json';
 
-/* Las tres segundas vueltas, contadas con la aguja. Al bajar, la noche avanza.
- * 2026: los 127 cortes reales de ONPE. 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada (examen E).
+/* Cuatro segundas vueltas, contadas con la aguja. Al bajar, la noche avanza.
+ * 2026: los 127 cortes reales de ONPE. 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
+ * (exámenes I3 y E). La de 2011 va al final porque es la prueba a ciegas: no se usó para construir nada.
  * noches.json: [% de actas, conteo, proyección, margen de error, hora], en puntos de diferencia a favor de Keiko. */
 const ANOS = [
   { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', pasos: [
@@ -28,6 +29,12 @@ const ANOS = [
     [98.26, '12 de junio, 9:38 a. m.', 'Con 98% de las actas contadas, Keiko pasa adelante en el conteo de ONPE. Quipu lo habría dicho tres días antes.'],
     [100, '28 de junio: todas las actas contadas', 'Ganó Keiko, con 0.27 puntos de ventaja: unos 50 mil votos.']],
     cifra: '3 días antes', sig: 'que el conteo de ONPE, Quipu habría dicho que ganaba Keiko.', det: <><p>De esta elección guardamos las 127 actualizaciones de ONPE. En todas, el resultado oficial estuvo dentro del margen de error de Quipu.</p><p>Para adelantarse, Quipu también lee las actas observadas: las que tenían algo por revisar. ONPE ya mostraba sus votos, pero todavía no los sumaba.</p></> },
+  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que nunca había visto', gano: 'Humala', anuncio: 82, pasos: [
+    [75.3, '5 de junio, 10:07 p. m.', 'Primer reporte: 75% de las actas contadas. En el conteo de ONPE van casi iguales, con 50.1% de los votos para Humala y 49.9% para Keiko. Quipu calcula que Humala ganaría con 3.2 puntos de ventaja.'],
+    [82, '5 de junio, cerca de la medianoche', 'Con 82% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Humala. En el conteo de ONPE, Humala llevaba 1.4 puntos de ventaja.'],
+    [95.2, '7 de junio, 11:38 a. m.', 'Con 95% de las actas contadas, la ventaja de Humala en el conteo de ONPE llega a 3.2 puntos. Es casi lo mismo que Quipu calculaba desde la primera noche.'],
+    [100, '17 de junio: todas las actas contadas', 'Ganó Humala, con 51.4% de los votos contra 48.6% de Keiko: unos 447 mil votos más.']],
+    cifra: '0 de 820', sig: 'veces se equivocó de ganador, en las 820 noches que armamos con esta elección.', det: <><p>Las otras tres elecciones nos sirvieron para construir Quipu. Esta no: la dejamos aparte, escribimos cuántos errores íbamos a aceptar y recién ahí la abrimos. Es la prueba más parecida a lo que va a pasar en la próxima.</p><p>De 2011 no conseguimos los votos de cada mesa, solo los de cada distrito. Dentro de cada distrito, repartimos las mesas como en 2021.</p></> },
 ];
 /* 7 de junio de 2026, 9:42 p. m., 50.08% de actas: distritos del Perú sin un solo voto contado, los seis con más votos */
 const LUGARES = [['Callao', 66.8, 67.5], ['Ventanilla, Callao', 57.0, 57.8], ['Callería, Ucayali', 58.4, 58.8], ['Tacna', 40.5, 40.6], ['Gregorio Albarracín, Tacna', 25.2, 25.4], ['Tumbes', 62.4, 63.0]];
@@ -58,19 +65,22 @@ function Ano({ y }) {
   return (
     <section className="ano" ref={raiz}>
       <div className="escena"><p className="tit"><b>{y.a}</b><span>Keiko contra {y.rival}</span></p><div className="aguja"><Dial z={z} izq={{ nombre: y.rival, color: y.col }} der={{ nombre: 'Keiko', color: '#ea6a14' }} etiqueta={`Aguja de ${y.a}`} /></div>
-        <p className="dicho"><b className={fin || anuncia ? 'si' : undefined}>{fin ? `Ganó ${y.gano}` : anuncia ? 'Gana Keiko' : 'Sin favorito claro'}</b><span>{actas(p)} de actas contadas</span><span className="o"><small><i />Conteo de ONPE</small>{di(c)}</span><span className="q"><small>Proyección de Quipu</small>{di(g)}</span></p></div>
+        <p className="dicho"><b className={fin || anuncia ? 'si' : undefined}>{fin ? `Ganó ${y.gano}` : anuncia ? `Gana ${y.gano}` : 'Sin favorito claro'}</b><span>{actas(p)} de actas contadas</span><span className="o"><small><i />Conteo de ONPE</small>{di(c)}</span><span className="q"><small>Proyección de Quipu</small>{di(g)}</span></p></div>
       <div className="pasos"><h2>{y.titulo}</h2>{y.pasos.map(([q, t, x], i) => <article key={q} data-p={q} {...art(i)}><h3>{t}</h3><p>{x}</p></article>)}<article className={`logro${k === y.pasos.length ? ' va' : ''}`} data-p="100"><p className="cifra">{y.cifra}</p><p className="sig">{y.sig}</p><div className="det">{y.det}</div></article></div>
     </section>
   );
 }
 export default function Pruebas() {
   return (
-    <><section className="lectura si"><h1>Tres elecciones, tres aciertos</h1><p>Quipu es el cálculo detrás de esta página. Le mostramos los conteos de 2016, 2021 y 2026 de a pocos, como si fuera esa misma noche. Esto es lo que habría dicho.</p></section>
-      <section className="cap"><h2>Las tres se decidieron por casi nada</h2><p>De cada 1,000 votos, 501 fueron para quien ganó y 499 para quien perdió. Pasó las tres veces.</p><Mil /><p className="pie">Esas dos bolitas azules son toda la diferencia: 2 votos de cada 1,000.</p></section>
+    <><section className="lectura si"><h1>Cuatro elecciones, cuatro aciertos</h1><p>Quipu es el cálculo detrás de esta página. Le mostramos los conteos de 2011, 2016, 2021 y 2026 de a pocos, como si fuera esa misma noche. Esto es lo que habría dicho.</p></section>
+      <section className="cap"><h2>Las tres últimas se decidieron por casi nada</h2><p>En 2016, 2021 y 2026, de cada 1,000 votos, 501 fueron para quien ganó y 499 para quien perdió. Pasó las tres veces.</p><Mil /><p className="pie">Esas dos bolitas azules son toda la diferencia: 2 votos de cada 1,000.</p></section>
       <section className="cap"><h2>Cómo leer la aguja</h2><p><b className="az">La aguja azul</b> es lo que Quipu calcula que va a pasar al final. <b className="on"><i />El círculo</b> es lo que ONPE lleva contado hasta ese momento. La sombra azul es el margen de error: hasta dónde podría moverse la aguja.</p><p>Los números son puntos de diferencia. Si uno saca 52% de los votos y el otro 48%, la diferencia es de 4 puntos.</p><p>Las actas son las hojas donde cada mesa anota sus votos. ONPE las va sumando de a pocos durante la noche.</p><p>Sigue bajando para ver cómo avanzó cada conteo.</p></section>
       {ANOS.map(y => <Ano key={y.a} y={y} />)}
-      <section className="cap"><h2>¿Y si fue suerte?</h2><p>Tres elecciones son pocas para confiar en alguien. Por eso hicimos {num(PRACTICAS.noches, 0)} prácticas en la computadora, con los votos de las segundas vueltas de 2016, 2021 y 2026. En cada práctica las actas llegan en otro orden, y en muchas cambiamos también quién ganaba, para ver si Quipu se daba cuenta. Los votos oficiales no se tocan.</p><Puntos />
-        <h3>Qué pasó en esas {PRACTICAS.fallas}</h3><p>En esas {PRACTICAS.fallas}, Quipu se guiaba por una elección anterior en la que el rival era otro, y las actas llegaban en un orden muy raro.</p><p>Por eso, si los candidatos cambian, se guiará solo por la primera vuelta de ese mismo año. De esa manera hicimos {num(PRACTICAS.sinHistoria, 0)} de las prácticas, y no se equivocó en ninguna.</p></section>
+      <section className="cap"><h2>¿Y si fue suerte?</h2><p>Cuatro elecciones son pocas para confiar en alguien. Por eso pusimos a Quipu a practicar miles de veces en la computadora, de dos maneras.</p>
+        <h3>Primero, con votos reales</h3><p>Hicimos {num(PRACTICAS.reales.noches, 0)} prácticas con los votos de las segundas vueltas de 2011, 2016, 2021 y 2026. En cada una las actas llegan en otro orden, y en muchas cambiamos también quién ganaba, para ver si Quipu se daba cuenta. Se equivocó de ganador en {PRACTICAS.reales.fallas}. Los votos oficiales no se tocan.</p>
+        <h3>Después, con elecciones inventadas</h3><p>Inventamos {num(PRACTICAS.noches, 0)} elecciones: {num(PRACTICAS.segunda.noches, 0)} segundas vueltas y {num(PRACTICAS.primera.noches, 0)} primeras vueltas, con hasta 38 candidatos. Cada una tiene otros candidatos, otro resultado y otro orden de llegada. Ninguna se repite.</p><Puntos />
+        <h3>Cuándo se equivoca en segunda vuelta</h3><p>Falló {PRACTICAS.segunda.fallas} veces de {num(PRACTICAS.segunda.noches, 0)}. En todas había alguien que no estuvo en la segunda vuelta anterior. Cuando los dos ya se habían enfrentado, no falló en ninguna de {num(PRACTICAS.segunda.mismosRivales, 0)}.</p>
+        <h3>Cuándo se equivoca en primera vuelta</h3><p>Falló {PRACTICAS.primera.fallas} veces de {num(PRACTICAS.primera.noches, 0)}. Lo más difícil es un candidato con toda su fuerza en lugares que se cuentan al final: casi no aparece durante la noche y sube de golpe. Por eso ahí Quipu se toma más tiempo para decir quién pasa.</p></section>
       <section className="cap"><h2>Cómo lo hace</h2><ol className="como"><li><b>Mira cada distrito por separado.</b> El promedio del país no sirve cuando faltan lugares enteros.</li><li><b>Lo compara con cómo votó ese distrito en la elección anterior.</b> Así sabe cuánto cambió y calcula los votos que faltan.</li><li><b>Dice qué tan seguro está.</b> Solo nombra a un ganador cuando está casi totalmente seguro: más de 99 de cada 100.</li></ol>
         <div className="hito"><p className="cifra">1,269</p><p className="sig">distritos no tenían ni un voto contado el 7 de junio de 2026, a las 9:42 p. m.</p><p>Quipu ya calculaba cómo iban a votar. En la mitad de esos distritos quedó a menos de 2 puntos del resultado, y en casi 9 de cada 10, a menos de 5. Estos son los seis más grandes:</p>
           <table className="dist"><thead><tr><th>% de votos para Keiko</th><th>Quipu calculó</th><th>Terminó en</th></tr></thead><tbody>{LUGARES.map(([n, q, f]) => <tr key={n}><th scope="row">{n}</th><td className="q">{num(q)}%</td><td>{num(f)}%</td></tr>)}</tbody></table></div></section>

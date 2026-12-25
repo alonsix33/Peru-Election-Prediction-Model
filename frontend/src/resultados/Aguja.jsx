@@ -29,7 +29,7 @@ export function Dial({ z, izq, der, etiqueta }) {
       {lomas.map(([l, c]) => <g key={c}><path d={l.area} fill={c} className="loma" /><path d={l.filo} stroke={c} className="filo" /></g>)}
       <path d={arco(-GIRO, -0.5, R)} stroke={izq.color} className="aro2" /><path d={arco(0.5, GIRO, R)} stroke={der.color} className="aro2" />{rayas}{nums}
       <path d={`M${P(0, R - 6)}L${P(0, R + ALTO + 11)}`} className="cero" /><text x={CX} y="8" className="emp">Empate</text>
-      {!z.antes && !z.fin && <><circle cx={ox} cy={oy} r="5" className="onpeo" />{Math.abs(o - n) > 12 && <text x={tx} y={ty} className="onpet" textAnchor={o > 8 ? 'start' : o < -8 ? 'end' : 'middle'}>ONPE</text>}</>}
+      {!z.antes && !z.fin && <><circle cx={ox} cy={oy} r="5" className="onpeo" />{Math.abs(o - n) > 12 && <text x={+tx + (Math.abs(o) > 8 ? 0 : o < 0 ? -4 : 4)} y={ty} className="onpet" textAnchor={o < 0 ? 'end' : 'start'}>ONPE</text>}</>}
       <g transform={`rotate(${f(z.antes ? 0 : n)} ${CX} ${CY})`}><path d={`M${CX - 2.7} ${CY}L${CX - 0.55} ${CY - R + 4}H${CX + 0.55}L${CX + 2.7} ${CY}L${CX + 1.8} ${CY + 22}H${CX - 1.8}Z`} className="aguj" /></g>
       <circle cx={CX} cy={CY} r="8.5" className="eje1" /><circle cx={CX} cy={CY} r="3" className="eje2" />
       <text x="8" y={CY + 30} className="lado">Gana {izq.nombre}</text><text x={CX} y={CY + 36} className="uni">puntos de diferencia</text><text x={W - 8} y={CY + 30} className="lado" textAnchor="end">Gana {der.nombre}</text>

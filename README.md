@@ -14,6 +14,8 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
 | Llamar al ganador, noches nuevas (segunda vuelta) | 0 equivocadas de 1,200; con tipos de noche nunca vistos, 8 de 900 |
 | 2016 y 2021 en vivo, desde su primer reporte | 0 equivocadas de 240 |
+| **2011, una elección que nunca vio** | 0 equivocadas de 820. Con 75% de actas ONPE daba 50.1% a Humala; Quipu, 51.6%; terminó 51.4% |
+| 7,000 segundas vueltas inventadas | 8 equivocadas (0.11%), todas con rivales nuevos |
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
 | Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,140 noches |
 
@@ -32,7 +34,7 @@ backend/                    API en Node (Railway)
   services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · lectura.js (el titular y su
                             explicación) · lugares.js (regiones, provincias, distritos) · cortes.js (recibe y revisa)
   api/noche.js              rutas de la noche electoral
-  data/historico/           ← resultados por distrito, 2016 · 2021 · 2026, ambas vueltas
+  data/historico/           ← resultados por distrito, 2011 · 2016 · 2021 · 2026, ambas vueltas
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
   resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas

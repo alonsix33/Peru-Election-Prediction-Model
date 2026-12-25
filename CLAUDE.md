@@ -42,7 +42,7 @@ node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventa
 | Qué | Dónde |
 |---|---|
 | Seis elecciones, mesa por mesa (2016, 2021, 2026) | `lab/historico/mesas/` |
-| Lo mismo por distrito y país | `backend/data/historico/*.csv.gz` |
+| Lo mismo por distrito y país, y 2011 solo así | `backend/data/historico/*.csv.gz` |
 | 127 cortes reales de ONPE del 7 al 28 de junio de 2026 | `lab/quipu/data/real/` (leer con `scripts/pruebas/lib_cortes_r2_2026.js`) |
 | En qué corte de ONPE entró cada mesa | `lab/historico/orden_7j.csv.gz` |
 | Actas observadas, con sus votos y fechas | `lab/historico/observadas_7j.csv.gz` |
@@ -70,6 +70,8 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos, y la llamada sale una semana antes.
 - **La llamada es irreversible, y se mide por noche, no por corte.** Tiene que sostenerse. Hasta entonces la lectura es "Sin favorito claro".
 - **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
+- **En primera vuelta el peligro es quien todavía no aparece** (zonas fuertes que se cuentan al final). No comparar solo a los que hoy van arriba, y no confiar en la duda de una resta: se cancela. Detalle: examen G en `CRITERIOS.md`.
+- 2011 ya se usó como examen a ciegas (0 de 820). Está vista: no vuelve a servir de prueba a ciegas.
 - Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
 - "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.
 
