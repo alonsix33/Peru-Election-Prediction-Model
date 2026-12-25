@@ -11,7 +11,7 @@ export default function Acierto({ e }) {
     const c = e.llamada.find(x => x.firme), g = c && (c.codigo === e.A.codigo ? e.A : e.B);
     if (!c) { dice = 'Quipu esperó hasta el final para decir quién ganaba.'; mas = [`La diferencia fue de solo ${puntos(e.g)}.`]; }
     else if (c.codigo !== e.gana) dice = `No. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre}, y no ganó.`;
-    else { dice = `Sí. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre} con ${con(c.pct_actas)}.`; mas = [`Hasta entonces ${an ? 'dijo' : 'habría dicho'} "Sin favorito claro"${Math.abs(e.g) < 1 ? `, porque la diferencia final fue de solo ${puntos(e.g)}` : ''}.`]; }
+    else { dice = `Sí. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre} con ${con(c.pct_actas)}.`; mas = [`Hasta entonces no ${an ? 'nombró' : 'habría nombrado'} a nadie${Math.abs(e.g) < 1 ? `, porque la diferencia final fue de solo ${puntos(e.g)}` : ''}.`]; }
   } else {
     const [a, b, tercero] = e.cands, [ca, cb] = [a, b].map(k => e.llamada.find(x => x.firme && x.codigo === k.codigo)), malas = e.llamada.filter(x => x.firme && x.codigo !== a.codigo && x.codigo !== b.codigo);
     const segundo = (s, f) => Object.values(s.de).sort((p, w) => w[f] - p[f] || w.proy - p.proy).findIndex(x => x.codigo === b.codigo) <= 1, desde = f => { let j = T.length; while (j > 0 && T[j - 1].de[b.codigo] && segundo(T[j - 1], f)) j--; return T[Math.min(j, T.length - 1)].p; }, dif = b.crudo - tercero.crudo;

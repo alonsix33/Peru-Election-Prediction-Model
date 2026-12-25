@@ -33,7 +33,7 @@ export default function Cedula({ e }) {
     <>
       <div className="cedula"><p className="cab"><span>{e.v === 2 ? 'Candidatos' : 'Pasan los dos primeros'}</span><span>{e.v === 2 ? (e.antes || e.pronto || e.fin ? '¿Ganó?' : e.gana ? '¿Gana?' : 'Probabilidad de ganar') : e.pronto || e.antes || e.listos ? '¿Pasa?' : 'Probabilidad de pasar'}</span></p><ul ref={ul}>{L}</ul></div>
       {e.v === 1 && !e.antes && <p className="pie">{e.listos ? '' : e.pronto ? 'Ordenados según nuestra proyección. ' : 'Ordenados por su probabilidad de pasar, no por los votos contados hasta ahora. '}Mostramos a los seis primeros.</p>}
-      {!e.antes && !e.fin && <p className="simb"><i className="k1" style={{ background: e.cands[0].color }} />Ya contado<i className="k2" />Margen de error<i className="k3" />Proyección</p>}
+      {!e.antes && !e.fin && <p className="simb"><span><i className="k1" style={{ background: e.cands[0].color }} />Ya contado</span><span><i className="k2" />Margen de error</span><span><i className="k3" />Proyección</span></p>}
       {e.resto.length > 0 && <details className="resto"><summary>Ver a los otros {e.resto.length} candidatos</summary><div><p className="pie">% de los votos contados{e.fin ? '' : ' hasta ahora'}</p><ul>{e.resto.map(c => <li key={c.codigo}><span>{c.nombre}{c.partido && c.partido !== c.nombre && <small>{c.partido}</small>}</span><b>{c.crudo < 0.05 ? 'menos de 0.1%' : pct(c.crudo)}</b></li>)}</ul></div></details>}
     </>
   );

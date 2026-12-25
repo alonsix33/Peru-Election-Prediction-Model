@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Vista } from '../resultados/Resultados';
+import Icono from '../Icono';
 import { actas } from '../textos';
 import r1 from './r1.json';
 import r2 from './r2.json';
@@ -18,6 +19,6 @@ export default function EnVivo() {
     <><Vista datos={{ ...p, history: history.slice(0, p.n) }} cambiar={otra} inventada />
       <footer>Los candidatos, los partidos y los votos de esta página son inventados. <a href="#pruebas">Volver a Nuestras pruebas</a></footer>
       <div className="hueco" />{createPortal(<div className="mando" role="group" aria-label="Controles de la elección inventada"><p><b>Elección inventada</b><span>{i ? `${actas(p.pct_actas)} de actas contadas` : 'Antes del primer voto'}</span></p>
-        <button type="button" onClick={() => { if (fin) ir(0); correr(!corre); }}>{corre ? 'Pausar' : fin ? 'Repetir' : i ? 'Seguir' : 'Empezar'}</button><input type="range" min="0" max={pasos.length - 1} value={i} onChange={ev => { correr(false); ir(+ev.target.value); }} aria-label="Momento de la noche" aria-valuetext={`${actas(p.pct_actas)} de actas contadas`} /></div>, document.body)}</>
+        <button type="button" onClick={() => { if (fin) ir(0); correr(!corre); }}><Icono n={corre ? 'pausar' : fin ? 'repetir' : 'empezar'} /><span>{corre ? 'Pausar' : fin ? 'Repetir' : i ? 'Seguir' : 'Empezar'}</span></button><input type="range" min="0" max={pasos.length - 1} value={i} onChange={ev => { correr(false); ir(+ev.target.value); }} aria-label="Momento de la noche" aria-valuetext={`${actas(p.pct_actas)} de actas contadas`} /></div>, document.body)}</>
   );
 }

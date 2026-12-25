@@ -10,27 +10,28 @@ import Quipu, { conQuipu } from '../Quipu';
 /* Cuatro segundas vueltas, contadas con la aguja. Al bajar, la noche avanza.
  * 2026: los 127 cortes reales de ONPE. 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
  * (exámenes I3 y E). La de 2011 es la prueba a ciegas: no se usó para construir nada.
+ * confirma y anuncio: % de actas desde el que la página habría dicho "Falta confirmar quién gana" (80% de probabilidad, sin alerta) y "Gana".
  * noches.json: [% de actas, conteo, proyección, margen de error, hora], en puntos de diferencia a favor de Keiko. */
 const ANOS = [
-  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', anuncio: 82, pasos: [
+  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', confirma: 80, anuncio: 82, pasos: [
     [75.3, '5 de junio, 10:07 p. m.', 'Primer reporte: 75% de las actas contadas. En el conteo de ONPE van casi iguales, con 50.1% de los votos para Humala y 49.9% para Keiko. Quipu calcula que Humala ganaría con 3.2 puntos de ventaja.'],
     [82, '5 de junio, cerca de la medianoche', 'Con 82% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Humala. En el conteo de ONPE, Humala llevaba 1.4 puntos de ventaja.'],
     [95.2, '7 de junio, 11:38 a. m.', 'Con 95% de las actas contadas, la ventaja de Humala en el conteo de ONPE llega a 3.2 puntos. Es casi lo mismo que Quipu calculaba desde la primera noche.'],
     [100, '17 de junio: todas las actas contadas', 'Ganó Humala, con 51.4% de los votos contra 48.6% de Keiko: unos 447 mil votos más.']],
     cifra: '0 de 820', sig: 'veces se equivocó de ganador, en las 820 noches que armamos con esta elección.', det: <><p>Las de 2016, 2021 y 2026 nos sirvieron para construir <Quipu />. Esta no: la dejamos aparte, escribimos cuántos errores íbamos a aceptar y recién ahí la abrimos. Es la prueba más parecida a lo que va a pasar en la próxima.</p><p>De 2011 no conseguimos los votos de cada mesa, solo los de cada distrito. Dentro de cada distrito, repartimos las mesas como en 2021.</p></> },
-  { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', pasos: [
+  { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', confirma: 94.6, pasos: [
     [36.1, 'Primer reporte: 36% de las actas contadas', 'En el conteo de ONPE va adelante Kuczynski, con 50.6% de los votos contra 49.4% de Keiko. Quipu se inclina un poco hacia Keiko, pero su margen de error todavía es muy grande. Por eso no nombra a nadie.'],
     [69.6, '70% de las actas contadas', 'Quipu ya los ve casi empatados. Como hay más actas contadas, su margen de error bajó a la mitad.'],
     [94.6, '95% de las actas contadas', 'Quipu calcula que ganaría Kuczynski, con 0.25 puntos de ventaja. Es casi exacto lo que pasó al final. Pero la diferencia es tan chica que prefiere esperar.'],
     [100, 'Todas las actas contadas: ganó Kuczynski', 'Ganó con 0.24 puntos de ventaja: unos 41 mil votos, entre más de 17 millones.']],
     cifra: '120 de 120', sig: 'noches armadas con los votos reales de 2016. En todas, Quipu terminó anunciando al ganador correcto.', det: <><p>¿Por qué 120? Porque no se guardó en qué orden llegó cada acta. En la computadora armamos 120 noches posibles: los votos son los mismos, las actas llegan en distinto orden, y en todas el conteo coincide con los reportes que ONPE publicó.</p><p>Casi siempre esperó hasta el final para decirlo, porque la diferencia era mínima.</p></> },
-  { a: '2021', rival: 'Castillo', col: '#a3243b', titulo: 'El año en que el conteo dio la vuelta', gano: 'Castillo', pasos: [
+  { a: '2021', rival: 'Castillo', col: '#a3243b', titulo: 'El año en que el conteo dio la vuelta', gano: 'Castillo', confirma: 93, pasos: [
     [42, 'Primer reporte: 42% de las actas contadas', 'En el conteo de ONPE va ganando Keiko, con 52.9% de los votos contra 47.1% de Castillo. Parece decidido. Pero Quipu calcula que, cuando lleguen las actas que faltan, van a quedar casi empatados.'],
     [78, '78% de las actas contadas', 'La ventaja de Keiko en el conteo de ONPE se achica: 51.3% de los votos contra 48.7%. Están llegando las actas de los lugares donde Castillo tiene más votos.'],
     [93, '93% de las actas contadas', 'Castillo pasa adelante en el conteo de ONPE. Para quien solo vio el primer reporte, fue una sorpresa. Quipu ya calculaba desde esa hora que iban a quedar casi empatados.'],
     [100, 'Todas las actas contadas: ganó Castillo', 'Ganó con 0.25 puntos de ventaja: unos 44 mil votos. Quipu recién habría anunciado a Castillo al final del conteo. Antes no estaba seguro.']],
     cifra: '0.3 puntos', sig: 'es lo que se equivocaba Quipu, en promedio, con apenas 42% de las actas contadas. El conteo de ONPE se equivocaba por 6.1.', det: <><table className="trio"><thead><tr><th>Con 42% de las actas</th><th>Quién ganaba</th><th>Por cuánto se equivocaba</th></tr></thead><tbody><tr><th scope="row">Conteo de ONPE</th><td>Keiko, con 5.8 puntos de ventaja</td><td>6.1 puntos</td></tr><tr className="q"><th scope="row">Proyección de <Quipu /></th><td>Casi un empate, con Castillo apenas adelante</td><td>0.3 puntos</td></tr></tbody></table><p>El promedio sale de 120 noches posibles de esta elección, armadas igual que las de 2016. En las 120, <Quipu /> terminó anunciando al ganador correcto.</p></> },
-  { a: '2026', rival: 'Sánchez', col: '#0f6b45', titulo: 'El año en que se adelantó', gano: 'Keiko', anuncio: 95.69, pasos: [
+  { a: '2026', rival: 'Sánchez', col: '#0f6b45', titulo: 'El año en que se adelantó', gano: 'Keiko', confirma: 92.13, anuncio: 95.69, pasos: [
     [4.52, '7 de junio, 7:33 p. m.', 'Con 4.5% de las actas contadas, en el conteo de ONPE va ganando Keiko: 53.4% de los votos contra 46.6% de Sánchez. Quipu calcula que van a quedar casi empatados.'],
     [93.92, '8 de junio, 1:02 p. m.', 'Con 94% de las actas contadas, Sánchez pasa adelante en el conteo de ONPE. Quipu sigue viendo ganadora a Keiko: calcula que al final tendría 0.5 puntos de ventaja.'],
     [95.69, '9 de junio, 7:06 a. m.', 'Con 96% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Keiko. A esa hora, el conteo de ONPE todavía mostraba ganando a Sánchez.'],
@@ -67,7 +68,7 @@ function Ano({ y }) {
   return (
     <section className="ano" ref={raiz}>
       <div className="escena"><p className="tit"><b>{y.a}</b><span>Keiko contra {y.rival}</span></p><div className="aguja"><Dial z={z} izq={{ nombre: y.rival, color: y.col }} der={{ nombre: 'Keiko', color: '#ea6a14' }} etiqueta={`Aguja de ${y.a}`} /></div>
-        <p className="dicho"><b className={fin || anuncia ? 'si' : undefined}>{fin ? `Ganó ${y.gano}` : anuncia ? `Gana ${y.gano}` : 'Sin favorito claro'}</b><span>{actas(p)} de actas contadas</span><span className="o"><small><i />Conteo de ONPE</small>{di(c)}</span><span className="q"><small>Proyección de <Quipu /></small>{di(g)}</span></p></div>
+        <p className="dicho"><b className={fin || anuncia ? 'si' : undefined}>{fin ? `Ganó ${y.gano}` : anuncia ? `Gana ${y.gano}` : p >= y.confirma ? 'Falta confirmar quién gana' : 'Sin favorito claro'}</b><span>{actas(p)} de actas contadas</span><span className="o"><small><i />Conteo de ONPE</small>{di(c)}</span><span className="q"><small>Proyección de <Quipu /></small>{di(g)}</span></p></div>
       <div className="pasos"><h2>{y.titulo}</h2>{y.pasos.map(([q, t, x], i) => <article key={q} data-p={q} {...art(i)}><h3>{t}</h3><p>{conQuipu(x)}</p></article>)}<article className={`logro${k === y.pasos.length ? ' va' : ''}`} data-p="100"><p className="cifra">{y.cifra}</p><p className="sig">{conQuipu(y.sig)}</p><div className="det">{y.det}</div></article></div>
     </section>
   );

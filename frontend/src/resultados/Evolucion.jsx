@@ -32,7 +32,7 @@ export default function Evolucion({ e }) {
   return (
     <div className="evo" ref={caja}>{lee}
       <svg className="toca" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Conteo y proyección desde ${actas(a)} hasta ${actas(b)} de actas`} onPointerDown={ev => { tocando.current = true; dedo(ev); }} onPointerMove={ev => { if (tocando.current || ev.pointerType === 'mouse') dedo(ev); }} onPointerUp={() => { tocando.current = false; }} onPointerCancel={() => { tocando.current = false; }} onPointerLeave={() => { tocando.current = false; }}>
-        {dibujo}<text x={I} y={H - 6} className="ej">{actas(a)} de actas</text><text x={W - D} y={H - 6} className="ej" textAnchor="end">{actas(b)} de actas</text></svg>
+        {dibujo}<text x={I} y={H - 6} className="ej">{actas(a)} de actas</text><text x={W - D} y={H - 6} className="ej" textAnchor="end">{actas(b)}{W - I - D < 210 ? '' : ' de actas'}</text></svg>
       <input type="range" min="0" max={E.length - 1} step="1" value={c} onChange={ev => mover(+ev.target.value)} style={{ width: W - I - D + 16, marginLeft: I - 8 }} aria-label="Recorrer la noche" aria-valuetext={`${actas(q.p)} de actas`} />
       <p className="pie">{cur == null ? 'La franja azul es el margen de error. Pasa el dedo por el gráfico para ver cómo iba en otro momento.' : <>Estás viendo <b>{actas(q.p)} de actas</b>{q.t ? `, ${cuando(q.t)}` : ''}</>}</p>
       {e.v === 1 && !e.enVivo && e.fin && <p className="pie">Los votos son los reales. El orden en que llegaron las actas no se guardó: usamos el de la segunda vuelta.</p>}

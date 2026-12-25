@@ -18,7 +18,7 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 | Frontend | Cloudflare Pages | Cada merge a `main` |
 | Base | PostgreSQL en Railway | `startup.js` crea lo que falte, sin borrar |
 
-**Un merge a `main` va directo a producción.** Antes: `npm test`, `npm run ensayo` y `npm run build` del frontend.
+**Un merge a `main` va directo a producción.** Antes: `npm test`, `npm run ensayo`, `npm run build` del frontend y `node scripts/pruebas/pantallas.js`.
 Variables en Railway: `DATABASE_URL`, `ADMIN_SECRET`, `ELECCION_ACTIVA` (opcional). En el frontend, `VITE_API_URL`.
 
 ## Comandos
@@ -26,6 +26,7 @@ Variables en Railway: `DATABASE_URL`, `ADMIN_SECRET`, `ELECCION_ACTIVA` (opciona
 cd backend && npm test            # ~1 min: backtest, servicio, tres elecciones
 cd backend && npm run backtest    # solo los 127 cortes reales
 DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo   # noche completa; base local y vacía
+node scripts/pruebas/pantallas.js [320,412]  # si cambia la página: textos que se salen, se cortan o se montan, en 15 anchos (~1 min; antes, npm run build)
 node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1 min)
 node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
 node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noches/llamada.js medir x.json.gz   # la llamada (~8 min)
@@ -88,6 +89,6 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
 - **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. En la elección inventada, "inventada" tiene que leerse en cualquier captura. El titular vive solo en `backend/services/lectura.js`.
 - **Desde 80% de probabilidad** el titular pasa de "Sin favorito claro" a "Falta confirmar quién gana", y la aguja dice quién va adelante. Sin nombrar a nadie en el titular hasta la llamada. La probabilidad se muestra (titular, cédula y franja) salvo con alerta, y está comprobada: `inventadas.js medir` imprime qué tan seguido se cumple. Suele quedarse corta.
-- El logo sale de `frontend/src/logo.json`; los iconos, de `scripts/generar_iconos.js`. En la lectura, "Quipu" va siempre en negrita (`Quipu.jsx`).
-- Colores con significado: azul = lo que calculamos; negro o círculo hueco = ONPE; amarillo = empate técnico; rojo = errores; gris = quien ya no pasa.
+- **Marca:** `docs/MARCA.md`. Los colores se escriben solo en `frontend/src/marca.css` y se usan por su nombre (`var(--azul)`). Con significado: azul = lo que calculamos; tinta o círculo hueco = ONPE; amarillo = todavía no se sabe o empate técnico; rojo = errores; apagado = quien ya no pasa. Iconos de Phosphor (`Icono.jsx`), con su palabra. "Quipu", siempre en negrita (`Quipu.jsx`). El logo sale de `logo.json` y los iconos de la app, de `scripts/generar_iconos.js`.
+- Lo que va fijo en la pantalla se dibuja fuera de `#root` (`createPortal`): dentro, en Safari anteriores no se queda fijo.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.
