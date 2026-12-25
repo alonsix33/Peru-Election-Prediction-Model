@@ -26,7 +26,7 @@ Abre `http://localhost:5173/?eleccion=r1_9999` (primera vuelta) o `r2_9999` (seg
 
 La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): describe cada distrito con el voto de 2026. No hay que asignar "herederos".
 
-La página cambia sola. No hay nombres de candidatos escritos en ella, salvo en "Nuestras pruebas", que cuenta 2011, 2016, 2021 y 2026. Antes del primer voto dice que todavía no hay resultados y cómo va a ser la noche.
+La página cambia sola, también para quien la tiene instalada como aplicación: los votos llegan cada 30 segundos y, si se publica una versión nueva, se pone al día al volver a abrirla. No hay nombres de candidatos escritos en ella, salvo en "Nuestras pruebas", que cuenta 2011, 2016, 2021 y 2026. Antes del primer voto dice que todavía no hay resultados y cómo va a ser la noche.
 
 **3. Una semana antes: revisar la página de ONPE.** Suele estar en línea con datos de prueba. Abre la consola (F12 → Network) y comprueba que existan estas rutas; si cambiaron, se ajustan en `scripts/noche/recolector_onpe.js`. Detalle en `docs/ONPE_API.md`.
 

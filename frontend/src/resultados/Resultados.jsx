@@ -10,6 +10,8 @@ import Evolucion from './Evolucion';
 import Acierto from './Acierto';
 import Regiones, { Faltan } from './Regiones';
 import Dudas from './Dudas';
+import Instalar from '../Instalar';
+import { colorDeArriba } from '../aplicacion';
 
 const QUIETO = 40 * 6e4;   // sin votos nuevos durante este tiempo, se avisa
 function Agenda({ e }) {
@@ -35,21 +37,22 @@ export function Cabeza({ e, fallas, cambiar }) {
   const caja = useRef(null), [paso, pasar] = useState(false), k = confianza(e);
   useEffect(() => { const o = new IntersectionObserver(([x]) => pasar(!x.isIntersecting && x.boundingClientRect.bottom <= 0)); o.observe(caja.current); return () => o.disconnect(); }, []);
   const [ahora, poner] = useState(Date.now); useEffect(() => { const t = setInterval(() => poner(Date.now()), 30e3); return () => clearInterval(t); }, []);
+  const arriba = paso && !e.antes ? (e.si ? 'azul' : 'amarillo') : ''; useEffect(() => { colorDeArriba(arriba); return () => colorDeArriba(); }, [arriba]);   // la barra del teléfono, del color de la franja
   const mudo = e.quieto && !e.antes && !e.fin ? Math.max(0, ahora - +new Date(e.quieto)) : 0, otra = e.vueltas.find(x => x.id !== e.id);
   return (
     <>{!e.antes && <Franja e={e} seVe={paso} aviso={fallas > 1 ? 'Sin conexión' : mudo > QUIETO ? `Nada nuevo hace ${hace(mudo).replace('minutos', 'min')}` : null} />}<section ref={caja} className={`lectura${e.si ? ' si' : ''}`} aria-live={e.inventada ? 'off' : 'polite'}>
       <p className="que">{e.inventada ? <span className="sello"><span className="larga">{e.nombre}</span><span className="corta">Elección inventada</span></span> : <span>{e.nombre}</span>}{otra && <button type="button" aria-label={`Ver la ${otra.nombre.toLowerCase()}`} onClick={() => cambiar(otra.id)}><span className="larga">Ver la {otra.nombre.toLowerCase()}</span><span className="corta"><Icono n="cambiar" />{otra.nombre}</span></button>}</p>
       <h1>{e.titulo}</h1><p>{e.detalle}</p>{k && <p className="prob"><b>{k.texto}</b><span>de probabilidad{!k.c.firme && ` de que ${k.que} ${k.c.nombre}`}</span></p>}
       {mudo > QUIETO && <p className="quieto">No llegan votos nuevos desde hace {hace(mudo)}. Esto es lo último que se sabe.</p>}
-      {fallas > 1 && <p className="quieto">No pudimos actualizar la página. Seguimos intentando; lo que ves es lo último que llegó.</p>}
+      {fallas > 1 && <p className="quieto">{navigator.onLine ? 'No pudimos actualizar la página. Seguimos intentando.' : 'Estás sin internet.'} Lo que ves es lo último que llegó{e.t ? `, ${cuando(e.t, ahora)}` : ''}.</p>}
       <div className="avance"><div className="barra" role="img" aria-label={`${actas(e.p)} de actas contadas`}><i style={{ transform: `scaleX(${e.p / 100})` }} /></div><p><span><b>{actas(e.p)}</b> de actas contadas</span><span>{e.inventada ? 'Elección inventada' : e.fin ? 'Resultado final' : e.antes ? (e.fecha ? `Empieza el ${fechaDe(e.fecha)}, a las 5 p. m.` : 'Todavía no hay fecha') : `Actualizado ${cuando(e.t, ahora)}`}</span></p></div>
     </section></>
   );
 }
 export default function Resultados() {
-  const [id, cambiar] = useState(() => new URLSearchParams(location.search).get('eleccion') || undefined), { datos, fallas } = useEleccion(id);
-  if (!datos) return <section className="lectura"><h1>{fallas ? 'No pudimos cargar los resultados' : 'Cargando los resultados'}</h1><p>{fallas ? 'Seguimos intentando. Revisa también tu conexión.' : 'Toma unos segundos.'}</p></section>;
-  return <Vista datos={datos} fallas={fallas} cambiar={cambiar} />;
+  const [id, cambiar] = useState(() => new URLSearchParams(location.search).get('eleccion') || undefined), { datos, fallas, viejo } = useEleccion(id);
+  if (!datos) return <section className="lectura"><h1>{fallas ? 'No pudimos cargar los resultados' : 'Cargando los resultados'}</h1><p>{fallas ? 'Seguimos intentando. Revisa también tu conexión.' : 'Toma unos segundos.'}</p>{fallas > 0 && id && <button type="button" className="final" onClick={() => cambiar(undefined)}>Volver</button>}</section>;
+  return <Vista datos={datos} fallas={viejo ? 2 : fallas} cambiar={cambiar} />;
 }
 /** Todo lo que se ve de una elección. También la usa en_vivo/EnVivo.jsx, con una elección inventada. */
 export function Vista({ datos, fallas = 0, cambiar, inventada }) {
@@ -58,7 +61,7 @@ export function Vista({ datos, fallas = 0, cambiar, inventada }) {
     <><Cabeza e={e} fallas={fallas} cambiar={cambiar} />
       <div className="cols" key={e.id}><section className="uno">{e.v === 2 && e.A && e.B && <Aguja e={e} />}<Cedula e={e} /></section>
         <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{!e.antes && (e.fin ? <Acierto e={e} /> : <Faltan e={e} />)}</section></div>
-      {!e.antes && <section className="tres"><Regiones e={e} /></section>}{!inventada && <><section className="cuatro"><Dudas e={e} /></section>
+      {!e.antes && <section className="tres"><Regiones e={e} /></section>}{!inventada && <><section className="cuatro"><Dudas e={e} /></section><Instalar />
       <footer>Datos oficiales de ONPE. Página independiente, hecha por Alonso Ternero con Claude.</footer></>}</>
   );
 }
