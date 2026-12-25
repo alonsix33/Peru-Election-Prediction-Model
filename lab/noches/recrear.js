@@ -6,11 +6,12 @@
  */
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
 const Q = require(R + '/backend/model/quipu'), { armarSegunda } = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada'), W = require('./mundo');
+// Ninguna usa la final anterior como referencia: el rival de Keiko cambió las dos veces (examen K en resultados/CRITERIOS.md).
 // Cortes publicados: [fracción de actas, % crudo de Keiko]. Prensa de esas fechas citando a ONPE (ver README).
 const NOCHES = {
   2016: { x: 'r2_2016', a: 'fp', b: 'ppk', rival: 'Kuczynski', base: { primera: 'r1_2016', a: 'fp', b: 'ppk' },
     pub: [[0.361, 49.42], [0.517, 49.41], [0.8953, 49.475], [0.9255, 49.68], [0.948, 49.77], [0.9667, 49.847], [0.979, 49.84], [0.9949, 49.875], [1, null]] },
-  2021: { x: 'r2_2021', a: 'fp', b: 'perulibre', rival: 'Castillo', base: { primera: 'r1_2021', a: 'fp', b: 'perulibre', anterior: 'r2_2016', a_ant: 'fp', b_ant: 'ppk' },
+  2021: { x: 'r2_2021', a: 'fp', b: 'perulibre', rival: 'Castillo', base: { primera: 'r1_2021', a: 'fp', b: 'perulibre' },
     pub: [[0.4203, 52.905], [0.807, 51.523], [0.865, 50.8], [0.882, 50.4], [0.912, 50.1], [0.926, 49.9], [0.93, 49.875], [1, null]] },
 };
 const QS = [0.045, 0.1, 0.17, 0.25, 0.37, 0.5, 0.65, 0.8, 0.9, 0.95, 0.98, 1];

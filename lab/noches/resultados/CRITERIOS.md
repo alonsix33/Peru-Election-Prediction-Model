@@ -192,3 +192,6 @@ Las recreaciones de 2021 usaban 2016 como referencia, en contra de nuestra propi
 | K4. Elecciones inventadas con los mismos rivales, 200 noches | La regla acepta la referencia en 95% o más |
 
 K3 se corrigió antes de correr nada: la primera versión pedía revisar las 8 fallas de F, pero esas noches no usaban ninguna referencia (el generador ya sigue la guía).
+
+**K5, anotado antes de correrlo.** La primera vuelta de 2016 ya puede partir del mapa político de 2011, como hace Quipu con todas las demás. En 60 noches de práctica (semillas 9001 a 9060) el error de los tres primeros con 10% de actas baja de 1.18 a 0.50 puntos y el margen se reduce casi a la mitad. Examen: 100 noches en vivo con llegadas difíciles (semilla 3006) y 100 normales (3007). Se aprueba con 1 o menos noches con error en cada una.
+
