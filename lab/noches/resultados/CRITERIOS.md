@@ -94,3 +94,13 @@ Las combinaciones raras se eligieron antes, en `RARAS`. Cada noche es un país d
 | I3. Pasando por cada cifra que publicó ONPE esos días (semilla 8003) | 120 | 1 o menos, y el margen en 90% o más |
 
 En I1 e I3 todas las noches comparten el mismo resultado: si Quipu lee mal el país, falla en muchas a la vez. Por eso el límite del margen es 90% y no 95%, igual que en C y E. El modelo no se toca con lo que salga.
+
+**Resultado de I.** Se corrió una vez, después del commit `0c2a048`. Aprobado.
+
+| Examen | Llamadas equivocadas | Margen de 95% | Llama con (mediana) |
+|---|---|---|---|
+| I1. Resultado real | 0 de 350 | 99.5% | 50% de actas |
+| I2. Resultado alterado | 0 de 350 | 98.8% | 54% |
+| I3. Lo que publicó ONPE | 0 de 120 | 100% | 82% |
+
+Con 10% de actas, el conteo se equivocaba por 3.9 puntos de porcentaje (mediana) y Quipu por 0.7. En el primer corte que se conoce (5 de junio de 2011, 10:07 p. m., 75.3% de actas) ONPE daba 50.09% a Humala y 49.91% a Keiko; Quipu, 51.61% y 48.39% ±0.74; terminó 51.45% y 48.55%. Habría llamado a Humala con 82% de actas, a esa misma medianoche.
