@@ -76,3 +76,21 @@ Las 8 de B usaban como historial la final de 2016, con otro rival (6 proyectando
 | H. Las combinaciones más raras, 50 veces cada una (semillas 7003 y 7004) | 950 | Ninguna falla más de 2 de 50. Las cinco que van en contra de la guía (usar como referencia una final con otros rivales) pueden fallar hasta 5 de 50 |
 
 Las combinaciones raras se eligieron antes, en `RARAS`. Cada noche es un país distinto: ninguna se repite. No se ajusta el modelo con lo que salga; si algo no se aprueba, se anota aquí.
+
+---
+
+## Examen I: la segunda vuelta de 2011, anotado antes de correr el modelo sobre ella
+
+**Por qué.** Es una elección real que Quipu nunca vio y que nadie usó para ajustar nada. Ganó Humala con 51.45%. Quien reunió los datos tenía prohibido correr el modelo, y los cortes que publicó ONPE no se miraron antes de escribir esto.
+
+**De dónde parte Quipu.** Solo de la primera vuelta de 2011. La final anterior (2006, García contra Humala) no se usa: cambió un rival, y la guía dice que en ese caso no.
+
+**Lo que no es real.** No se consiguió el archivo por mesa. Los votos son los oficiales por distrito y por país; dentro de cada distrito se usan las mesas de 2021 (`examen_2011.js`). Comprobado con 2016, donde sí hay mesas: con las propias el error mediano es 0.21 puntos y con las prestadas 0.27; el margen, 1.36 y 1.33.
+
+| Examen | Noches | Se aprueba si |
+|---|---|---|
+| I1. Resultado real, 50 noches por cada uno de los 7 tipos de llegada (semilla 8001) | 350 | 3 o menos llamadas equivocadas (1%), y el margen de 95% contiene el resultado en 90% o más de los cortes |
+| I2. Mismo país, con el resultado alterado en 6 de cada 10 noches (semilla 8002) | 350 | 7 o menos (2%), y el margen en 90% o más |
+| I3. Pasando por cada cifra que publicó ONPE esos días (semilla 8003) | 120 | 1 o menos, y el margen en 90% o más |
+
+En I1 e I3 todas las noches comparten el mismo resultado: si Quipu lee mal el país, falla en muchas a la vez. Por eso el límite del margen es 90% y no 95%, igual que en C y E. El modelo no se toca con lo que salga.

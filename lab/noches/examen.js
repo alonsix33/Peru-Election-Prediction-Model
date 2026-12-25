@@ -20,6 +20,8 @@ function mundo(n, params) {
   if (!cache[n]) { const c = M[n], X = W.leerMesas(c.x); cache[n] = { X, arm: W.armador(X, c.a, c.b), real: W.ordenReal(X), base: armarSegunda(c.base) }; }
   const z = cache[n]; z.mod = z.mod || Q.crear(z.base, { params }); return z;
 }
+/** Suma una elección armada aparte (examen_2011.js) sin mezclarla con las de los demás exámenes. z: { X, arm, real, base } */
+const registrar = (n, z) => { cache[n] = z; };
 /** Resultado alterado: cambio nacional, regional, departamental y distrital, en puntos. El total queda cerca de 50. */
 function alterar(z, r) {
   const { X, arm } = z, T = arm.final(), dz = new Map(), de = (k, s) => { if (!dz.has(k)) dz.set(k, r.n() * s); return dz.get(k); }, nac = 50 - T + r.n() * 3, A = new Float64Array(X.n), B = new Float64Array(X.n);
@@ -46,9 +48,9 @@ function llegada(tipo, z, r, A, B) {
     else if (tipo === 'capitales') p[i] = z.real[i] + (u.slice(2, 4) === '01' ? 0 : f) + 0.05 * r.n();
   } return p;
 }
-/** op: { tipos, tarde } — tarde: en la mitad de las noches se empieza a mirar entre 5% y 45% de actas, como en 2016 y 2021 */
+/** op: { tipos, tarde, real } — real: no se altera el resultado; tarde: en la mitad de las noches se empieza a mirar entre 5% y 45% de actas, como en 2016 y 2021 */
 function noche(n, semilla, params, qs = QS, op = {}) {
-  const z = mundo(n, params), { X, arm } = z, r = W.azar(semilla), alt = r.u() < 0.6, [A, B] = alt ? alterar(z, r) : [arm.A, arm.B], T = arm.final(A, B), tipo = r.elegir(op.tipos || ['7J', 'azar', 'azar', 'regional']);
+  const z = mundo(n, params), { X, arm } = z, r = W.azar(semilla), alt = r.u() < 0.6 && !op.real, [A, B] = alt ? alterar(z, r) : [arm.A, arm.B], T = arm.final(A, B), tipo = r.elegir(op.tipos || ['7J', 'azar', 'azar', 'regional']);
   if (op.tarde && r.u() < 0.5) { const q0 = r.entre(0.05, 0.45); qs = qs.filter(q => q >= q0); }
   if (!['7J', 'azar', 'regional'].includes(tipo)) return jugar(z, llegada(tipo, z, r, A, B), A, B, qs, { n, semilla, alt, tipo, T });
   const p = new Float64Array(X.n), K = new Map(), por = (k, f) => { if (!K.has(k)) K.set(k, f()); return K.get(k); }, conc = r.elegir([0, 2, 8]), e0 = r.elegir([0, 0.5, 1]), sg = r.entre(0.3, 0.8);
@@ -81,4 +83,4 @@ else if (require.main === module) {
     if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, require('zlib').gzipSync(JSON.stringify(res), { level: 9 }));
   }
 }
-module.exports = { M, mundo, noche, APRENDER, CIEGOS };
+module.exports = { M, mundo, registrar, noche, APRENDER, CIEGOS };
