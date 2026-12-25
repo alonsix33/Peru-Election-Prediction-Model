@@ -7,8 +7,24 @@
  */
 const { fork } = require('child_process'), W = require('./mundo'), PV = require('./primera'), { PARAMS } = require('../../backend/model/quipuPrimera'), { decidir } = require('../../backend/model/llamada');
 const QS = [0.03, 0.08, 0.16, 0.25, 0.37, 0.5, 0.65, 0.8, 0.9, 0.95, 0.98, 1], clip = (x, a, b) => Math.min(b, Math.max(a, x));
+/**
+ * Llegadas difíciles, las mismas de segunda vuelta (examen.js): DIFICIL=1 node examen_primera.js ...
+ * El apoyo de un candidato se mide contra lo que varía entre distritos: con el voto repartido entre muchos, son unos 6 puntos y no 18.
+ */
+const DIFICILES = process.env.DIFICIL ? ['sesgada', 'provincias', 'bastion', 'capitales'] : [];
+function dificil(tipo, z, r, t, V, por) {
+  const { X, val } = z, D = new Map(); let a = 0, n = 0; for (let i = 0; i < X.n; i++) { if (!val(i)) continue; const d = D.get(X.u[i]) || [0, 0, 0]; d[0] += V[i]; d[1] += X.validos[i]; d[2]++; D.set(X.u[i], d); a += V[i]; n += X.validos[i]; }
+  const nac = a / n; let v = 0; for (const d of D.values()) v += d[1] * (d[0] / d[1] - nac) ** 2; const esc = Math.sqrt(v / n), w = [r.n(), r.n(), r.n()], nw = Math.hypot(...w), f = r.entre(0.1, 0.8), sg = r.elegir([-1, 1]), e0 = r.elegir([0, 0.5, 1]);
+  for (let i = 0; i < X.n; i++) {
+    if (!val(i)) { t[i] = 99; continue; } const u = X.u[i], d = u.slice(0, 2), q = D.get(u); if (u[0] === '9') { t[i] = e0 + por('e' + u, () => r.entre(0, 0.6)) + 0.2 * r.u(); continue; }
+    if (tipo === 'sesgada') t[i] = z.real[i] + f * (w[0] * (Math.log(q[2]) - 3) / 1.5 + w[1] * (q[0] / q[1] - nac) / esc + w[2] * por('D' + d, () => r.n())) / nw + 0.05 * r.n();
+    else if (tipo === 'provincias') t[i] = por('P' + u.slice(0, 4), () => r.u()) + f * 0.3 * r.u();
+    else if (tipo === 'bastion') t[i] = z.real[i] - sg * f * (V[i] / X.validos[i] - nac) / esc / 2.2 + 0.05 * r.n();
+    else t[i] = z.real[i] + (u.slice(2, 4) === '01' ? 0 : f) + 0.05 * r.n();
+  }
+}
 function noche(y, semilla, params) {
-  const z = PV.mundo(y, params), { X, val } = z, r = W.azar(semilla), P = X.partidos, tipo = r.elegir(['7J', '7J', 'azar', 'regional']), alt = r.u() < 0.6;
+  const z = PV.mundo(y, params), { X, val } = z, r = W.azar(semilla), P = X.partidos, tipo = r.elegir(DIFICILES.length ? DIFICILES : ['7J', '7J', 'azar', 'regional']), alt = r.u() < 0.6;
   let votos = X.votos; const K = new Map(), por = (k, f) => { if (!K.has(k)) K.set(k, f()); return K.get(k); };
   if (alt) { // cada candidato sube o baja por departamento y distrito, y el 2do, 3ro y 4to se acercan entre sí
     const top = Object.entries(z.T).sort((a, b) => b[1] - a[1]).map(x => x[0]), m = (z.T[top[1]] + z.T[top[2]] + z.T[top[3]]) / 3, fac = {}; P.forEach(p => { const i = top.indexOf(p); fac[p] = (i >= 1 && i <= 3 ? m / z.T[p] : 1) * Math.exp(0.05 * r.n()); });
@@ -20,6 +36,7 @@ function noche(y, semilla, params) {
     const u = X.u[i], d = u.slice(0, 2), G = r.gumbel(); if (!val(i)) { t[i] = 99; continue; } if (tipo === '7J') { t[i] = z.real[i] + 0.05 * r.n(); continue; } if (u[0] === '9') { t[i] = e0 + por('e' + u, () => r.entre(0, 0.6)) + 0.2 * r.u(); continue; }
     const ini = por('i' + (tipo === 'regional' ? (d === '14' || d === '24' ? 'L' : d < '09' ? 'A' : 'B') : d), () => sg * Math.pow(r.u(), 1.6)), vel = por('v' + d, () => r.entre(0.15, 1)), til = por('t' + d, () => 0.03 + 0.05 * r.n()); t[i] = ini + vel / (1 + Math.exp((G - 0.58 + conc * por('c' + u, () => r.n()) + til * 100 * votos[q][i] / X.validos[i]) / 1.3));
   }
+  if (!['7J', 'azar', 'regional'].includes(tipo)) dificil(tipo, z, r, t, votos[q], por);
   let nv = 0; for (let i = 0; i < X.n; i++) nv += +val(i); const est = {}, out = [], dT = (x, w) => T[x] - T[w];
   const q0 = r.entre(0.05, 0.45), qs = process.env.VIVO ? [...Array.from({ length: 12 }, (_, i) => +(q0 + i / 100).toFixed(4)), ...Array.from({ length: 24 }, (_, i) => +(q0 + 0.15 + i * 0.04).toFixed(4)).filter(v => v < 0.99), 1] : QS;
   W.porOrden(t, qs.map(f => f * nv / X.n)).forEach((sel, j) => { const c = z.corte(sel, votos), o = z.mod.proyectar(c, est), C = o.candidatos, D = o.segundo_vs_tercero, cr = Object.entries(c.crudo).sort((p, w) => w[1] - p[1]).slice(0, 2).map(x => x[0]), p2 = real.slice(0, 2);

@@ -10,7 +10,7 @@
  */
 const { crear: motor, cdf } = require('./quipu'), { covValida } = require('./numerica');
 
-const COMUN = { crec: 0.10, t_esp: 0.01, t_reg: 4, t_dep: 3, t_prov: 1.5, t_dist: 1.5, grilla: [0.5, 1, 2, 4], binom: 4000, chico: 6000, dc: 0.5, dc3: 0.8, dd: 0.6, dd3: 1.5, ext_vol: 0.3 };
+const COMUN = { crec: 0.10, t_esp: 0.01, t_reg: 4, t_dep: 3, t_prov: 1.5, t_dist: 1.5, grilla: [0.5, 1, 2, 4], binom: 4000, chico: 6000, dc: 0.5, dc3: 0.8, dd: 0.6, dd3: 1.5, ext_vol: 0.3, sel_rel: 0.44, kap_sel: 0.4 };   // 0.44 = 8 puntos sobre los 18 que varían los distritos en segunda vuelta
 const PARAMS = { individual: { ...COMUN, sa: 12, ext_sd: 12, ext_pais: 8 }, duelo: { ...COMUN, sa: 8, ext_sd: 10, ext_pais: 6 }, n_ind: 8, n_duelo: 5, umbral: 0.99 };
 const num = x => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : 0; };
 
@@ -55,9 +55,10 @@ function crear(base, opts = {}) {
       const s = carrera(z, v => num(v[k])), e = est.i[k] = est.i[k] || {}; let y = est.y[k], r;
       if (!y) y = MI.proyectar(s, JSON.parse(JSON.stringify(e)), { sd: sdMesa(new Array(n).fill(100 * tot.get(k) / T)) }).domestico.y;   // primera vez: una pasada para conocer su geografía
       r = MI.proyectar(s, e, { guia: Float64Array.from(y), sd: sdMesa(y) }); est.y[k] = Array.from(r.domestico.y, q => Math.round(q * 100) / 100);
-      return { codigo: k, m: r.m, sd: r.sd, crudo: 100 * tot.get(k) / T, r };
+      return { codigo: k, m: r.m, sd: r.sd, oculto: r.domestico.oculto, crudo: 100 * tot.get(k) / T, r };
     }).sort((x, y) => y.m - x.m);
-    const seg = ind[1] || ind[0], C = ind.filter((x, i) => i < 3 || x.m + 2.5 * x.sd > seg.m - 2.5 * seg.sd).slice(0, P.n_duelo), nc = C.length; est.pelea = C.map(x => x.codigo);
+    // En la pelea: los tres primeros y, del resto, quienes más podrían subir. Alguien cuyas zonas fuertes faltan casi no se ve en el conteo
+    const seg = ind[1] || ind[0], techo = x => x.m + 2.5 * Math.hypot(x.sd, x.oculto), C = [...ind.slice(0, 3), ...ind.slice(3).filter(x => techo(x) > seg.m - 2.5 * seg.sd).sort((x, y) => techo(y) - techo(x)).slice(0, P.n_duelo - 3)], nc = C.length; est.pelea = C.map(x => x.codigo);
 
     // Duelos: diferencia entre cada par, en puntos del total de votos válidos
     const dif = C.map(() => C.map(() => null)), motivos = new Map();
@@ -70,6 +71,8 @@ function crear(base, opts = {}) {
     const A = C.map((x, i) => C.map((_, j) => (i === j ? 1 / x.sd ** 2 : 0))), b = C.map(x => x.m / x.sd ** 2);
     for (let i = 0; i < nc; i++) for (let j = i + 1; j < nc; j++) { const w = 1 / dif[i][j].sd ** 2; A[i][i] += w; A[j][j] += w; A[i][j] -= w; A[j][i] -= w; b[i] += w * dif[i][j].d; b[j] -= w * dif[i][j].d; }
     const mu = resolver(A, b), S = C.map((x, i) => C.map((y, j) => { if (i === j) return x.sd ** 2; const c = (x.sd ** 2 + y.sd ** 2 - dif[i][j].sd ** 2) / 2, t = 0.98 * x.sd * y.sd; return Math.min(Math.max(c, -t), t); }));
+    // Lo que cada uno tiene escondido en lo que falta se suma aparte: en un duelo se resta y se cancela, justo cuando los dos lo tienen
+    C.forEach((x, i) => { S[i][i] += x.oculto ** 2; });
     const L = cholesky(covValida(S)), Z = normales(), pasa = new Array(nc).fill(0), prim = new Array(nc).fill(0);
     for (let q = 0; q < N_SIM; q++) { let a = -1, c = -1, va = -1e9, vc = -1e9; for (let i = 0; i < nc; i++) { let v = mu[i]; for (let k = 0; k <= i; k++) v += L[i][k] * Z[k][q]; if (v > va) { c = a; vc = va; a = i; va = v; } else if (v > vc) { c = i; vc = v; } } prim[a]++; pasa[a]++; if (c >= 0) pasa[c]++; }
     const cand = ind.map(x => { const i = C.indexOf(x), m = i < 0 ? x.m : mu[i]; return { codigo: x.codigo, m, sd: x.sd, lo: Math.max(0, m - 1.96 * x.sd), hi: m + 1.96 * x.sd, crudo: x.crudo, p_pasa: i < 0 ? 0 : pasa[i] / N_SIM, p_primero: i < 0 ? 0 : prim[i] / N_SIM }; }).sort((x, y) => y.m - x.m);

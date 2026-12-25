@@ -79,6 +79,50 @@ Las combinaciones raras se eligieron antes, en `RARAS`. Cada noche es un país d
 
 ---
 
+## Resultados de F, G y H
+
+Corridos después del commit `873c548`, con una copia congelada del código.
+
+| Examen | Límite | Llamadas equivocadas | Margen de 95% | |
+|---|---|---|---|---|
+| F. Segunda vuelta, 7,000 noches | 70 | **8** (0.11%). El tipo de llegada con más errores, 3 de 698 | 99.3% | Aprobado |
+| H. Segunda vuelta, 15 combinaciones raras × 50 | 2 de 50; 5 de 50 en contra de la guía | **2** siguiendo la guía (máximo 2 de 50) y **5** en su contra (máximo 4 de 50) | 97.6% | Aprobado |
+| G. Primera vuelta | 30 de 3,000 y ningún tipo sobre 3% | 6 en 750, pero **5 de 83 en llegadas sesgadas (6%)** | 98.3% | **No aprobado** |
+
+En F, con los mismos rivales de la elección anterior hubo 0 errores en 2,339 noches; las 8 fueron con rivales nuevos.
+
+**G se detuvo a las 750 noches** al ver que un tipo de llegada pasaba su límite, y se da por no aprobado. La primera vuelta nunca se había examinado con llegadas sesgadas ni de bastiones: los exámenes anteriores solo usaban tres tipos.
+
+**Qué fallaba.** No era inflar al favorecido, sino **no ver a quien todavía no aparece**. En la noche 363 terminó primero alguien con 25.9% que hasta la mitad del conteo ni figuraba entre los cuatro de arriba: sus zonas fuertes llegaron al final. El motor sí dudaba de cada candidato por separado, pero decidía con duelos, que restan a dos candidatos, y ahí esa duda se cancela justo cuando los dos la tienen.
+
+**Qué se probó y se descartó**, siempre con noches de práctica:
+- Que lo inexplicado de cada distrito llegaba cargado. Los datos no lo mostraron.
+- Agrandar toda la duda cuando lo contado no se parece a lo que falta. Con primeras vueltas reales duplicaba el margen, atrasaba la llamada de 37% a 65% de actas, y de 5 noches malas corregía 2.
+
+**Qué se cambió**, solo en primera vuelta (`quipuPrimera.js`; `sel_rel` y `kap_sel`). La segunda da exactamente lo mismo que antes.
+1. Al calcular la probabilidad de pasar, a cada candidato se le suma aparte lo que podría tener escondido en lo que falta, para que no se cancele en la resta.
+2. En la pelea entran los tres primeros y, del resto, quienes más podrían subir, aunque hoy casi no tengan votos.
+3. La alarma "lo contado no se parece a lo que falta" se mide contra cuánto varían los distritos. Los 8 puntos fijos son de segunda vuelta, donde varían 18; en primera varían unos 6.
+
+De las 5 noches que se miraron, corrige 4. La quinta es un mapa extremo y no se persiguió. El margen casi no cambia y la primera llamada pasa de 37% a 50% de actas en noches difíciles.
+
+---
+
+## Examen J: primera vuelta corregida, anotado antes de correrlo
+
+Semillas nuevas. Los límites son los mismos que G no pasó.
+
+| Examen | Noches | Se aprueba si |
+|---|---|---|
+| J1. Elecciones inventadas, de 6 a 38 candidatos (semilla 7005). Las 2,880 combinaciones, al menos una vez | 3,000 | 30 o menos noches con alguna llamada equivocada (1%), ningún tipo de llegada pasa de 3%, y el margen de 95% contiene el resultado en 95% o más |
+| J2. Las 4 combinaciones raras, 50 veces cada una (semilla 7006) | 200 | Ninguna falla más de 2 de 50 |
+| J3. Primeras vueltas reales de 2016, 2021 y 2026 con llegadas difíciles, en vivo (`DIFICIL=1 VIVO=1`, semilla 3004) | 240 | 2 o menos (1%) |
+| J4. Las mismas con llegadas normales, en vivo, como el examen D (semilla 3005) | 240 | 2 o menos (1%) |
+
+J3 es nuevo: las primeras vueltas reales tampoco se habían examinado con llegadas difíciles.
+
+---
+
 ## Examen I: la segunda vuelta de 2011, anotado antes de correr el modelo sobre ella
 
 **Por qué.** Es una elección real que Quipu nunca vio y que nadie usó para ajustar nada. Ganó Humala con 51.45%. Quien reunió los datos tenía prohibido correr el modelo, y los cortes que publicó ONPE no se miraron antes de escribir esto.
