@@ -6,7 +6,8 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 ## Estado
 - **Quipu 5.6** es el proyector vigente de la noche electoral, para primera y segunda vuelta. Explicación y límites: `docs/QUIPU.md`.
 - El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Sus proyecciones originales están en `backend/data/historico/proyecciones_v2_r2_2026.json`.
-- El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`.
+- El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`. Ya no aparece en la página.
+- **La página** (`frontend/src`) tiene dos partes: Resultados y Nuestras pruebas. No lleva nombres de candidatos: todo llega de `/api/quipu`. Diseño aprobado por el usuario como "El marcador".
 - Próxima elección: guía completa en `docs/NOCHE_ELECTORAL.md`. Ya están generadas la configuración (`r1_2031`, `r2_2031` en `backend/config/elecciones.js`) y la línea base de la primera vuelta.
 - Las notas de trabajo de 2026, completas: `docs/historico/CLAUDE_junio_2026.md`.
 
@@ -31,15 +32,18 @@ node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noch
 node lab/noches/vivo.js 401 520 y.json.gz   # 2016 y 2021 en vivo (~3 min)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
+node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
-node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js   # refrescar la página
+node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~1 min)
+node scripts/noche/noche_inventada.js 7 4   # ver la página en vivo con candidatos ficticios (con npm run dev en frontend)
+node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventadas.js medir x.json.gz   # elecciones inventadas
 ```
 
 ## Datos: todo está en el repo
 | Qué | Dónde |
 |---|---|
 | Seis elecciones, mesa por mesa (2016, 2021, 2026) | `lab/historico/mesas/` |
-| Lo mismo por distrito y país | `backend/data/historico/*.csv.gz` |
+| Lo mismo por distrito y país, y 2011 solo así | `backend/data/historico/*.csv.gz` |
 | 127 cortes reales de ONPE del 7 al 28 de junio de 2026 | `lab/quipu/data/real/` (leer con `scripts/pruebas/lib_cortes_r2_2026.js`) |
 | En qué corte de ONPE entró cada mesa | `lab/historico/orden_7j.csv.gz` |
 | Actas observadas, con sus votos y fechas | `lab/historico/observadas_7j.csv.gz` |
@@ -54,12 +58,13 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - **`llegada` en `mesas/r2_2026.csv.gz` no es la hora de ONPE** en la primera noche: es cuándo la leyó otro recolector que iba atrasado. Para el orden real usar `orden_7j.csv.gz`.
 - **La primera vuelta de 2021 por mesa está incompleta**: 10,285 mesas sin votos (Lima y exterior). Por distrito sí está completa en el Perú.
 - En `onpe_live_snapshots`, `keiko_votos` y `sanchez_votos` **no** incluyen el exterior, y `captured_at` exportado a los CSV está en hora de Lima.
+- **Redondear una sola vez, al mostrar.** El servidor manda 5 decimales; con 3, el 50.1349 de Keiko salía 50.14%.
 - Una coma de más en `backend/package.json` tumba el despliegue. `npm test` no lo detecta si se corre con `node` directo.
 
 ## Hallazgos que no hay que volver a descubrir
 - "Lima reporta primero" fue **falso en 2026**: con 16.9% nacional, Lima iba en 11.6%. El sesgo está dentro de cada departamento, donde llega antes lo urbano.
 - La segunda vuelta de 2021 predice la de 2026 mucho mejor que la primera vuelta: 2.4 puntos de error por distrito contra 8.5.
-- Entre 2021 y 2026 el mapa casi no cambió (correlación 0.99 por distrito, 98% del voto con el mismo ganador). Entre 2016 y 2021 sí (0.28), porque cambió el rival. **Una mala referencia es el mayor riesgo para 2031.**
+- Entre 2021 y 2026 el mapa casi no cambió (correlación 0.99 por distrito, 98% del voto con el mismo ganador). Entre 2016 y 2021 sí (0.28), porque cambió el rival. **Una mala referencia es el mayor riesgo para 2031:** con otro rival, 19 llamadas equivocadas en 1,120 noches; sin referencia, 1 en 840. Si cambia un rival, partir solo de la primera vuelta. Detalle: `docs/QUIPU.md`, "Qué elección anterior usar".
 - El sesgo de llegada dentro de un distrito **no se puede aprender de una foto**: "poco contado" y "distinto" se ven igual. Solo de la trayectoria entre cortes (`est`).
 - La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
 - El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.
@@ -67,6 +72,8 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos, y la llamada sale una semana antes.
 - **La llamada es irreversible, y se mide por noche, no por corte.** Tiene que sostenerse. Hasta entonces la lectura es "Sin favorito claro".
 - **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
+- **En primera vuelta el peligro es quien todavía no aparece** (zonas fuertes que se cuentan al final). No comparar solo a los que hoy van arriba, y no confiar en la duda de una resta: se cancela. Detalle: examen G en `CRITERIOS.md`.
+- 2011 ya se usó como examen a ciegas (0 de 820). Está vista: no vuelve a servir de prueba a ciegas.
 - Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
 - "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.
 
@@ -77,4 +84,6 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - `quipu.js` y `lab/quipu/v32.py` deben dar lo mismo (diferencia menor a 1e-6): cambiar los dos.
 - Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
+- **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. El titular vive solo en `backend/services/lectura.js`.
+- Colores con significado: azul = lo que calculamos; negro o círculo hueco = ONPE; amarillo = empate técnico; rojo = errores; gris = quien ya no pasa.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.

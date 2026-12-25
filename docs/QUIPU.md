@@ -19,6 +19,8 @@ Mismo motor, usado de dos maneras (`backend/model/quipuPrimera.js`):
 
 Nadie sabe de antemano a quién heredará un candidato nuevo, así que no se asigna a mano. Cada distrito se describe con su geografía política (componentes principales del voto por partido en la elección anterior) y el modelo aprende esa noche cómo se reparte cada candidato sobre ese mapa.
 
+**El riesgo propio de la primera vuelta es quien todavía no aparece.** Un candidato con su fuerza en lugares que se cuentan al final casi no tiene votos durante horas y sube de golpe. Por eso, para decir quién pasa, a cada uno se le suma lo que podría tener escondido en lo que falta, y en la pelea entran también quienes más podrían subir aunque hoy vayan lejos.
+
 ## Actas observadas
 Las actas que van al JEE no se suman al conteo por días, pero **ONPE ya muestra sus votos por mesa**. En la segunda vuelta de 2026 fueron 1,694: sumaban +48,514 votos netos para Keiko y al resolverse contaron +49,239. Quipu las usa si el recolector las manda.
 
@@ -59,10 +61,23 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 |---|---|---|---|
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
 | B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
-| C. 2016 y 2021 en vivo, desde su primer reporte | 240 | 2 | 0 |
+| C. 2016 y 2021 desde su primer reporte, con órdenes posibles | 240 | 2 | 0 |
 | D. Primera vuelta en vivo | 240 | 2 | 0 |
+| E. 2016 y 2021 pasando por cada cifra que publicó ONPE | 240 | 2 | 0 |
+| F. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 8 |
+| G. Primeras vueltas inventadas | 750 | detenido | **No aprobado**: 5 de 83 en un tipo de llegada |
+| H. Las combinaciones más raras de segunda vuelta, 50 veces cada una | 750 | 2 de 50 (5 si van en contra de la guía) | máximo 2 (y 4) |
+| I. **La segunda vuelta de 2011**, que Quipu nunca vio | 820 | 3, 7 y 1 | 0 |
+| J. Primera vuelta corregida después de G: 3,000 inventadas, 200 raras y 480 con votos reales | 3,680 | 30; 2 de 50; 2 y 2 | 1; 1; 0 y 0 |
+| K. Qué elección anterior sirve de referencia | 2,352 y 200 | ver abajo | la regla automática **no se aprobó**; la primera vuelta de 2016 con 2011, sí (0 de 200) |
 
 El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: es prudente a propósito.
+
+**C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
+
+**Segundas vueltas en total:** A, B, C y E suman 2,580 noches con 8 llamadas equivocadas, todas en B.
+
+**Lo que se adelantó en 2026.** Con las actas observadas, Quipu habría llamado a Keiko el 9 de junio a las 7:06 a. m., con 95.69% de actas. En ese momento el conteo de ONPE mostraba adelante a Sánchez por 0.15 puntos; mostró adelante a Keiko el 12 de junio a las 9:38 a. m. (98.26%). A las 9:42 p. m. del 7 de junio, 1,269 distritos del Perú no tenían votos contados: el error mediano de Quipu en ellos fue de 1.8 puntos, contra 3.1 de repetir 2021.
 
 **Las 8 de B** usaban como historial la final de 2016, con otro rival. Con la final anterior correcta, o partiendo solo de la primera vuelta, hubo 0. Seis eran llegadas "bastión", donde entran primero las mesas más favorables a un candidato.
 
@@ -70,16 +85,32 @@ El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: 
 - **Un calibrador del "tipo de noche".** Estuvo un día en producción. Recortaba la duda del motor con siete señales aprendidas de noches simuladas, y llamaba antes: con 2 a 4 puntos de diferencia, al 20% de actas en una noche ordenada. Pasó una prueba a ciegas (1 error en 1,200) porque esas noches se parecían a las de práctica. Al mirar 2016 en vivo desde su primer reporte, llamaba mal en 17 de 120 órdenes. Era sobreajuste: en promedio acertaba, pero quitaba protección justo en los casos raros.
 - **Restringirlo** para que ninguna señal de rareza subiera la confianza. No arregló nada.
 
+### 2011, la prueba a ciegas
+Keiko contra Humala. Nadie usó esa elección para ajustar nada, y los límites se subieron antes de correr el modelo sobre ella (`lab/noches/examen_2011.js`). Quipu partió solo de la primera vuelta de ese año.
+
+| 5 de junio de 2011, 10:07 p. m., 75.3% de actas | Humala | Keiko |
+|---|---|---|
+| Conteo de ONPE | 50.09% | 49.91% |
+| Quipu | 51.61% ±0.74 | 48.39% |
+| Final | 51.45% | 48.55% |
+
+Habría llamado a Humala con 82% de actas, a esa medianoche. En 820 noches armadas con esa elección, 0 llamadas equivocadas. **Lo que no es real:** no se consiguió el archivo por mesa, así que dentro de cada distrito las mesas se reparten como en 2021. Con 2016, donde sí hay mesas, ese método da casi lo mismo que las mesas propias (error mediano 0.27 contra 0.21).
+
+### Las elecciones inventadas
+Candidatos, mapa del voto, elección anterior, resultado y orden de llegada distintos en cada noche; del Perú quedan los distritos, las mesas y su tamaño (`lab/noches/inventadas.js`). Prueban lo que tres elecciones con Keiko no pueden: que el modelo no esté acomodado a ella. Límite: dentro de un distrito las mesas votan parecido y llegan sin orden, así que no miden el sesgo de llegada interno. Eso lo miden los exámenes A a E, con mesas reales.
+
+En F, **con los mismos rivales de la final anterior hubo 0 errores en 2,339 noches; los 8 fueron con rivales nuevos.**
+
 ## Lo que se probó
 **Segundas vueltas recreadas**, primer reporte que publicó ONPE esa noche:
 
 | Año | Actas | ONPE (Keiko) | Quipu, mediana de 120 órdenes | Final | Dentro del margen |
 |---|---|---|---|---|---|
 | 2016 | 36.1% | 49.4% | 50.4% ±1.8 | 49.88% | 86% de los órdenes |
-| 2021 | 42.0% | 52.9% | 50.1% ±1.9 | 49.88% | 100% |
+| 2021 | 42.0% | 52.9% | 49.9% ±1.8 | 49.88% | 100% |
 | 2026 (127 cortes reales) | 4.5% | 53.4% | 50.1% ±3.1 | 50.13% | sí |
 
-En ese primer corte el número central caía apenas del lado equivocado en 2016 y en 2021. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
+2016 y 2021 parten solo de la primera vuelta de ese año, porque el rival de Keiko cambió las dos veces (ver "Qué elección anterior usar"). En ese primer corte el número central de 2016 caía apenas del lado equivocado, y el de 2021 se mueve alrededor del empate hasta el 80% de actas. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
 
 **Primeras vueltas recreadas**, 40 órdenes de llegada por año. Con qué frecuencia los dos primeros eran los que pasaron:
 
@@ -89,7 +120,7 @@ En ese primer corte el número central caía apenas del lado equivocado en 2016 
 | 2021 | 45% / 100% | 68% / 100% | 100% / 100% | 100% / 100% | 0 |
 | 2026 | 18% / 10% | 23% / 18% | 23% / 25% | 45% / 100% | 0 |
 
-En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 42% a Sánchez y 58% a López Aliaga; con 98%, 82% y 19%. No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
+En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 46% a Sánchez y 55% a López Aliaga; con 98%, 74% y 26% (medianas de 40 órdenes). No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
 
 **Exámenes anteriores, corte por corte** (regla de 97.5%, sin exigir que se sostenga): 2 equivocadas en 1,500 noches de segunda vuelta (semilla 1003) y 0 en 900 de primera (semilla 1002). En ellas el conteo de ONPE señalaba al perdedor en 3 de cada 10 cortes.
 
@@ -98,8 +129,28 @@ En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empa
 - En el examen, 6 de cada 10 noches tienen el resultado alterado al azar, y el orden de llegada va de lo normal a lo absurdo. Las semillas del examen no se usaron para ajustar.
 - El modelo se ajustó con 2026 y algo de 2021. Al sumar 2016 y 2021 cambió un solo supuesto general: cuánto puede moverse el voto del exterior entre elecciones (de ±4 a ±10 puntos, y de ±4 a ±8 entre países).
 
+### Qué elección anterior usar
+Se corrieron las mismas noches con distintas referencias (`lab/noches/referencia.js`, 2,352 noches, siete tipos de llegada):
+
+| Proyectando | Referencia | Llamadas equivocadas | Con 5% de actas, el margen contiene el resultado en |
+|---|---|---|---|
+| 2016 | ninguna | 0 de 364 | 95% |
+| 2016 | 2011 (Humala) | 1 de 364 | 85% |
+| 2021 | ninguna | 0 de 280 | 99% |
+| 2021 | 2016 (Kuczynski) | 13 de 560 | 82% |
+| 2021 | 2011 (Humala) | 0 de 196 | 90% |
+| 2026 | ninguna | 1 de 196 | 98% |
+| 2026 | 2016 (Kuczynski) | 5 de 196 | 85% |
+| 2026 | 2011 (Humala) | 2 de 196 | 95% |
+
+Con otro rival la proyección puede salir más cerca en promedio, pero **el margen promete más de lo que sabe**, y ahí nacen las llamadas equivocadas. Por eso la guía: si cambió un rival, partir solo de la primera vuelta. Las recreaciones de 2021 no la cumplían (usaban 2016) y se corrigieron el 25 de diciembre de 2026.
+
+Se probó una regla automática (usar la referencia si se parece a la primera vuelta, 0.6 o más de correlación) y **no se aprobó**: en elecciones inventadas rechaza 13% de las referencias que sí sirven. `armar_linea_base.js` muestra ese parecido solo como ayuda.
+
+En **primera vuelta** es distinto: el mapa político anterior siempre ayuda, porque Quipu aprende esa noche cómo se reparte cada candidato sobre él. Con 2011 de base, el error de 2016 con 10% de actas baja de 1.18 a 0.50 puntos.
+
 ## Límites
-- **Tres elecciones reales, y Keiko está en las tres.** Una final sin ella es territorio nuevo. Lo más parecido que se pudo probar fue partir de 2016, donde el mapa era otro: ahí ocurrieron las 8 llamadas equivocadas del examen B. **Si el rival cambia, es más seguro partir solo de la primera vuelta.**
+- **Cuatro elecciones reales, y Keiko está en las cuatro.** Una final sin ella solo se ha probado con elecciones inventadas. Los errores aparecen cuando el rival es nuevo: los 8 del examen B partían de una final con otro rival, y los 8 de F también tenían rivales nuevos. **Si el rival cambia, es más seguro partir solo de la primera vuelta.**
 - Un segundo lugar decidido por 0.13 puntos, como el de 2026, no se puede llamar temprano. Ningún modelo honesto puede.
 - Si se anulan actas en bloque, Quipu no lo anticipa: solo reserva 2% de los votos observados como duda.
 - Los datos entran por un navegador abierto en la página de ONPE. Si ONPE cambia su página, hay que ajustar el recolector.
@@ -108,6 +159,6 @@ En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empa
 1. Editar `backend/model/quipu.js` y `lab/quipu/v32.py` a la vez. `cd lab/quipu && python3 paridad.py` regenera la referencia (necesita `data/real.pkl`, ver su README).
 2. `cd backend && npm test`.
 3. Escribir los límites para aprobar **antes** de examinar, y subirlos. Después: `node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz aprender` (y `ciegos`), `node lab/noches/vivo.js 401 520 y.json.gz`, y `node lab/noches/llamada.js medir x.json.gz y.json.gz`.
-4. Examen con **semillas nuevas**: `node lab/noches/examen.js 1500 SEMILLA` y `examen_primera.js 900 SEMILLA`. Con `GUARDAR=lab/noches/resultados/examen_segunda.json.gz` (o `examen_primera.json.gz`) el resultado queda para la página. Ajustar con unas y juzgar con otras.
-5. `node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js`.
+4. Examen con **semillas nuevas**: `node lab/noches/examen.js 1500 SEMILLA` y `examen_primera.js 900 SEMILLA`. Con `GUARDAR=lab/noches/resultados/examen_segunda.json.gz` (o `examen_primera.json.gz`) el resultado queda guardado. Ajustar con unas y juzgar con otras.
+5. `node scripts/generar_historia_quipu.js`, y las cifras de los exámenes en `frontend/src/pruebas/cifras.js`.
 6. No agregar parches por escenario: si algo se rompe, buscar qué supuesto general está mal.

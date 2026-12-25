@@ -4,7 +4,7 @@ const path = require('path'), R = path.join(__dirname, '..', '..'), W = require(
 const V = {
   2026: { x: 'r1_2026', q: { anterior: 'r1_2021', segunda: 'r2_2021', a_seg: 'fp' }, nom: { 8: 'Keiko', 10: 'Sánchez', 35: 'López Aliaga', 16: 'Nieto', 14: 'Belmont', 23: 'Álvarez', 2: 'López Chau' } },
   2021: { x: 'r1_2021', q: { anterior: 'r1_2016', segunda: 'r2_2016', a_seg: 'fp' }, nom: { perulibre: 'Castillo', fp: 'Keiko', rp: 'López Aliaga', avpais: 'De Soto', ap: 'Lescano', jpp: 'Mendoza', app: 'Acuña' } },
-  2016: { x: 'r1_2016', q: { catalogo: 'r1_2016' }, nom: { fp: 'Keiko', ppk: 'Kuczynski', fa: 'Mendoza', ap: 'Barnechea', alianza_popular: 'García' } },
+  2016: { x: 'r1_2016', q: { anterior: 'r1_2011', segunda: 'r2_2011', a_seg: 'fp', catalogo: 'r1_2016' }, nom: { fp: 'Keiko', ppk: 'Kuczynski', fa: 'Mendoza', ap: 'Barnechea', alianza_popular: 'García' } },
 };
 const cache = {};
 function mundo(y, params) {

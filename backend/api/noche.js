@@ -8,11 +8,19 @@ module.exports = db => {
   const r = express.Router();
   const con = f => async (req, res) => { try { res.json(await f(req)); } catch (e) { if (e.code === '42P01') return res.json({ status: 'pre_election' }); if (!e.status) console.error('[noche]', e); res.status(e.status || 500).json({ error: e.status ? e.message : 'Error interno' }); } };
 
-  r.get('/quipu', con(req => quipu.proyeccionActual(db, req.query.eleccion)));
+  // Lo que lee la página. La respuesta se arma una vez cada 10 segundos y se manda ya comprimida.
+  const listo = f => async (req, res) => {
+    try {
+      const { crudo, gz, etag } = await f(req); res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=10', ETag: etag, Vary: 'Accept-Encoding' });
+      if (req.headers['if-none-match'] === etag) return res.status(304).end(); if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return res.set('Content-Encoding', 'gzip').end(gz); res.end(crudo);
+    } catch (e) { con(() => { throw e; })(req, res); }
+  };
+  r.get('/quipu', listo(req => quipu.paraPagina(db, req.query.eleccion)));
+  r.get('/quipu/region/:region', listo(req => quipu.paraRegion(db, req.query.eleccion, req.params.region)));
   r.get('/elecciones', con(() => Object.keys(ELECCIONES).map(id => { const { tipo, nombre, fecha, estado, candidatos } = eleccion(id); return { id, tipo, nombre, fecha, estado, candidatos, activa: eleccion().id === id }; })));
   r.get('/onpe/salud', con(req => cortes.salud(db, req.query.eleccion)));
   r.get('/onpe/resultados/:eleccion.csv', async (req, res) => { try { res.type('text/csv; charset=utf-8').send(await cortes.csv(db, req.params.eleccion)); } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'Error interno' }); } });
-  r.post('/admin/cortes', requiereAdmin, con(req => cortes.guardar(db, req.body)));
+  r.post('/admin/cortes', requiereAdmin, con(async req => { const g = await cortes.guardar(db, req.body); quipu.olvidar(req.body.eleccion); return g; }));
 
   // Modelo que corrió la noche del 7 de junio de 2026, tal como quedó. Ver backend/model/historico
   r.get('/historico/junio-2026', con(() => ({ ...quipu.historial('r2_2026').junio, nota: 'Proyecciones guardadas por el modelo que estuvo en vivo. Reemplazado por Quipu 5.6.' })));

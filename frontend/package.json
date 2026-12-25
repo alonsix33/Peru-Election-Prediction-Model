@@ -1,5 +1,5 @@
 {
-  "name": "peru-election-dashboard-2026",
+  "name": "quipu-pagina",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -8,14 +8,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "chart.js": "^4.5.1",
-    "lucide-react": "^1.7.0",
-    "prop-types": "^15.8.1",
     "react": "^19.2.4",
-    "react-chartjs-2": "^5.3.1",
-    "react-dom": "^19.2.4",
-    "react-simple-maps": "^3.0.0",
-    "recharts": "^3.8.1"
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.1",
