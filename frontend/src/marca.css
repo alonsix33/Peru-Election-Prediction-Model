@@ -1,5 +1,10 @@
 /* La marca de Quipu: colores, letras y medidas con nombre. Es el único archivo de estilos donde se escribe un color. Qué significa cada
-   uno y cuándo usarlo: docs/MARCA.md. Los colores de los candidatos no van aquí: llegan con los datos (backend/config/elecciones.js). */
+   uno y cuándo usarlo: brandbook/README.md. Los colores de los candidatos no van aquí: llegan con los datos (backend/config/elecciones.js). */
+/* Las letras van con la página, no se piden a otro servidor: cargan más rápido y funcionan sin internet. Las `ext` solo bajan si un nombre las necesita */
+@font-face{font-family:"Sofia Sans";font-weight:1 1000;font-style:normal;font-display:swap;src:url("../../brandbook/letras/SofiaSans.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans";font-weight:1 1000;font-style:normal;font-display:swap;src:url("../../brandbook/letras/SofiaSans-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:800;font-style:normal;font-display:swap;src:url("../../brandbook/letras/SofiaSansExtraCondensed-800.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:800;font-style:normal;font-display:swap;src:url("../../brandbook/letras/SofiaSansExtraCondensed-800-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   /* Con significado: no se usan para decorar */
   --azul:#1d3fd1;            /* Azul Quipu: lo que calculamos nosotros. Proyección, aguja, anuncio */
