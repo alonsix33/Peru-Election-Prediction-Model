@@ -44,3 +44,15 @@ Cada examen se corrió una vez, después del commit `20f1a13`. Todos aprobados.
 | D | 2 de 240 | **0** | |
 
 Las 8 de B usaban como historial la final de 2016, con otro rival (6 proyectando 2021 y 2 proyectando 2026). Seis eran llegadas "bastión" y dos, provincias en bloque. No se ajustó nada después de verlas.
+
+---
+
+## Examen E, anotado antes de correrlo
+
+**Qué se encontró.** En el examen C, las noches de 2016 parten del primer reporte de ONPE pero después se apartan de lo publicado: a mitad del conteo dan 50.1% a Keiko y ONPE publicó 49.4%. Las de 2021 sí lo siguen. C vale como prueba con órdenes posibles, no como retrato de esas noches.
+
+**Qué se corre.** `FIEL=1 node lab/noches/vivo.js 401 520`: 2016 y 2021 desde su primer reporte, un corte por punto de actas, pasando exactamente por cada cifra publicada. Órdenes nuevos. El modelo y la regla de llamada no cambian.
+
+| Examen | Noches | Se aprueba si |
+|---|---|---|
+| E. 2016 y 2021 fieles a lo publicado (órdenes 401 a 520) | 240 | 2 o menos llamadas equivocadas, y el margen de 95% contiene el resultado en 90% o más de los cortes |
