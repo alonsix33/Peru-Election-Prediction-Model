@@ -1,3 +1,5 @@
+import { probabilidad } from '../textos';
+
 /* De la respuesta del servidor a lo que dibuja la página. Aquí no hay nombres de candidatos: todo llega con los datos. */
 export const GRIS = '#6d6d6d';
 
@@ -5,7 +7,7 @@ export const GRIS = '#6d6d6d';
 export function leer(j) {
   const v = j.tipo === 'segunda' ? 2 : 1, antes = j.status !== 'ok', fin = !!j.termino, cands = j.candidatos.map(c => ({ ...c, color: c.color || GRIS }));
   const cerrar = (H, f) => (fin && H.length && H[H.length - 1].p < 100 ? [...H, { p: 100, t: null, ...f }] : H);   // el recorrido termina en el resultado
-  const e = { v, antes, fin, id: j.eleccion, nombre: j.nombre, fecha: j.fecha, p: j.pct_actas || 0, t: j.captured_at, titulo: j.lectura.titulo, detalle: j.lectura.detalle, si: ['final', 'llamada'].includes(j.lectura.estado), vueltas: j.vueltas || [], enVivo: j.en_vivo, pronto: !!j.pronto, quieto: j.sin_novedad_desde,
+  const e = { v, antes, fin, id: j.eleccion, nombre: j.nombre, fecha: j.fecha, p: j.pct_actas || 0, t: j.captured_at, titulo: j.lectura.titulo, corta: j.lectura.titulo_corto || j.lectura.titulo, detalle: j.lectura.detalle, si: ['final', 'llamada'].includes(j.lectura.estado), vueltas: j.vueltas || [], enVivo: j.en_vivo, pronto: !!j.pronto, quieto: j.sin_novedad_desde,
     regiones: j.regiones, resto: j.resto || [], llamada: j.llamada || [], nombres: j.nombres || {}, corto: k => ((j.nombres || {})[k] || {}).corto || 'Otro', tono: k => ((j.nombres || {})[k] || {}).color || GRIS };
   if (v === 2) {
     const [A, B] = cands, firme = (e.llamada.find(x => x.firme) || {}).codigo; Object.assign(e, { A, B });
@@ -16,6 +18,12 @@ export function leer(j) {
   }
   const listos = cands.filter(c => c.firme).length >= 2;
   return { ...e, dm: 1, dc: 1, listos, cands: cands.map(c => ({ ...c, fuera: listos && !c.firme })), hist: antes ? [] : j.history.map(h => ({ p: h.pct_actas, t: h.time, de: Object.fromEntries(h.candidatos.map(c => [c.codigo, c])) })) };
+}
+/** Qué tan seguro está Quipu, sobre quien va adelante. Nada antes de los primeros votos, al inicio de la noche ni al terminar. */
+export function confianza(e) {
+  if (e.antes || e.fin) return null;
+  const c = e.v === 2 ? e.cands.find(x => x.codigo === e.gana) || e.cands[0] : e.cands.filter(x => !x.firme).sort((a, b) => b.prob - a.prob)[0]; if (!c || (e.v === 1 && e.listos) || (e.pronto && !c.firme)) return null;
+  return { c, texto: c.firme ? 'Más de 99%' : probabilidad(c.prob), que: e.v === 2 ? 'gane' : 'pase' };
 }
 /** De qué lado está una ventaja */
 export const lado = (e, g) => (g >= 0 ? e.A : e.B);

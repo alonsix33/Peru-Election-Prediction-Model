@@ -41,6 +41,7 @@ frontend/src/               página en React (Cloudflare Pages)
   en_vivo/                  la elección inventada que se ve desde Nuestras pruebas (datos: scripts/generar_en_vivo.js)
   pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js
   textos.js                 cómo se escriben los números
+  logo.json, Logo.jsx       el logo. Los iconos de public/ se generan con scripts/generar_iconos.js
 scripts/
   noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js · noche_inventada.js (ver la
                             página en vivo con candidatos ficticios)

@@ -48,7 +48,7 @@ La página cambia sola. No hay nombres de candidatos escritos en ella, salvo en 
 5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana.
 
 ### Cuándo se puede decir que alguien ganó
-Cuando el titular de la página pasa de amarillo a azul y nombra a alguien: hasta entonces dice **"Sin favorito claro"** o "Nadie tiene el pase asegurado". En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
+Cuando el titular de la página pasa de amarillo a azul y nombra a alguien: hasta entonces dice **"Sin favorito claro"**, "Falta confirmar quién gana" (desde 80% de probabilidad) o "Nadie tiene el pase asegurado". En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
 
 Con 100% de actas la página dice quién ganó y si la proyección acertó. No hace falta cambiar `estado` a `cerrada`.
 

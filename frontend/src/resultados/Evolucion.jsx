@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { actas, cuando, num, pct, puntos } from '../textos';
 import { lado } from './estado';
 
@@ -8,7 +8,8 @@ function useAncho() { const r = useRef(null), [w, poner] = useState(340); useLay
 
 /** Conteo contra proyección. El dedo recorre la noche; la lectura queda arriba, donde el dedo no la tapa. */
 export default function Evolucion({ e }) {
-  const [caja, W] = useAncho(), [cur, mover] = useState(null), [elegido, elegir] = useState(null), tocando = useRef(false);
+  const [caja, W] = useAncho(), [cur, mover] = useState(null), [elegido, elegir] = useState(null), tocando = useRef(false), ultimo = e.hist.length ? e.hist[e.hist.length - 1].p : 0;
+  useEffect(() => mover(null), [ultimo, e.hist.length]);   // si llega un dato nuevo se suelta lo elegido y se muestra ese
   const L4 = e.v === 1 ? e.cands.slice(0, 4) : [], foco = e.v === 1 ? (L4.find(c => c.codigo === elegido) || (!e.listos && L4.find(c => !c.firme)) || L4[1] || L4[0]).codigo : null;
   const E = e.v === 1 ? e.hist.filter(h => h.de[foco]) : e.hist; if (E.length < 3) return <div ref={caja}><p className="pie">El recorrido aparece aquí con las próximas actualizaciones.</p></div>;
   const c = cur == null ? E.length - 1 : Math.min(cur, E.length - 1), q = E[c], I = e.v === 2 ? 2 : 36, D = e.v === 2 ? 66 : 92, a = E[0].p, b = Math.max(E[E.length - 1].p, a + 0.01);

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useEleccion } from '../api';
-import { actas, cuando, fechaDe, hace } from '../textos';
-import { leer } from './estado';
+import { actas, cuando, fechaDe, hace, puntos } from '../textos';
+import { confianza, leer } from './estado';
 import Aguja from './Aguja';
 import Cedula from './Cedula';
 import Evolucion from './Evolucion';
@@ -13,17 +14,28 @@ const QUIETO = 40 * 6e4;   // sin votos nuevos durante este tiempo, se avisa
 function Agenda({ e }) {
   return <><h2>Cómo va a ser la noche</h2><ul className="agenda"><li><b>5 p. m.</b>Cierran las mesas y empieza el conteo.</li><li><b>En la noche</b>Llegan los primeros votos. Son solo de algunos lugares, así que todavía no dicen {e.v === 2 ? 'quién gana' : 'quiénes pasan'}.</li><li><b>Cuando haya certeza</b>Aquí vas a leer {e.v === 2 ? 'quién ganó' : 'quiénes pasan a la segunda vuelta'}. Si la diferencia es mínima, puede tomar días.</li></ul></>;
 }
+/** Al bajar, lo principal se queda arriba: el titular, qué tan seguro es y cuánto se ha contado. Al tocarla se vuelve al inicio. */
+function Franja({ e, seVe }) {
+  const k = confianza(e);
+  return createPortal(   // fuera de #root: en Safari anteriores, lo fijo dentro de un contenedor con container-type no se queda fijo
+    <button type="button" tabIndex={-1} aria-hidden="true" className={`franja${e.si ? ' si' : ''}${seVe ? ' ve' : ''}`} onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>
+      <span><b>{e.corta}</b><span>{actas(e.p)} de actas</span><small className={e.inventada ? undefined : 'ancho'}>{k ? `${k.texto} de probabilidad${k.c.firme ? '' : ` de que ${k.que} ${k.c.corto}`}` : e.fin ? (e.v === 2 ? `Con ${puntos(e.g)} de ventaja` : 'Resultado final') : e.si ? 'Faltan votos por contar' : 'Es muy pronto para saberlo'}</small>{e.inventada && <small>Inventada</small>}</span>
+      <i style={{ transform: `scaleX(${e.p / 100})` }} />
+    </button>, document.body);
+}
 function Cabeza({ e, fallas, cambiar }) {
+  const caja = useRef(null), [paso, pasar] = useState(false), k = confianza(e);
+  useEffect(() => { const o = new IntersectionObserver(([x]) => pasar(!x.isIntersecting && x.boundingClientRect.bottom <= 0)); o.observe(caja.current); return () => o.disconnect(); }, []);
   const [ahora, poner] = useState(Date.now); useEffect(() => { const t = setInterval(() => poner(Date.now()), 30e3); return () => clearInterval(t); }, []);
   const mudo = e.quieto && !e.antes && !e.fin ? Math.max(0, ahora - +new Date(e.quieto)) : 0, otra = e.vueltas.find(x => x.id !== e.id);
   return (
-    <section className={`lectura${e.si ? ' si' : ''}`} aria-live={e.inventada ? 'off' : 'polite'}>
+    <>{!e.antes && <Franja e={e} seVe={paso} />}<section ref={caja} className={`lectura${e.si ? ' si' : ''}`} aria-live={e.inventada ? 'off' : 'polite'}>
       <p className="que"><span className={e.inventada ? 'sello' : undefined}>{e.nombre}</span>{otra && <button type="button" onClick={() => cambiar(otra.id)}>Ver la {otra.nombre.toLowerCase()}</button>}</p>
-      <h1>{e.titulo}</h1><p>{e.detalle}</p>
+      <h1>{e.titulo}</h1><p>{e.detalle}</p>{k && <p className="prob"><b>{k.texto}</b> de probabilidad de que {k.que} {k.c.nombre}</p>}
       {mudo > QUIETO && <p className="quieto">No llegan votos nuevos desde hace {hace(mudo)}. Esto es lo último que se sabe.</p>}
       {fallas > 1 && <p className="quieto">No pudimos actualizar la página. Seguimos intentando; lo que ves es lo último que llegó.</p>}
       <div className="avance"><div className="barra" role="img" aria-label={`${actas(e.p)} de actas contadas`}><i style={{ transform: `scaleX(${e.p / 100})` }} /></div><p><span><b>{actas(e.p)}</b> de actas contadas</span><span>{e.inventada ? 'Elección inventada' : e.fin ? 'Resultado final' : e.antes ? (e.fecha ? `Empieza el ${fechaDe(e.fecha)}, a las 5 p. m.` : 'Todavía no hay fecha') : `Actualizado ${cuando(e.t, ahora)}`}</span></p></div>
-    </section>
+    </section></>
   );
 }
 export default function Resultados() {

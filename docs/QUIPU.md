@@ -37,7 +37,19 @@ Una llamada pública no se deshace, así que se mide la **primera** vez que Quip
 2. El motor no tiene ninguna alerta: menos de 15% del voto en departamentos sin contar, detalle por distrito, lo contado parecido a lo que falta, y suficientes cortes para medir el sesgo de llegada.
 3. Se sostiene, para el mismo candidato, mientras el conteo avanza 2 puntos. Desde 90% de actas también vale que se sostenga 2 horas.
 
-**Hasta entonces la lectura es "Sin favorito claro".** No hay un "favorito" intermedio: al probarlo con 95% de probabilidad, se arrepentía en más de 1 de cada 10 noches.
+**Hasta entonces no se nombra a nadie en el titular.** Dice "Sin favorito claro" y, desde 80% de probabilidad, "Falta confirmar quién gana". No hay un "favorito" intermedio: al probarlo con 95% de probabilidad, se arrepentía en más de 1 de cada 10 noches.
+
+**La probabilidad que se muestra se cumple, y suele quedarse corta.** En las 7,000 segundas vueltas inventadas del examen F (sin contar los reportes con alerta, donde no se muestra):
+
+| Quipu decía | Ganó |
+|---|---|
+| 55% | 65% de las veces |
+| 65% | 85% |
+| 75% | 94% |
+| 85% | 97% |
+| 93% | 98% |
+
+En las combinaciones más raras (examen H, siguiendo la guía) se cumple con menos holgura: con 75% ganó 82%, y con 96%, 94%. En primera vuelta, 112 noches de comprobación: con 75% de probabilidad de pasar, pasó 89%.
 
 **Qué tan temprano se puede llamar.** Mediana del porcentaje de actas en el examen A, en las noches seguidas desde el inicio:
 

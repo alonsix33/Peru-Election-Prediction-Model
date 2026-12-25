@@ -51,11 +51,12 @@ function useViaje(fin) {
   return z;
 }
 
-/** Qué dice la aguja, en palabras. Mientras la ventaja no supere el margen de error no se nombra a un ganador. */
+/** Qué dice la aguja, en palabras. Mientras la ventaja no supere el margen de error no se nombra a un ganador; desde 80% de probabilidad se dice quién va adelante, igual que en el titular (lectura.js). */
 export function dichoDe(e) {
   const w = lado(e, e.g), me = (e.ghi - e.glo) / 2, dentro = Math.abs(e.g) < me;
   if (e.fin) return { titulo: `${w.corto} ganó`, ventaja: `con ${puntos(e.g)} de ventaja` };
   if (e.gana) { const g = e.gana === e.A.codigo ? e.A : e.B; return { titulo: `${g.corto} gana`, ventaja: `con ${puntos(e.g)} de ventaja`, margen: `Su margen de error es de ${puntos(me)} para cada lado.` }; }
+  if (dentro && !e.pronto && w.prob >= 0.8) return { titulo: `${w.corto} va adelante`, ventaja: `con ${puntos(e.g)} de ventaja en la proyección`, margen: `Todavía puede cambiar: el margen de error es de ${puntos(me)} para cada lado.` };
   if (dentro) return { titulo: Math.abs(e.g) < 1 ? 'Casi empatados' : 'Puede ganar cualquiera', ventaja: Math.abs(e.g) < 0.005 ? 'La proyección los ve iguales' : `${w.corto} tendría ${puntos(e.g)} de ventaja`, margen: `El margen de error es de ${puntos(me)} para cada lado: más grande que esa ventaja.` };
   return { titulo: `${w.corto} ganaría`, ventaja: `con ${puntos(e.g)} de ventaja`, margen: `Todavía puede cambiar: el margen de error es de ${puntos(me)} para cada lado.` };
 }

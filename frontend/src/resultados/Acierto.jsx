@@ -1,3 +1,4 @@
+import { conQuipu } from '../Quipu';
 import { actas, num, puntos } from '../textos';
 
 /** Con el conteo terminado: ¿se cumplió lo que dijimos, y qué tan lejos estaba cada número del resultado? */
@@ -22,7 +23,7 @@ export default function Acierto({ e }) {
   }
   const barra = (x, cl, q) => <span className={`ba ${cl}`}><i style={{ width: `calc((100% - 46px) * ${Math.max(0.015, x / mx).toFixed(4)})` }} /><b>{num(x, x < 1 ? 2 : 1)}</b><span className="oc">{q}</span></span>;
   return (
-    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{dice}</p>{mas.map(m => <p key={m}>{m}</p>)}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
+    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{conQuipu(dice)}</p>{mas.map(m => <p key={m}>{m}</p>)}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
       <h3>¿Quién estuvo más cerca del resultado?</h3><p className="pie">{e.v === 2 ? 'Por cuántos puntos se equivocaba cada uno al decir la ventaja final.' : 'Por cuántos puntos se equivocaba cada uno, en promedio, con los seis primeros candidatos.'} Mientras más corta la barra, más cerca estaba.</p>
       <p className="ley2"><span><i className="o" />Conteo de ONPE</span><span><i className="q" />Proyección</span></p>
       <ul>{F.map(f => <li key={f.p}><span>{num(f.p, 0)}% de actas</span><div>{barra(f.o, 'o', 'el conteo de ONPE')}{barra(f.q, 'q', 'la proyección')}</div></li>)}</ul></div></>

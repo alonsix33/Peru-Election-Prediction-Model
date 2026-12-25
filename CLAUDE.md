@@ -87,5 +87,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
 - **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. En la elección inventada, "inventada" tiene que leerse en cualquier captura. El titular vive solo en `backend/services/lectura.js`.
+- **Desde 80% de probabilidad** el titular pasa de "Sin favorito claro" a "Falta confirmar quién gana", y la aguja dice quién va adelante. Sin nombrar a nadie en el titular hasta la llamada. La probabilidad se muestra (titular, cédula y franja) salvo con alerta, y está comprobada: `inventadas.js medir` imprime qué tan seguido se cumple. Suele quedarse corta.
+- El logo sale de `frontend/src/logo.json`; los iconos, de `scripts/generar_iconos.js`. En la lectura, "Quipu" va siempre en negrita (`Quipu.jsx`).
 - Colores con significado: azul = lo que calculamos; negro o círculo hueco = ONPE; amarillo = empate técnico; rojo = errores; gris = quien ya no pasa.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.
