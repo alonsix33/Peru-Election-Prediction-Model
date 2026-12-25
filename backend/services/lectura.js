@@ -19,25 +19,27 @@ const ANTES = { estado: 'esperando', titulo: 'Todavía no hay resultados', detal
 /**
  * @param {Object} q { cands: los dos, del que va adelante en la proyección al otro, con { nombre, corto, votos, crudo, proy, lo },
  *                     firme: el que ya se anunció (o null), alerta, pct, termino: se contó todo }
+ * titulo_corto es el mismo titular con apellidos, para la franja que queda arriba al bajar.
  */
 function segunda({ cands: [g, o], firme, alerta = '', pct = 0, termino }) {
-  if (termino) { const [a, b] = [g, o].sort((p, q) => q.votos - p.votos); return { estado: 'final', titulo: `Ganó ${a.nombre}`, detalle: `Por ${num(a.votos - b.votos, 0)} votos, con todas las actas contadas.` }; }
+  if (termino) { const [a, b] = [g, o].sort((p, q) => q.votos - p.votos); return { estado: 'final', titulo: `Ganó ${a.nombre}`, titulo_corto: `Ganó ${a.corto}`, detalle: `Por ${num(a.votos - b.votos, 0)} votos, con todas las actas contadas.` }; }
   if (firme) {
     const w = firme.codigo === g.codigo ? g : o, r = w === g ? o : g;
-    return { estado: 'llamada', titulo: `Gana ${w.nombre}`, detalle: w.crudo > 50 ? 'Faltan votos por contar, pero calculamos que ya no cambian quién gana.' : `ONPE todavía muestra adelante a ${r.nombre}. Pero calculamos que la mayoría de los votos que faltan son para ${w.corto}, y que con ellos gana.` };
+    return { estado: 'llamada', titulo: `Gana ${w.nombre}`, titulo_corto: `Gana ${w.corto}`, detalle: w.crudo > 50 ? 'Faltan votos por contar, pero calculamos que ya no cambian quién gana.' : `ONPE todavía muestra adelante a ${r.nombre}. Pero calculamos que la mayoría de los votos que faltan son para ${w.corto}, y que con ellos gana.` };
   }
-  const detalle = alerta ? EN_CLARO[alerta] || 'Todavía faltan datos para saberlo.' : g.lo > 50 ? `${g.nombre} va adelante en la proyección, pero falta confirmarlo con más votos.`
+  const cerca = !alerta && g.prob >= 0.8;   // con 80% ya no se puede decir que no hay favorito, pero tampoco se nombra a nadie en el titular
+  const detalle = alerta ? EN_CLARO[alerta] || 'Todavía faltan datos para saberlo.' : cerca || g.lo > 50 ? `${g.nombre} va adelante en la proyección, pero falta confirmarlo con más votos.`
     : 2 * g.proy - 100 < 1 ? 'Van tan parejos que todavía puede ganar cualquiera de los dos.' : pct < 20 ? 'Es muy pronto: con lo contado hasta ahora puede ganar cualquiera de los dos.' : 'Con lo contado hasta ahora, todavía puede ganar cualquiera de los dos.';
-  return { estado: 'sin_favorito', titulo: 'Sin favorito claro', detalle };
+  return { estado: 'sin_favorito', titulo: cerca ? 'Falta confirmar quién gana' : 'Sin favorito claro', detalle };
 }
 /**
  * @param {Object} q { cands, firmes: los que ya se anunciaron, pelea: los que siguen peleando un pase, casi: uno muy cerca de asegurarlo,
  *                     empate: bool, pronto: bool, termino }
  */
 function primera({ firmes = [], pelea = [], casi, empate, pronto, termino }) {
-  const N = L => y(L.map(c => c.nombre)), cerca = casi || (pelea.length === 1 ? pelea[0] : null);
-  if (firmes.length >= 2) return { estado: termino ? 'final' : 'llamada', titulo: `${N(firmes)} pasan a la segunda vuelta`, detalle: termino ? 'Con todas las actas contadas.' : 'Faltan votos por contar, pero calculamos que ya nadie los alcanza.' };
-  if (firmes.length) return { estado: 'parcial', titulo: `${firmes[0].nombre} pasa a la segunda vuelta`, detalle: pelea.length > 1 ? (empate ? `Empate técnico por el otro pase: ${N(pelea)}.` : `El otro pase lo pelean ${N(pelea)}.`) : cerca ? `${cerca.nombre} está muy cerca del otro pase, pero falta confirmarlo.` : 'Falta saber quién se queda con el otro pase.' };
-  return { estado: 'sin_favorito', titulo: 'Nadie tiene el pase asegurado', detalle: pronto ? 'Es muy pronto: recién empiezan a llegar los votos.' : casi ? `${casi.nombre} está muy cerca, pero falta confirmarlo.${pelea.length > 1 ? ` El otro pase lo pelean ${N(pelea)}.` : ''}` : pelea.length > 1 ? `Lo pelean ${N(pelea)}.` : 'Todavía faltan datos para saberlo.' };
+  const N = L => y(L.map(c => c.nombre)), K = L => y(L.map(c => c.corto)), cerca = casi || (pelea.length === 1 ? pelea[0] : null);
+  if (firmes.length >= 2) return { estado: termino ? 'final' : 'llamada', titulo: `${N(firmes)} pasan a la segunda vuelta`, titulo_corto: `Pasan ${K(firmes)}`, detalle: termino ? 'Con todas las actas contadas.' : 'Faltan votos por contar, pero calculamos que ya nadie los alcanza.' };
+  if (firmes.length) return { estado: 'parcial', titulo: `${firmes[0].nombre} pasa a la segunda vuelta`, titulo_corto: `Pasa ${firmes[0].corto}`, detalle: pelea.length > 1 ? (empate ? `Empate técnico por el otro pase: ${N(pelea)}.` : `El otro pase lo pelean ${N(pelea)}.`) : cerca ? `${cerca.nombre} está muy cerca del otro pase, pero falta confirmarlo.` : 'Falta saber quién se queda con el otro pase.' };
+  return { estado: 'sin_favorito', titulo: 'Nadie tiene el pase asegurado', titulo_corto: 'Nadie tiene el pase', detalle: pronto ? 'Es muy pronto: recién empiezan a llegar los votos.' : casi ? `${casi.nombre} está muy cerca, pero falta confirmarlo.${pelea.length > 1 ? ` El otro pase lo pelean ${N(pelea)}.` : ''}` : pelea.length > 1 ? `Lo pelean ${N(pelea)}.` : 'Todavía faltan datos para saberlo.' };
 }
 module.exports = { segunda, primera, ANTES };

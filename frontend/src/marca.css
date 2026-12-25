@@ -1,0 +1,30 @@
+/* La marca de Quipu: colores, letras y medidas con nombre. Es el único archivo de estilos donde se escribe un color. Qué significa cada
+   uno y cuándo usarlo: docs/MARCA.md. Los colores de los candidatos no van aquí: llegan con los datos (backend/config/elecciones.js). */
+:root{
+  /* Con significado: no se usan para decorar */
+  --azul:#1d3fd1;            /* Azul Quipu: lo que calculamos nosotros. Proyección, aguja, anuncio */
+  --amarillo:#ffe98a;        /* Amarillo espera: todavía no se sabe. Sin anuncio, empate técnico */
+  --rojo:#c8102e;            /* Rojo error: cuando nos equivocamos */
+  --tinta:#111;              /* Tinta: texto, y todo lo que es de ONPE */
+  --apagado:#717171;         /* Apagado: quien ya no pasa o ya no gana (texto) */
+  --apagado-barra:#bdbdb9;   /* lo mismo, en barras y bolitas */
+  /* Fondos y líneas */
+  --papel:#fff;              /* Papel: el fondo */
+  --arena:#f4f4f1;           /* Arena: fondo de las historias de cada año */
+  --pista:#ececea;           /* Pista: lo que falta llenar de una barra, y el mapa */
+  --linea:#d6d6d2;           /* Línea: separa filas */
+  /* Letras */
+  --titular:"Sofia Sans Extra Condensed",Impact,sans-serif;   /* siempre en 800 */
+  --texto:"Sofia Sans",system-ui,sans-serif;
+  /* Esquinas y ritmo */
+  --esquina:8px;             /* botones, avisos y campos */
+  --esquina-chica:3px;       /* barras */
+  --alto:46px;               /* botones */
+  --alto-chico:38px;         /* etiqueta y botón lado a lado, siempre iguales */
+  --borde:3px;               /* el trazo negro de la cédula */
+  --suave:cubic-bezier(.2,.8,.2,1);   /* todo lo que se mueve frena igual */
+  /* La flecha de lo que se abre (Phosphor, caret-down) */
+  --flecha:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
+  /* Dónde se dibuja: cambian según el fondo */
+  --fondo:var(--papel);
+}

@@ -1,3 +1,4 @@
+import { conQuipu } from '../Quipu';
 import { actas, num, puntos } from '../textos';
 
 /** Con el conteo terminado: ¿se cumplió lo que dijimos, y qué tan lejos estaba cada número del resultado? */
@@ -10,7 +11,7 @@ export default function Acierto({ e }) {
     const c = e.llamada.find(x => x.firme), g = c && (c.codigo === e.A.codigo ? e.A : e.B);
     if (!c) { dice = 'Quipu esperó hasta el final para decir quién ganaba.'; mas = [`La diferencia fue de solo ${puntos(e.g)}.`]; }
     else if (c.codigo !== e.gana) dice = `No. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre}, y no ganó.`;
-    else { dice = `Sí. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre} con ${con(c.pct_actas)}.`; mas = [`Hasta entonces ${an ? 'dijo' : 'habría dicho'} "Sin favorito claro"${Math.abs(e.g) < 1 ? `, porque la diferencia final fue de solo ${puntos(e.g)}` : ''}.`]; }
+    else { dice = `Sí. ${an ? 'Anunció' : 'Habría anunciado'} a ${g.nombre} con ${con(c.pct_actas)}.`; mas = [`Hasta entonces no ${an ? 'nombró' : 'habría nombrado'} a nadie${Math.abs(e.g) < 1 ? `, porque la diferencia final fue de solo ${puntos(e.g)}` : ''}.`]; }
   } else {
     const [a, b, tercero] = e.cands, [ca, cb] = [a, b].map(k => e.llamada.find(x => x.firme && x.codigo === k.codigo)), malas = e.llamada.filter(x => x.firme && x.codigo !== a.codigo && x.codigo !== b.codigo);
     const segundo = (s, f) => Object.values(s.de).sort((p, w) => w[f] - p[f] || w.proy - p.proy).findIndex(x => x.codigo === b.codigo) <= 1, desde = f => { let j = T.length; while (j > 0 && T[j - 1].de[b.codigo] && segundo(T[j - 1], f)) j--; return T[Math.min(j, T.length - 1)].p; }, dif = b.crudo - tercero.crudo;
@@ -22,7 +23,7 @@ export default function Acierto({ e }) {
   }
   const barra = (x, cl, q) => <span className={`ba ${cl}`}><i style={{ width: `calc((100% - 46px) * ${Math.max(0.015, x / mx).toFixed(4)})` }} /><b>{num(x, x < 1 ? 2 : 1)}</b><span className="oc">{q}</span></span>;
   return (
-    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{dice}</p>{mas.map(m => <p key={m}>{m}</p>)}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
+    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{conQuipu(dice)}</p>{mas.map(m => <p key={m}>{m}</p>)}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
       <h3>¿Quién estuvo más cerca del resultado?</h3><p className="pie">{e.v === 2 ? 'Por cuántos puntos se equivocaba cada uno al decir la ventaja final.' : 'Por cuántos puntos se equivocaba cada uno, en promedio, con los seis primeros candidatos.'} Mientras más corta la barra, más cerca estaba.</p>
       <p className="ley2"><span><i className="o" />Conteo de ONPE</span><span><i className="q" />Proyección</span></p>
       <ul>{F.map(f => <li key={f.p}><span>{num(f.p, 0)}% de actas</span><div>{barra(f.o, 'o', 'el conteo de ONPE')}{barra(f.q, 'q', 'la proyección')}</div></li>)}</ul></div></>
