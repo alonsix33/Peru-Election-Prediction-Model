@@ -26,55 +26,60 @@ Por eso no hace falta leer las 92,766 actas una por una. **Distrito por distrito
 
 | Segunda vuelta 2026 | Sin observadas | Con observadas |
 |---|---|---|
-| Llama la elección | 9 de junio, 7:06 a. m., 95.69% de actas | 8 de junio, 2:18 p. m., 94.27% |
-| Resultado dentro del margen de 95% | 127 de 127 cortes | 124 de 127 |
+| Llama la elección | 16 de junio, 4:29 p. m., 99.09% de actas | 9 de junio, 7:06 a. m., 95.69% |
 
 ## Cuándo llama
-Una llamada pública no se deshace, así que se mide la **primera** vez que Quipu llama en la noche, no cada corte por separado. Llama cuando se cumple todo:
+Una llamada pública no se deshace, así que se mide la **primera** vez que Quipu llama en la noche, no cada corte por separado (`backend/model/llamada.js`). Llama cuando se cumple todo:
 
-1. La probabilidad pasa de 99.5%, **ya corregida por el tipo de noche**.
-2. Se sostiene, para el mismo candidato, mientras el conteo avanza al menos 1 punto (o 2 horas, en la cola).
-3. Menos de 30% del voto está en departamentos sin contar, y hay detalle por distrito.
+1. La probabilidad del motor pasa de 99%.
+2. El motor no tiene ninguna alerta: menos de 15% del voto en departamentos sin contar, detalle por distrito, lo contado parecido a lo que falta, y suficientes cortes para medir el sesgo de llegada.
+3. Se sostiene, para el mismo candidato, mientras el conteo avanza 2 puntos. Desde 90% de actas también vale que se sostenga 2 horas.
 
-**El tipo de noche** (`backend/model/confianza.js`). El motor calcula su margen pensando en noches difíciles: en una ordenada exagera la duda 2 a 4 veces. Siete señales visibles en vivo dicen qué tan rara es esta noche (cuánto va contado, desorden entre departamentos, lo contado contra lo que falta, departamentos vacíos, distancia al historial, datos que contradicen al modelo y duda sobre el sesgo de llegada). Con eso se corrige la confianza, no la proyección.
+**Hasta entonces la lectura es "Sin favorito claro".** No hay un "favorito" intermedio: al probarlo con 95% de probabilidad, se arrepentía en más de 1 de cada 10 noches.
 
-**Qué tan temprano se puede llamar.** Mediana del porcentaje de actas, en la prueba a ciegas:
+**Qué tan temprano se puede llamar.** Mediana del porcentaje de actas en el examen A, en las noches seguidas desde el inicio:
 
-| Diferencia final entre candidatos | Noche como la del 7 de junio | Todo tipo de noches |
+| Diferencia final entre candidatos | Llama con | Noches |
 |---|---|---|
-| Menos de 0.5 puntos | 97% | 98% |
-| 0.5 a 1 | 88% | 92% |
-| 1 a 2 | 60% | 80% |
-| 2 a 4 | 20% | 48% |
-| 4 a 8 | 8% | 26% |
-| Más de 8 | 8% | 24% |
+| Menos de 0.5 puntos | Recién al final | 297 |
+| 0.5 a 1 | 96% de actas | 30 |
+| 1 a 2 | 90% de actas | 40 |
+| 2 a 4 | 74% de actas | 75 |
+| 4 a 8 | 48% de actas | 106 |
+| Más de 8 | 40% de actas | 67 |
 
-El 7 de junio, 8% fue a las 7:43 p. m. y 20% a las 8:18 p. m. Las tres últimas finales se definieron por 0.24 a 0.27 puntos: esas no se pueden llamar temprano.
+En noches ordenadas y con más de 4 puntos de diferencia puede salir bastante antes, cerca del 20 a 25%, pero son pocas noches para dar un número firme.
 
-**Cuánto cuesta apurarse.** Llamadas equivocadas en las mismas 1,200 noches ciegas:
+Las tres últimas finales se definieron por 0.24 a 0.27 puntos. Esas no se pueden llamar temprano, y Quipu no lo hace.
 
-| Regla | Equivocadas |
-|---|---|
-| Fija: 95%, sostenida | 3 |
-| Dinámica: 98% | 8 |
-| Dinámica: 99% | 2 |
-| **Dinámica: 99.5% (la que se usa)** | **1** |
-| Dinámica: 99.9% | 0, pero 4 a 8 puntos de actas más tarde en finales de 1 a 4 puntos |
+### Los exámenes
+Los límites para aprobar se escribieron y subieron al repo antes de correrlos (`lab/noches/resultados/CRITERIOS.md`, commits `f536b9b` y `20f1a13`). Cada uno se corrió una sola vez.
 
-La regla se eligió con unas noches (semilla 51) y se juzgó una sola vez con otras (semilla 2001). Antes se comprobó dejando fuera cada elección: el margen de 95% contuvo el resultado entre 92% y 99.7% de las veces en elecciones que no había visto al aprender.
+| Examen | Noches | Límite | Llamadas equivocadas |
+|---|---|---|---|
+| A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
+| B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
+| C. 2016 y 2021 en vivo, desde su primer reporte | 240 | 2 | 0 |
+| D. Primera vuelta en vivo | 240 | 2 | 0 |
 
-La primera vuelta usa reglas fijas más prudentes (97.5%, sostenida).
+El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: es prudente a propósito.
+
+**Las 8 de B** usaban como historial la final de 2016, con otro rival. Con la final anterior correcta, o partiendo solo de la primera vuelta, hubo 0. Seis eran llegadas "bastión", donde entran primero las mesas más favorables a un candidato.
+
+### Lo que se descartó
+- **Un calibrador del "tipo de noche".** Estuvo un día en producción. Recortaba la duda del motor con siete señales aprendidas de noches simuladas, y llamaba antes: con 2 a 4 puntos de diferencia, al 20% de actas en una noche ordenada. Pasó una prueba a ciegas (1 error en 1,200) porque esas noches se parecían a las de práctica. Al mirar 2016 en vivo desde su primer reporte, llamaba mal en 17 de 120 órdenes. Era sobreajuste: en promedio acertaba, pero quitaba protección justo en los casos raros.
+- **Restringirlo** para que ninguna señal de rareza subiera la confianza. No arregló nada.
 
 ## Lo que se probó
 **Segundas vueltas recreadas**, primer reporte que publicó ONPE esa noche:
 
 | Año | Actas | ONPE (Keiko) | Quipu, mediana de 120 órdenes | Final | Dentro del margen |
 |---|---|---|---|---|---|
-| 2016 | 36.1% | 49.4% | 50.4% ±1.2 | 49.88% | 86% de los órdenes |
-| 2021 | 42.0% | 52.9% | 50.1% ±1.2 | 49.88% | 100% |
-| 2026 (127 cortes reales) | 4.5% | 53.4% | 50.1% ±2.0 | 50.13% | sí |
+| 2016 | 36.1% | 49.4% | 50.4% ±1.8 | 49.88% | 86% de los órdenes |
+| 2021 | 42.0% | 52.9% | 50.1% ±1.9 | 49.88% | 100% |
+| 2026 (127 cortes reales) | 4.5% | 53.4% | 50.1% ±3.1 | 50.13% | sí |
 
-En los cortes siguientes el resultado quedó dentro del margen en 99% o más de los órdenes, y no hubo ninguna llamada equivocada.
+En ese primer corte el número central caía apenas del lado equivocado en 2016 y en 2021. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
 
 **Primeras vueltas recreadas**, 40 órdenes de llegada por año. Con qué frecuencia los dos primeros eran los que pasaron:
 
@@ -86,15 +91,7 @@ En los cortes siguientes el resultado quedó dentro del margen en 99% o más de 
 
 En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 42% a Sánchez y 58% a López Aliaga; con 98%, 82% y 19%. No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
 
-**Exámenes con semillas nuevas:**
-
-| Vuelta | Noches | Con llamada equivocada | Dentro del margen de 95% |
-|---|---|---|---|
-| Segunda, llamada dinámica (semilla 2001, 52 cortes por noche) | 1,200 | 1 | 97.7% de los cortes |
-| Segunda, lectura prudente corte por corte (semilla 1003) | 1,500 | 2 | 99.2% |
-| Primera (semilla 1002) | 900 | 0 | 99%, en la diferencia entre segundo y tercero |
-
-Las 2 de la semilla 1003 ocurrieron al proyectar 2021 partiendo de 2016, cuando el rival de Keiko era otro; exigir que la llamada se sostenga las elimina. Un examen anterior (semilla 1001) también tuvo 2 de 1,500, por un hueco en los datos del exterior que ya se corrigió. En los exámenes el conteo de ONPE señalaba al perdedor en 3 de cada 10 cortes.
+**Exámenes anteriores, corte por corte** (regla de 97.5%, sin exigir que se sostenga): 2 equivocadas en 1,500 noches de segunda vuelta (semilla 1003) y 0 en 900 de primera (semilla 1002). En ellas el conteo de ONPE señalaba al perdedor en 3 de cada 10 cortes.
 
 ### Cómo leerlo
 - **Los votos son reales, mesa por mesa. El orden de llegada de 2016, 2021 y la primera vuelta de 2026 no se conoce.** En las segundas vueltas se probaron 120 órdenes por año que pasan por las cifras que ONPE publicó esas noches. En las primeras se usó el orden del 7 de junio de 2026 con variaciones.
@@ -102,7 +99,7 @@ Las 2 de la semilla 1003 ocurrieron al proyectar 2021 partiendo de 2016, cuando 
 - El modelo se ajustó con 2026 y algo de 2021. Al sumar 2016 y 2021 cambió un solo supuesto general: cuánto puede moverse el voto del exterior entre elecciones (de ±4 a ±10 puntos, y de ±4 a ±8 entre países).
 
 ## Límites
-- **Tres elecciones reales, y Keiko está en las tres.** Una final sin ella es territorio nuevo. Lo más parecido que se pudo probar fue partir de 2016, donde el mapa era otro: más error al inicio y 2 llamadas equivocadas en 1,000 noches.
+- **Tres elecciones reales, y Keiko está en las tres.** Una final sin ella es territorio nuevo. Lo más parecido que se pudo probar fue partir de 2016, donde el mapa era otro: ahí ocurrieron las 8 llamadas equivocadas del examen B. **Si el rival cambia, es más seguro partir solo de la primera vuelta.**
 - Un segundo lugar decidido por 0.13 puntos, como el de 2026, no se puede llamar temprano. Ningún modelo honesto puede.
 - Si se anulan actas en bloque, Quipu no lo anticipa: solo reserva 2% de los votos observados como duda.
 - Los datos entran por un navegador abierto en la página de ONPE. Si ONPE cambia su página, hay que ajustar el recolector.
@@ -110,7 +107,7 @@ Las 2 de la semilla 1003 ocurrieron al proyectar 2021 partiendo de 2016, cuando 
 ## Si se cambia el modelo
 1. Editar `backend/model/quipu.js` y `lab/quipu/v32.py` a la vez. `cd lab/quipu && python3 paridad.py` regenera la referencia (necesita `data/real.pkl`, ver su README).
 2. `cd backend && npm test`.
-3. Volver a aprender el tipo de noche: `node lab/noches/llamada.js correr 1200 SEMILLA noches.json.gz` y `node lab/noches/calibrar.js aprender noches.json.gz`; después `examinar` con otra semilla.
+3. Escribir los límites para aprobar **antes** de examinar, y subirlos. Después: `node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz aprender` (y `ciegos`), `node lab/noches/vivo.js 401 520 y.json.gz`, y `node lab/noches/llamada.js medir x.json.gz y.json.gz`.
 4. Examen con **semillas nuevas**: `node lab/noches/examen.js 1500 SEMILLA` y `examen_primera.js 900 SEMILLA`. Con `GUARDAR=lab/noches/resultados/examen_segunda.json.gz` (o `examen_primera.json.gz`) el resultado queda para la página. Ajustar con unas y juzgar con otras.
 5. `node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js`.
 6. No agregar parches por escenario: si algo se rompe, buscar qué supuesto general está mal.

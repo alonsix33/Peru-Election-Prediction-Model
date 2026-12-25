@@ -426,6 +426,9 @@ Migraciones idempotentes en `startup.js → autoMigrate()` para Railway live DB 
 **Keiko celebró toda la noche porque el raw la mostraba ganando de 23:04 hasta las 11:29 AM (12.5 horas).
 El proyector habría mostrado a Castillo ganando desde el primer snapshot.**
 
+> **Corrección (diciembre de 2026).** Esa frase salió de una simulación con un orden de llegada simplificado y no se sostiene. Con los votos por mesa y órdenes de llegada que pasan por lo que publicó ONPE, el proyector de junio ponía a Keiko adelante en algún momento en 52% de los casos (40 órdenes). Quipu también lo hace en parte de ellos. Ver `docs/QUIPU.md`.
+
+
 ### Sesgo Lima-primero (2021)
 - Lima+Callao = **39.5% del VV total**, reporta primero (delay 0.00-0.05)
 - Lima R2 KF: 64.8% → al dominar el conteo inicial, infla el raw KF en ~3pp

@@ -17,6 +17,8 @@ El ensayo simula la noche completa con votos de 2026: una ONPE falsa que falla a
 
 La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): describe cada distrito con el voto de 2026. No hay que asignar "herederos".
 
+La página principal cambia sola: con otra elección activa muestra el card, los candidatos y sus proyecciones. El título de arriba (`frontend/src/components/Header.jsx`) y las pestañas de encuestas siguen siendo de 2026 y hay que cambiarlos a mano.
+
 **3. Una semana antes: revisar la página de ONPE.** Suele estar en línea con datos de prueba. Abre la consola (F12 → Network) y comprueba que existan estas rutas; si cambiaron, se ajustan en `scripts/noche/recolector_onpe.js`. Detalle en `docs/ONPE_API.md`.
 
 | Ruta | Para qué |
@@ -32,12 +34,12 @@ La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): descr
 
 1. Dos personas, dos computadoras, dos conexiones. Enchufadas y sin suspensión.
 2. Cada una copia `scripts/noche/recolector_onpe.js`, cambia las cuatro líneas de `CONFIG` (con distinto `OPERADOR`) y lo pega en la consola, dentro de la página de ONPE. **Los valores reales nunca se suben al repo.**
-3. **Encenderlo antes del primer reporte.** Quipu aprende comparando cortes: con una sola foto no se anima a llamar nada.
+3. **Encenderlo antes del primer reporte.** Quipu aprende comparando cortes: con una sola foto no llama nada.
 4. Vigilar desde el celular: `/api/onpe/salud`. Dice hace cuánto llegó el último corte, qué falta y qué operador se cayó.
-5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada unas 17 horas, y acercado el error a unos cientos de votos.
+5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana.
 
 ### Cuándo se puede decir que alguien ganó
-Cuando `/api/quipu` trae en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
+Cuando el card de arriba de la página deja de decir **"Sin favorito claro"** y nombra a alguien. En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
 
 Una vez firme no cambia. Si después aparece `en_duda: true`, los datos nuevos la contradicen: no insistir en público y revisar los datos.
 
@@ -54,7 +56,9 @@ curl https://TU_SERVIDOR/api/onpe/resultados/r1_2031.csv | gzip > backend/data/h
 ```bash
 node scripts/armar_linea_base.js r2_2031 --primera r1_2031 --a CODIGO_A --b CODIGO_B --anterior r2_2026 --a_ant 8 --b_ant 10
 ```
-`a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). Si ningún finalista se parece, genera la línea base **sin** `--anterior`: parte solo de la primera vuelta. Una referencia equivocada cuesta precisión al inicio y es de donde salieron las 2 llamadas malas del examen (2 en 1,000 noches).
+`a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). 
+
+**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte solo de la primera vuelta y empieza con más duda. En el examen con noches nunca vistas, las 8 llamadas equivocadas salieron de usar una final con otro rival; partiendo solo de la primera vuelta hubo 0.
 
 **3. Probarla antes de usarla:** `node lab/noches/examen.js 240 1` corre noches al azar en un minuto.
 

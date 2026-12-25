@@ -31,3 +31,16 @@ Los exámenes A, B y C y sus límites no cambian. Se agrega:
 | Examen | Noches | Se aprueba si las llamadas equivocadas son |
 |---|---|---|
 | D. Primera vuelta empezando tarde y con un corte por punto al inicio (semilla 3003) | 240 | 2 o menos (1%) |
+
+## Resultados
+
+Cada examen se corrió una vez, después del commit `20f1a13`. Todos aprobados.
+
+| Examen | Límite | Equivocadas | Margen de 95% |
+|---|---|---|---|
+| A | 6 de 1,200 | **0** | 99.5% |
+| B | 18 de 900 | **8** | 97.3% |
+| C | 2 de 240 | **0** | 99.3% |
+| D | 2 de 240 | **0** | |
+
+Las 8 de B usaban como historial la final de 2016, con otro rival (6 proyectando 2021 y 2 proyectando 2026). Seis eran llegadas "bastión" y dos, provincias en bloque. No se ajustó nada después de verlas.

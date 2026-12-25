@@ -27,7 +27,8 @@ cd backend && npm run backtest    # solo los 127 cortes reales
 DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo   # noche completa; base local y vacía
 node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1 min)
 node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
-node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz && node lab/noches/calibrar.js examinar x.json.gz   # la llamada, a ciegas (~8 min)
+node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noches/llamada.js medir x.json.gz   # la llamada (~8 min)
+node lab/noches/vivo.js 401 520 y.json.gz   # 2016 y 2021 en vivo (~3 min)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
@@ -63,13 +64,16 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
 - El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.
 - El modelo de junio acertaba a mitad del conteo porque sus errores se cancelaban (+2.6 y −2.2). Detalle: `lab/quipu/visual_como_piensa/`.
-- Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos.
-- **La llamada es irreversible, y se mide por noche, no por corte.** Exigir que se sostenga (1 punto más de conteo) evita más errores que subir el umbral. Por debajo de 85-90% de probabilidad los errores se disparan.
-- El motor exagera la duda 2 a 4 veces en noches ordenadas y es casi exacto en las raras. `confianza.js` lo corrige; `quipu.js` no se toca por eso.
+- Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos, y la llamada sale una semana antes.
+- **La llamada es irreversible, y se mide por noche, no por corte.** Tiene que sostenerse. Hasta entonces la lectura es "Sin favorito claro".
+- **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
+- Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
+- "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.
 
 ## Reglas
 - Nunca commitear `ADMIN_SECRET` ni la URL real en el recolector.
-- Ajustar parámetros con unas semillas y juzgar con otras. Anotar ambas.
+- Ajustar con unas semillas y juzgar con otras, y que el examen incluya tipos de noche que no se usaron para ajustar. Escribir los límites para aprobar **antes** de correrlo, en `lab/noches/resultados/CRITERIOS.md`.
+- Entre dos reglas parecidas, la más simple. Un parámetro aprendido nuevo necesita una razón muy buena.
 - `quipu.js` y `lab/quipu/v32.py` deben dar lo mismo (diferencia menor a 1e-6): cambiar los dos.
 - Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.

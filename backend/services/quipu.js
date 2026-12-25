@@ -35,7 +35,7 @@ async function avanzar(db, e) {
     const p = parseFloat(c.pct_actas), k = e.candidatos.map(x => x.codigo), corte = e.tipo === 'primera' ? { ...c.corte, observadas: c.observadas } : aDos(c.corte, c.observadas, k[0], k[1]), z = s.mod.proyectar(corte, s.est), t = c.captured_at;
     if (z.status !== 'ok') continue;
     s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, pct_actas: p, candidatos: z.candidatos.slice(0, 6).map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), p_pasa: red(x.p_pasa) })), pasan: z.pasan, motivo: z.motivo } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta });
-    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
+    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte, nombres: c.corte.nombres }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
   }
   return s;
 }
@@ -58,11 +58,11 @@ async function proyeccionActual(db, id) {
   const s = estado(e); s.enCurso = s.enCurso || avanzar(db, e).finally(() => { s.enCurso = null; });   // pedidos simultáneos comparten el recorrido
   await s.enCurso; const u = s.ultimo; if (!u) return { status: 'pre_election', ...cab, lectura: ESPERA };
   const { z } = u, base = { status: 'ok', ...cab, corte_id: u.id, captured_at: u.captured_at, pct_actas: u.pct_actas, observadas: Math.round(z.observadas || 0), llamada: llamadaDe(e, s.hechos), history: [...s.hechos.values()] };
-  const nom = k => e.candidatos.find(c => c.codigo === k) || { codigo: k, nombre: null };
+  const nom = k => e.candidatos.find(c => c.codigo === k) || { codigo: k, nombre: (u.nombres || {})[k] || null };
   base.llamable = e.tipo === 'primera' ? base.llamada.filter(x => x.firme).length === 2 : base.llamada.some(x => x.firme);
   base.motivo = base.llamable ? '' : e.tipo === 'primera' ? z.motivo || 'por confirmar en los próximos cortes' : z.alerta || (base.llamada.length ? 'por confirmar en los próximos cortes' : 'diferencia dentro del margen');
   const F = base.llamada.filter(x => x.firme);
-  base.lectura = lectura({ tipo: e.tipo, firmes: F.map(x => nom(x.codigo).nombre || `el candidato ${x.codigo}`), confirmando: base.llamada.length > F.length, motivo: base.motivo, pct: F.length ? F[0].pct_actas : u.pct_actas });
+  base.lectura = lectura({ tipo: e.tipo, firmes: F.map(x => nom(x.codigo).nombre || `el candidato ${x.codigo}`), confirmando: base.llamada.length > F.length, motivo: base.motivo, cruza: !(z.lo > 50 || z.hi < 50), pct: F.length ? F[0].pct_actas : u.pct_actas });
   if (e.tipo === 'primera') return { ...base, pasan: z.pasan, segundo_vs_tercero: z.segundo_vs_tercero, candidatos: z.candidatos.map(x => ({ ...nom(x.codigo), crudo: red(x.crudo), proy: red(x.m), lo: red(x.lo), hi: red(x.hi), prob_pasa: red(Math.min(x.p_pasa, 0.99), 2), prob_primero: red(Math.min(x.p_primero, 0.99), 2) })) };
   const pw = Math.min(0.99, Math.max(0.01, z.pw)), cr = crudoDe(u.corte);
   return { ...base, candidatos: [{ ...e.candidatos[0], crudo: red(cr), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(pw, 2) }, { ...e.candidatos[1], crudo: red(100 - cr), proy: red(100 - z.m), lo: red(100 - z.hi), hi: red(100 - z.lo), prob: red(1 - pw, 2) }],

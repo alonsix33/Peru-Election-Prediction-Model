@@ -20,6 +20,8 @@ function revisar(b) {
   const p = Number(b.pct_actas), t = new Date(b.captured_at || Date.now()); if (!(p >= 0 && p <= 100)) throw error('pct_actas debe estar entre 0 y 100'); if (isNaN(t)) throw error('captured_at no es una fecha');
   if (+t > Date.now() + 10 * 60e3) throw error('captured_at está en el futuro: revisar el reloj de la computadora');
   const corte = {}; for (const k of NIVELES) corte[k] = (Array.isArray(b[k]) ? b[k] : []).slice(0, 4000).map(limpiarLugar).filter(Boolean);
+  // Nombres que publica ONPE en mayúsculas: { codigo: 'KEIKO SOFIA FUJIMORI HIGUCHI' }
+  corte.nombres = {}; if (b.nombres && typeof b.nombres === 'object') for (const k of Object.keys(b.nombres).slice(0, 80)) if (/^\w{1,20}$/.test(k) && typeof b.nombres[k] === 'string') corte.nombres[k] = b.nombres[k].slice(0, 80).toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase());
   const observadas = (Array.isArray(b.observadas) ? b.observadas : []).slice(0, 4000).map(limpiarLugar).filter(Boolean), avisos = [], td = total(corte.distritos), tp = total(corte.departamentos);
   if (!td && !tp) throw error('El corte no trae votos');
   if (corte.departamentos.length < DEPTOS) avisos.push(`faltan ${DEPTOS - corte.departamentos.length} departamentos`);
