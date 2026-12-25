@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const BASE = (import.meta.env.VITE_API_URL || '') + '/api', CADA = 30e3;
+const SERVIDOR = (import.meta.env.VITE_API_URL || '').replace(/\/$/, ''), BASE = (SERVIDOR && !/^https?:/.test(SERVIDOR) ? 'https://' : '') + SERVIDOR + '/api', CADA = 30e3;   // en Cloudflare, la variable de las vistas previas está escrita sin https://
 async function traer(ruta) { const r = await fetch(BASE + ruta, { signal: AbortSignal.timeout(20e3) }); if (!r.ok) throw new Error(`Respuesta ${r.status}`); return r.json(); }
 
 /* Lo último que llegó queda guardado en el teléfono, para abrir sin internet. `viejo` avisa que se está viendo eso y no algo recién llegado. */
