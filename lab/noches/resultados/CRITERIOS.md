@@ -56,3 +56,5 @@ Las 8 de B usaban como historial la final de 2016, con otro rival (6 proyectando
 | Examen | Noches | Se aprueba si |
 |---|---|---|
 | E. 2016 y 2021 fieles a lo publicado (órdenes 401 a 520) | 240 | 2 o menos llamadas equivocadas, y el margen de 95% contiene el resultado en 90% o más de los cortes |
+
+**Resultado de E.** Se corrió una vez, después del commit `4ba06fe`: **0 llamadas equivocadas de 240** y el margen contuvo el resultado en 99.8% de los cortes. Aprobado. En 2016 llamó antes de contar todo en 10 de 120 noches; en 2021, en 1 de 120. El resto esperó hasta el final.

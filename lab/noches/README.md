@@ -10,7 +10,7 @@ Todo corre con los datos del repo, sin descargar nada.
 | `examen.js n semilla` | Segunda vuelta: noches al azar sobre seis combinaciones de elección y referencia |
 | `examen_primera.js n semilla` | Primera vuelta: lo mismo, con todos los candidatos |
 | `llamada.js` | ¿Cuántas veces se equivoca la llamada, y a qué altura sale? `correr` simula noches de 52 cortes, `medir` las evalúa |
-| `vivo.js` | 2016 y 2021 desde su primer reporte, con un corte por punto de actas |
+| `vivo.js` | 2016 y 2021 desde su primer reporte, con un corte por punto de actas. Con `FIEL=1` pasa por cada cifra que publicó ONPE |
 | `primera.js año` | Una primera vuelta, corte por corte |
 | `mundo.js` | Herramientas: leer mesas, ordenar la llegada, armar cortes |
 

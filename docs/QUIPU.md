@@ -59,10 +59,17 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 |---|---|---|---|
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
 | B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
-| C. 2016 y 2021 en vivo, desde su primer reporte | 240 | 2 | 0 |
+| C. 2016 y 2021 desde su primer reporte, con órdenes posibles | 240 | 2 | 0 |
 | D. Primera vuelta en vivo | 240 | 2 | 0 |
+| E. 2016 y 2021 pasando por cada cifra que publicó ONPE | 240 | 2 | 0 |
 
 El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: es prudente a propósito.
+
+**C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
+
+**Segundas vueltas en total:** A, B, C y E suman 2,580 noches con 8 llamadas equivocadas, todas en B.
+
+**Lo que se adelantó en 2026.** Con las actas observadas, Quipu habría llamado a Keiko el 9 de junio a las 7:06 a. m., con 95.69% de actas. En ese momento el conteo de ONPE mostraba adelante a Sánchez por 0.15 puntos; mostró adelante a Keiko el 12 de junio a las 9:38 a. m. (98.26%). A las 9:42 p. m. del 7 de junio, 1,269 distritos del Perú no tenían votos contados: el error mediano de Quipu en ellos fue de 1.8 puntos, contra 3.1 de repetir 2021.
 
 **Las 8 de B** usaban como historial la final de 2016, con otro rival. Con la final anterior correcta, o partiendo solo de la primera vuelta, hubo 0. Seis eran llegadas "bastión", donde entran primero las mesas más favorables a un candidato.
 
