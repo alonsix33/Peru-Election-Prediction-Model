@@ -115,6 +115,6 @@ En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empa
 1. Editar `backend/model/quipu.js` y `lab/quipu/v32.py` a la vez. `cd lab/quipu && python3 paridad.py` regenera la referencia (necesita `data/real.pkl`, ver su README).
 2. `cd backend && npm test`.
 3. Escribir los límites para aprobar **antes** de examinar, y subirlos. Después: `node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz aprender` (y `ciegos`), `node lab/noches/vivo.js 401 520 y.json.gz`, y `node lab/noches/llamada.js medir x.json.gz y.json.gz`.
-4. Examen con **semillas nuevas**: `node lab/noches/examen.js 1500 SEMILLA` y `examen_primera.js 900 SEMILLA`. Con `GUARDAR=lab/noches/resultados/examen_segunda.json.gz` (o `examen_primera.json.gz`) el resultado queda para la página. Ajustar con unas y juzgar con otras.
-5. `node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js`.
+4. Examen con **semillas nuevas**: `node lab/noches/examen.js 1500 SEMILLA` y `examen_primera.js 900 SEMILLA`. Con `GUARDAR=lab/noches/resultados/examen_segunda.json.gz` (o `examen_primera.json.gz`) el resultado queda guardado. Ajustar con unas y juzgar con otras.
+5. `node scripts/generar_historia_quipu.js`, y las cifras de los exámenes en `frontend/src/pruebas/cifras.js`.
 6. No agregar parches por escenario: si algo se rompe, buscar qué supuesto general está mal.

@@ -1,0 +1,21 @@
+/* De la respuesta del servidor a lo que dibuja la página. Aquí no hay nombres de candidatos: todo llega con los datos. */
+export const GRIS = '#6d6d6d';
+
+/** Segunda vuelta: el primer candidato va a la derecha de la aguja (ventaja positiva) y el segundo a la izquierda. */
+export function leer(j) {
+  const v = j.tipo === 'segunda' ? 2 : 1, antes = j.status !== 'ok', fin = !!j.termino, cands = j.candidatos.map(c => ({ ...c, color: c.color || GRIS }));
+  const cerrar = (H, f) => (fin && H.length && H[H.length - 1].p < 100 ? [...H, { p: 100, t: null, ...f }] : H);   // el recorrido termina en el resultado
+  const e = { v, antes, fin, id: j.eleccion, nombre: j.nombre, fecha: j.fecha, p: j.pct_actas || 0, t: j.captured_at, titulo: j.lectura.titulo, detalle: j.lectura.detalle, si: ['final', 'llamada'].includes(j.lectura.estado), vueltas: j.vueltas || [], enVivo: j.en_vivo, pronto: !!j.pronto, quieto: j.sin_novedad_desde,
+    regiones: j.regiones, resto: j.resto || [], llamada: j.llamada || [], nombres: j.nombres || {}, corto: k => ((j.nombres || {})[k] || {}).corto || 'Otro', tono: k => ((j.nombres || {})[k] || {}).color || GRIS };
+  if (v === 2) {
+    const [A, B] = cands, firme = (e.llamada.find(x => x.firme) || {}).codigo; Object.assign(e, { A, B });
+    if (antes) return { ...e, cands };
+    const g = 2 * A.proy - 100, cr = 2 * A.crudo - 100, gana = fin ? (A.votos > B.votos ? A : B).codigo : firme;
+    return { ...e, g, glo: 2 * A.lo - 100, ghi: 2 * A.hi - 100, cr, gana, dm: Math.abs(g) < 1 ? 2 : 1, dc: Math.abs(cr) < 1 ? 2 : 1, cands: cands.map(c => ({ ...c, firme: c.codigo === gana, fuera: !!gana && c.codigo !== gana })).sort((a, b) => b.firme - a.firme || b.proy - a.proy),
+      hist: cerrar(j.history.map(h => ({ p: h.pct_actas, t: h.time, cr: 2 * h.crudo - 100, g: 2 * h.proy - 100, glo: 2 * h.lo - 100, ghi: 2 * h.hi - 100 })), { cr, g, glo: g, ghi: g }) };
+  }
+  const listos = cands.filter(c => c.firme).length >= 2;
+  return { ...e, dm: 1, dc: 1, listos, cands: cands.map(c => ({ ...c, fuera: listos && !c.firme })), hist: antes ? [] : j.history.map(h => ({ p: h.pct_actas, t: h.time, de: Object.fromEntries(h.candidatos.map(c => [c.codigo, c])) })) };
+}
+/** De qué lado está una ventaja */
+export const lado = (e, g) => (g >= 0 ? e.A : e.B);

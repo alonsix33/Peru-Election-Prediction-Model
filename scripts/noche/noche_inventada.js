@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Una elección inventada, corriendo en vivo contra la página real. Candidatos, partidos, mapa y resultado son ficticios.
+ * No toca ninguna base de datos ni a producción: todo vive en memoria.
+ *
+ *   node scripts/noche/noche_inventada.js [semilla] [segundos por corte]
+ *   cd frontend && npm run dev        y abrir http://localhost:5173/?eleccion=r1_9999  (o r2_9999)
+ *
+ * A mitad de cada noche ONPE se queda sin publicar, como pasa de verdad. GET /control?corte=N adelanta hasta el corte N.
+ */
+const path = require('path'), R = path.join(__dirname, '..', '..'), I = require(R + '/lab/noches/inventadas'), W = require(R + '/lab/noches/mundo'), { ELECCIONES } = require(R + '/backend/config/elecciones'), cortes = require(R + '/backend/services/cortes'), express = require(R + '/backend/node_modules/express');
+const NOMBRES = ['Ana', 'Beto', 'Carla', 'Darío', 'Elsa', 'Fabio', 'Gala', 'Hugo', 'Irma', 'Joel', 'Kira', 'Lalo', 'Mara', 'Nilo', 'Olga', 'Paco', 'Rosa', 'Saúl', 'Tina'], APELLIDOS = ['Ríos', 'Paz', 'Luna', 'Campos', 'Vega', 'Soto', 'Flores', 'Prado', 'Montes', 'Arroyo', 'Cordero', 'Laguna', 'Palma', 'Rosales', 'Valle', 'Castillejo', 'Olmos', 'Serrano', 'Nogales'];
+const PARTIDOS = ['Camino Claro', 'Unión del Valle', 'Frente Amanecer', 'Pueblo Adelante', 'Nuevo Puerto', 'Alianza del Río', 'Tierra Firme', 'Partido del Faro', 'Movimiento Horizonte', 'Voz Ciudadana'];
+/** Nombres distintos para cada código: c1, c2, ... */
+const quien = i => ({ nombre: `${NOMBRES[i % 19]} ${APELLIDOS[(i * 7 + 3) % 19]}`, partido: PARTIDOS[i % 10] + (i >= 10 ? ` ${Math.floor(i / 10) + 1}` : '') });
+
+/** Todos los cortes de una noche, en el formato que manda el recolector. */
+function noche(vuelta, semilla, fija) {
+  const L = []; let base, dos = null;
+  const x = I[vuelta](semilla, fija, z => { base = z.base; if (vuelta === 'segunda') dos = [z.a, z.b]; L.push(z); });
+  const f = (M, ab) => M.map(d => ({ ubigeo: d.ubigeo, votos: ab ? { [ab[0]]: d.keiko_votos, [ab[1]]: d.sanchez_votos } : d.votos, ...(d.pct_actas != null ? { pct_actas: d.pct_actas } : {}) }));
+  return { x, base, dos, cortes: L.map(({ corte: c }) => (vuelta === 'segunda' ? { pct_actas: c.pct_actas, distritos: f(c.district_breakdown, dos), provincias: f(c.province_breakdown, dos), departamentos: f(c.dept_breakdown, dos), paises: f(c.pais_breakdown, dos) } : { pct_actas: c.pct_actas, distritos: f(c.distritos), provincias: f(c.provincias), departamentos: f(c.departamentos), paises: f(c.paises) })) };
+}
+/** Registra las dos vueltas de un año ficticio en la configuración, solo en este proceso. */
+function preparar(semilla, fija = {}) {
+  const P = noche('primera', semilla, { CANDIDATOS: 38, RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.primera }), S = noche('segunda', semilla, { RITMO: 'desde el inicio', MARGEN: [0.5, 1], ...fija.segunda }), cod = k => +k.slice(1) - 1;
+  ELECCIONES.r1_9999 = { tipo: 'primera', nombre: 'Primera vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: [], base: P.base }; ELECCIONES.r2_9999 = { tipo: 'segunda', nombre: 'Segunda vuelta inventada', anio: 9999, fecha: null, estado: 'activa', candidatos: S.dos.map(k => ({ codigo: k, ...quien(cod(k)), corto: quien(cod(k)).nombre.split(' ')[1] })), base: S.base };
+  const nombres = {}, partidos = {}; for (let i = 0; i < 38; i++) { nombres['c' + (i + 1)] = quien(i).nombre; partidos['c' + (i + 1)] = quien(i).partido; }
+  return { r1_9999: P.cortes.map(c => ({ ...c, nombres, partidos })), r2_9999: S.cortes, P, S };
+}
+module.exports = { noche, preparar, quien };
+
+if (require.main === module) (async () => {
+  const semilla = +process.argv[2] || 1, cada = (+process.argv[3] || 4) * 1e3, N = preparar(semilla), db = require('../pruebas/lib_base_falsa')(), app = express(), ids = ['r1_9999', 'r2_9999']; let k = 0;
+  const total = Math.max(...ids.map(i => N[i].length)), mitad = Math.floor(total / 2), mandar = async () => { for (const id of ids) if (N[id][k]) await cortes.guardar(db, { eleccion: id, operador: 'inventada', captured_at: new Date().toISOString(), ...N[id][k] }); k++; };
+  app.use((q, r, s) => { r.header('Access-Control-Allow-Origin', '*'); s(); }); app.get('/control', async (q, r) => { while (k < Math.min(+q.query.corte || 0, total)) await mandar(); r.json({ corte: k, total }); }); app.use('/api', require(R + '/backend/api/noche')(db));
+  app.listen(+process.env.PORT || 3000, () => console.log(`Noche inventada ${semilla}: ${total} cortes, uno cada ${cada / 1e3} s. Se detiene un rato en el ${mitad}.`));
+  if (cada > 0) setInterval(async () => { if (k < total && !(k === mitad && Math.random() < 0.9)) { await mandar(); console.log(`corte ${k} de ${total}`); } }, cada);
+})();

@@ -3,7 +3,7 @@
 Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 
 - **Quipu 5.6**, la noche electoral: con las primeras actas de ONPE calcula cómo terminará el conteo. Sirve para primera y segunda vuelta.
-- **Modelo de encuestas 2026**: combinaba encuestas y mercados antes de la votación. Congelado desde el 7 de junio de 2026.
+- **Modelo de encuestas 2026**: combinaba encuestas y mercados antes de la votación. Congelado desde el 7 de junio de 2026 y fuera de la página.
 
 ## Qué tan bueno es Quipu
 | Prueba | Resultado |
@@ -29,16 +29,20 @@ backend/                    API en Node (Railway)
   model/lineaBase.js        convierte el historial en punto de partida
   model/historico/          proyector que corrió el 7 de junio de 2026
   model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas
-  services/                 quipu.js (recorre los cortes) · cortes.js (recibe y revisa)
+  services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · lectura.js (el titular y su
+                            explicación) · lugares.js (regiones, provincias, distritos) · cortes.js (recibe y revisa)
   api/noche.js              rutas de la noche electoral
   data/historico/           ← resultados por distrito, 2016 · 2021 · 2026, ambas vueltas
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
-frontend/                   página en React (Cloudflare Pages)
-  public/quipu.json         datos de la pestaña Quipu
+frontend/src/               página en React (Cloudflare Pages)
+  resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
+  pruebas/                  "Nuestras pruebas": 2016, 2021 y 2026. Las cifras se cambian en cifras.js
+  textos.js                 cómo se escriben los números
 scripts/
-  noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js
+  noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js · noche_inventada.js (ver la
+                            página en vivo con candidatos ficticios)
   pruebas/                  pruebas automáticas
-  armar_linea_base.js · generar_historia_quipu.js · generar_datos_pagina.js
+  armar_linea_base.js · generar_historia_quipu.js · generar_lugares.js
   historico_2026/           recolección y análisis de ese año
 lab/
   historico/                ← las seis elecciones mesa por mesa, y la hora en que llegó cada mesa
@@ -59,7 +63,8 @@ Para la próxima elección, sigue [docs/NOCHE_ELECTORAL.md](docs/NOCHE_ELECTORAL
 ## API
 | Ruta | Qué da |
 |---|---|
-| `GET /api/quipu` | Proyección vigente |
+| `GET /api/quipu` | Todo lo que muestra la página. Con `?eleccion=r1_2026`, otra elección |
+| `GET /api/quipu/region/:region` | Provincias y distritos de una región (código ONPE; 90 = extranjero) |
 | `GET /api/onpe/salud` | Si están llegando los cortes |
 | `GET /api/elecciones` | Elecciones configuradas |
 | `GET /api/onpe/resultados/:eleccion.csv` | Último corte guardado, por distrito y con todos los candidatos |

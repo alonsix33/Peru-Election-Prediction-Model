@@ -25,7 +25,7 @@
   if (typeof globalThis.__RECOLECTOR_CONFIG === 'object') Object.assign(CONFIG, globalThis.__RECOLECTOR_CONFIG);
 
   const API = '/presentacion-backend', FALLO = Symbol('fallo'), VOTOS_ESPECIALES = new Set(['80', '81', '82']);   // blancos, nulos, impugnados
-  const S = { id: CONFIG.ID_ELECCION, catalogo: null, nombres: {}, observadas: [], obsHora: 0, ultimo: null, enviados: 0, pendientes: [], enCurso: false, timer: null };
+  const S = { id: CONFIG.ID_ELECCION, catalogo: null, nombres: {}, partidos: {}, observadas: [], obsHora: 0, ultimo: null, enviados: 0, pendientes: [], enCurso: false, timer: null };
   const dormir = ms => new Promise(ok => setTimeout(ok, ms)), log = (...a) => console.log('🗳️', ...a);
 
   /** null = ONPE respondió que no hay datos; FALLO = la consulta no se completó y hay que reintentar. */
@@ -59,7 +59,7 @@
   }
 
   const filtro = u => { const ext = u >= '900000', n = u.endsWith('0000') ? 1 : u.endsWith('00') ? 2 : 3; return `idEleccion=${S.id}&idAmbitoGeografico=${ext ? 2 : 1}&tipoFiltro=ubigeo_nivel_0${n}&idUbigeoDepartamento=${u.slice(0, 2)}0000${n > 1 ? `&idUbigeoProvincia=${u.slice(0, 4)}00` : ''}${n > 2 ? `&idUbigeoDistrito=${u}` : ''}`; };
-  function votosDe(L) { const v = {}; if (Array.isArray(L)) for (const c of L) { const k = String(c.codigoAgrupacionPolitica ?? c.adAgrupacionPolitica ?? ''); if (k && !VOTOS_ESPECIALES.has(k) && c.nombreCandidato) S.nombres[k] = String(c.nombreCandidato).trim(); if (k && !VOTOS_ESPECIALES.has(k)) v[k] = Number(c.totalVotosValidos ?? c.adVotos ?? 0) || 0; } return v; }
+  function votosDe(L) { const v = {}; if (Array.isArray(L)) for (const c of L) { const k = String(c.codigoAgrupacionPolitica ?? c.adAgrupacionPolitica ?? ''); if (k && !VOTOS_ESPECIALES.has(k) && c.nombreCandidato) S.nombres[k] = String(c.nombreCandidato).trim(); if (k && !VOTOS_ESPECIALES.has(k) && c.nombreAgrupacionPolitica) S.partidos[k] = String(c.nombreAgrupacionPolitica).trim(); if (k && !VOTOS_ESPECIALES.has(k)) v[k] = Number(c.totalVotosValidos ?? c.adVotos ?? 0) || 0; } return v; }
   const suma = v => Object.values(v).reduce((a, b) => a + b, 0);
   const lugar = conActas => async u => {
     const [d, t] = await Promise.all([pedir('resumen-general/participantes?' + filtro(u)), conActas ? pedir('resumen-general/totales?' + filtro(u)) : null]); if (d === FALLO || t === FALLO) return FALLO;
@@ -71,7 +71,7 @@
     const departamentos = await recorrer(C.departamentos, lugar(true), 12, 'departamentos'), [distritos, paises] = [await recorrer(C.distritos, lugar(false), 20, 'distritos'), await recorrer(C.paises, lugar(true), 10, 'países')], provincias = await recorrer(C.provincias, lugar(false), 20, 'provincias');
     let pct = tot && tot !== FALLO ? Number(tot.actasContabilizadas ?? tot.porcentajeActas) : NaN, total = tot && tot !== FALLO ? tot.totalActas : null;
     if (!Number.isFinite(pct)) { const L = [...departamentos, ...paises].filter(x => x.actas_total > 0 && x.pct_actas != null); total = L.reduce((s, x) => s + x.actas_total, 0); pct = total ? L.reduce((s, x) => s + x.actas_total * x.pct_actas, 0) / total : 0; }
-    return { eleccion: CONFIG.ELECCION, operador: CONFIG.OPERADOR, captured_at, pct_actas: Math.round(pct * 1000) / 1000, actas_total: total ?? null, departamentos, provincias, distritos, paises, nombres: { ...S.nombres } };
+    return { eleccion: CONFIG.ELECCION, operador: CONFIG.OPERADOR, captured_at, pct_actas: Math.round(pct * 1000) / 1000, actas_total: total ?? null, departamentos, provincias, distritos, paises, nombres: { ...S.nombres }, partidos: { ...S.partidos } };
   }
   /**
    * Actas observadas (las que van al JEE). ONPE muestra sus votos por mesa mucho antes de sumarlas al conteo.

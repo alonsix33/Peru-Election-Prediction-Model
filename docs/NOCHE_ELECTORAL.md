@@ -13,11 +13,20 @@ DATABASE_URL=postgres://postgres@localhost:5432/ensayo npm run ensayo
 ```
 El ensayo simula la noche completa con votos de 2026: una ONPE falsa que falla a propósito, el recolector, el servidor, la base de datos y Quipu. Necesita un PostgreSQL local con una base vacía.
 
-**2. Un mes antes: configurar la elección.** Todo va en un solo archivo, `backend/config/elecciones.js`: fecha, página de ONPE y `estado: 'activa'`. En la primera vuelta los candidatos llegan solos; agrega nombres y colores si quieres que la página los muestre bien.
+Para **ver la página** como se vería esa noche, con candidatos y partidos inventados, no hace falta base de datos:
+```bash
+node scripts/noche/noche_inventada.js 7 4
+```
+```bash
+cd frontend && npm run dev
+```
+Abre `http://localhost:5173/?eleccion=r1_9999` (primera vuelta) o `r2_9999` (segunda). El 7 es el país inventado: con otro número sale otro. El 4 son los segundos entre reportes. A la mitad ONPE se detiene un rato, como pasa de verdad.
+
+**2. Un mes antes: configurar la elección.** Todo va en un solo archivo, `backend/config/elecciones.js`: fecha, página de ONPE y `estado: 'activa'`. En la primera vuelta los candidatos, sus nombres y sus partidos llegan solos de ONPE. Revisa los apellidos compuestos: para "López Aliaga" la página pondría "Aliaga". Se corrige agregando solo a esa persona en `candidatos`, con `nombre` y `corto`. No uses azul como color de nadie: es el de la proyección.
 
 La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): describe cada distrito con el voto de 2026. No hay que asignar "herederos".
 
-La página principal cambia sola: con otra elección activa muestra el card, los candidatos y sus proyecciones. El título de arriba (`frontend/src/components/Header.jsx`) y las pestañas de encuestas siguen siendo de 2026 y hay que cambiarlos a mano.
+La página cambia sola. No hay nombres de candidatos escritos en ella, salvo en "Nuestras pruebas", que cuenta 2016, 2021 y 2026. Antes del primer voto dice que todavía no hay resultados y cómo va a ser la noche.
 
 **3. Una semana antes: revisar la página de ONPE.** Suele estar en línea con datos de prueba. Abre la consola (F12 → Network) y comprueba que existan estas rutas; si cambiaron, se ajustan en `scripts/noche/recolector_onpe.js`. Detalle en `docs/ONPE_API.md`.
 
@@ -39,7 +48,9 @@ La página principal cambia sola: con otra elección activa muestra el card, los
 5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana.
 
 ### Cuándo se puede decir que alguien ganó
-Cuando el card de arriba de la página deja de decir **"Sin favorito claro"** y nombra a alguien. En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
+Cuando el titular de la página pasa de amarillo a azul y nombra a alguien: hasta entonces dice **"Sin favorito claro"** o "Nadie tiene el pase asegurado". En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
+
+Con 100% de actas la página dice quién ganó y si la proyección acertó. No hace falta cambiar `estado` a `cerrada`.
 
 Una vez firme no cambia. Si después aparece `en_duda: true`, los datos nuevos la contradicen: no insistir en público y revisar los datos.
 

@@ -1,0 +1,43 @@
+'use strict';
+/**
+ * Lo que lee el público, en una frase. Es el único lugar donde se escriben el titular y su explicación.
+ *
+ * Nombra a alguien una sola vez: cuando la llamada es firme (ver model/llamada.js). No hay "favorito" intermedio porque en
+ * las pruebas se arrepentía en 1 de cada 10 noches.
+ */
+const num = (x, d = 1) => Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const y = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L[0] || '');
+/** Las alertas del motor, dichas para el público. */
+const EN_CLARO = {
+  'falta representación: hay departamentos grandes sin contar': 'Es muy pronto: todavía faltan regiones grandes por contar.',
+  'faltan los votos por distrito': 'Todavía no llega el detalle de cada distrito.',
+  'lo contado no se parece a lo que falta': 'Lo contado hasta ahora viene de lugares que votan muy distinto a los que faltan.',
+  'faltan cortes: con una sola foto no se distingue el sesgo de llegada': 'Es muy pronto: recién empiezan a llegar los votos.',
+};
+const ANTES = { estado: 'esperando', titulo: 'Todavía no hay resultados', detalle: 'Las mesas cierran a las 5 p. m. Los primeros votos se conocen en la noche.' };
+
+/**
+ * @param {Object} q { cands: los dos, del que va adelante en la proyección al otro, con { nombre, corto, votos, crudo, proy, lo },
+ *                     firme: el que ya se anunció (o null), alerta, pct, termino: se contó todo }
+ */
+function segunda({ cands: [g, o], firme, alerta = '', pct = 0, termino }) {
+  if (termino) { const [a, b] = [g, o].sort((p, q) => q.votos - p.votos); return { estado: 'final', titulo: `Ganó ${a.nombre}`, detalle: `Por ${num(a.votos - b.votos, 0)} votos, con todas las actas contadas.` }; }
+  if (firme) {
+    const w = firme.codigo === g.codigo ? g : o, r = w === g ? o : g;
+    return { estado: 'llamada', titulo: `Gana ${w.nombre}`, detalle: w.crudo > 50 ? 'Faltan votos por contar, pero calculamos que ya no cambian quién gana.' : `ONPE todavía muestra adelante a ${r.nombre}. Pero calculamos que la mayoría de los votos que faltan son para ${w.corto}, y que con ellos gana.` };
+  }
+  const detalle = alerta ? EN_CLARO[alerta] || 'Todavía faltan datos para saberlo.' : g.lo > 50 ? `${g.nombre} va adelante en la proyección, pero falta confirmarlo con más votos.`
+    : 2 * g.proy - 100 < 1 ? 'Van tan parejos que todavía puede ganar cualquiera de los dos.' : pct < 20 ? 'Es muy pronto: con lo contado hasta ahora puede ganar cualquiera de los dos.' : 'Con lo contado hasta ahora, todavía puede ganar cualquiera de los dos.';
+  return { estado: 'sin_favorito', titulo: 'Sin favorito claro', detalle };
+}
+/**
+ * @param {Object} q { cands, firmes: los que ya se anunciaron, pelea: los que siguen peleando un pase, casi: uno muy cerca de asegurarlo,
+ *                     empate: bool, pronto: bool, termino }
+ */
+function primera({ firmes = [], pelea = [], casi, empate, pronto, termino }) {
+  const N = L => y(L.map(c => c.nombre)), cerca = casi || (pelea.length === 1 ? pelea[0] : null);
+  if (firmes.length >= 2) return { estado: termino ? 'final' : 'llamada', titulo: `${N(firmes)} pasan a la segunda vuelta`, detalle: termino ? 'Con todas las actas contadas.' : 'Faltan votos por contar, pero calculamos que ya nadie los alcanza.' };
+  if (firmes.length) return { estado: 'parcial', titulo: `${firmes[0].nombre} pasa a la segunda vuelta`, detalle: pelea.length > 1 ? (empate ? `Empate técnico por el otro pase: ${N(pelea)}.` : `El otro pase lo pelean ${N(pelea)}.`) : cerca ? `${cerca.nombre} está muy cerca del otro pase, pero falta confirmarlo.` : 'Falta saber quién se queda con el otro pase.' };
+  return { estado: 'sin_favorito', titulo: 'Nadie tiene el pase asegurado', detalle: pronto ? 'Es muy pronto: recién empiezan a llegar los votos.' : casi ? `${casi.nombre} está muy cerca, pero falta confirmarlo.${pelea.length > 1 ? ` El otro pase lo pelean ${N(pelea)}.` : ''}` : pelea.length > 1 ? `Lo pelean ${N(pelea)}.` : 'Todavía faltan datos para saberlo.' };
+}
+module.exports = { segunda, primera, ANTES };

@@ -3,27 +3,45 @@
  * Único lugar donde se escriben nombres, códigos y fechas de cada elección.
  *
  * estado: 'cerrada' (resultado oficial), 'activa' (recibe cortes) o 'preparacion'.
+ * anio: junta las dos vueltas para el botón de la página. en_vivo: Quipu proyectó esa noche (no fue recreada después).
+ * candidatos: corto es como lo llama la gente. En la primera vuelta los nombres llegan de ONPE; aquí se pone solo a quien haya que
+ * corregir (por ejemplo, { codigo: '35', nombre: 'Rafael López Aliaga', corto: 'López Aliaga' }).
+ * El azul no se usa para candidatos: es el color de la proyección.
  * La elección que muestra la página es ELECCION_ACTIVA (variable de Railway) o, si no está, POR_DEFECTO.
  */
 const POR_DEFECTO = 'r2_2026';
 
 const ELECCIONES = {
   r2_2026: {
-    tipo: 'segunda', nombre: 'Segunda vuelta 2026', fecha: '2026-06-07', estado: 'cerrada',
+    tipo: 'segunda', nombre: 'Segunda vuelta 2026', anio: 2026, fecha: '2026-06-07', estado: 'cerrada',
     onpe: { sitio: 'https://resultadosegundavuelta.onpe.gob.pe', idEleccion: 10 },
     // El orden importa: el primero es el que Quipu proyecta (A) y el segundo su rival (B)
     candidatos: [
-      { codigo: '8', nombre: 'Keiko Fujimori', partido: 'Fuerza Popular', color: '#F97316' },
-      { codigo: '10', nombre: 'Roberto Sánchez Palomino', partido: 'Juntos por el Perú', color: '#16A34A' },
+      { codigo: '8', nombre: 'Keiko Fujimori', corto: 'Keiko', partido: 'Fuerza Popular', color: '#ea6a14' },
+      { codigo: '10', nombre: 'Roberto Sánchez', corto: 'Sánchez', partido: 'Juntos por el Perú', color: '#0f6b45' },
     ],
     lineaBase: 'r2_2026', oficial: { 8: 9223396, 10: 9173755 }, tablaAntigua: true,   // sus cortes están en onpe_live_snapshots
   },
+  r1_2026: {
+    tipo: 'primera', nombre: 'Primera vuelta 2026', anio: 2026, fecha: '2026-04-12', estado: 'cerrada', onpe: { sitio: null, idEleccion: null },
+    candidatos: [
+      { codigo: '8', nombre: 'Keiko Fujimori', corto: 'Keiko', partido: 'Fuerza Popular', color: '#ea6a14' },
+      { codigo: '10', nombre: 'Roberto Sánchez', corto: 'Sánchez', partido: 'Juntos por el Perú', color: '#0f6b45' },
+      { codigo: '35', nombre: 'Rafael López Aliaga', corto: 'López Aliaga', partido: 'Renovación Popular', color: '#7b3fa0' },
+      { codigo: '16', nombre: 'Jorge Nieto', corto: 'Nieto', partido: 'Partido del Buen Gobierno' },
+      { codigo: '14', nombre: 'Ricardo Belmont', corto: 'Belmont', partido: 'Partido Cívico Obras' },
+      { codigo: '23', nombre: 'Carlos Álvarez', corto: 'Álvarez', partido: 'País para Todos' },
+      { codigo: '2', nombre: 'Alfonso López Chau', corto: 'López Chau', partido: 'Ahora Nación' },
+    ],
+    oficial: { 8: 2877678, 10: 2015114, 35: 1993905, 16: 1837517, 14: 1698903 },   // los demás se suman de sus distritos
+    catalogo: 'partidos_2026.json', lineaBase: 'ensayo_r1_2026',
+  },
   r1_2031: {
-    tipo: 'primera', nombre: 'Primera vuelta 2031', fecha: null, estado: 'preparacion',   // la fecha sale con la convocatoria
+    tipo: 'primera', nombre: 'Primera vuelta 2031', anio: 2031, en_vivo: true, fecha: null, estado: 'preparacion',   // la fecha sale con la convocatoria
     onpe: { sitio: null, idEleccion: null }, candidatos: [], lineaBase: 'r1_2031',        // los candidatos los trae el recolector
   },
   // Al conocerse los finalistas: node scripts/armar_linea_base.js r2_2031 ... y completar candidatos (ver docs/NOCHE_ELECTORAL.md)
-  r2_2031: { tipo: 'segunda', nombre: 'Segunda vuelta 2031', fecha: null, estado: 'preparacion', onpe: { sitio: null, idEleccion: null }, candidatos: [], lineaBase: 'r2_2031' },
+  r2_2031: { tipo: 'segunda', nombre: 'Segunda vuelta 2031', anio: 2031, en_vivo: true, fecha: null, estado: 'preparacion', onpe: { sitio: null, idEleccion: null }, candidatos: [], lineaBase: 'r2_2031' },
 };
 // Ensayo general (scripts/noche/ensayo_noche.js): la noche del 7 de junio y la primera vuelta de 2026, como si fueran en vivo.
 if (process.env.ENSAYO === '1') {

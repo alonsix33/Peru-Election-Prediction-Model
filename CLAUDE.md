@@ -6,7 +6,8 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 ## Estado
 - **Quipu 5.6** es el proyector vigente de la noche electoral, para primera y segunda vuelta. Explicación y límites: `docs/QUIPU.md`.
 - El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Sus proyecciones originales están en `backend/data/historico/proyecciones_v2_r2_2026.json`.
-- El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`.
+- El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`. Ya no aparece en la página.
+- **La página** (`frontend/src`) tiene dos partes: Resultados y Nuestras pruebas. No lleva nombres de candidatos: todo llega de `/api/quipu`. Diseño aprobado por el usuario como "El marcador".
 - Próxima elección: guía completa en `docs/NOCHE_ELECTORAL.md`. Ya están generadas la configuración (`r1_2031`, `r2_2031` en `backend/config/elecciones.js`) y la línea base de la primera vuelta.
 - Las notas de trabajo de 2026, completas: `docs/historico/CLAUDE_junio_2026.md`.
 
@@ -32,7 +33,9 @@ node lab/noches/vivo.js 401 520 y.json.gz   # 2016 y 2021 en vivo (~3 min)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
-node scripts/generar_historia_quipu.js && node scripts/generar_datos_pagina.js   # refrescar la página
+node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~1 min)
+node scripts/noche/noche_inventada.js 7 4   # ver la página en vivo con candidatos ficticios (con npm run dev en frontend)
+node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventadas.js medir x.json.gz   # elecciones inventadas
 ```
 
 ## Datos: todo está en el repo
@@ -77,4 +80,6 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - `quipu.js` y `lab/quipu/v32.py` deben dar lo mismo (diferencia menor a 1e-6): cambiar los dos.
 - Si algo se rompe en un escenario, buscar qué supuesto general está mal. Sin parches por caso.
 - Nombres, códigos y fechas de una elección van solo en `backend/config/elecciones.js`.
+- **Textos de la página: para alguien que no sabe de estadística.** Todo número dice de qué es ("0.5 puntos de ventaja", "42% de las actas contadas"). Se dice "margen de error", nunca intervalo. Nada interno ni técnico. El titular vive solo en `backend/services/lectura.js`.
+- Colores con significado: azul = lo que calculamos; negro o círculo hueco = ONPE; amarillo = empate técnico; rojo = errores; gris = quien ya no pasa.
 - Documentación en español. No afirmar 100% de probabilidad con actas pendientes.

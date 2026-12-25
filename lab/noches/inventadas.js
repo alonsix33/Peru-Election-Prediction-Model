@@ -88,9 +88,9 @@ function reportes(ritmo, r) {
   return (ritmo === 'desde el inicio' ? de(0.03, 0.025) : ritmo === 'desde 10%' ? de(r.entre(0.06, 0.16), 0.025) : ritmo === 'desde 40%' ? de(r.entre(0.3, 0.48), 0.02) : [r.entre(0.05, 0.45), r.entre(0.46, 0.6), r.entre(0.62, 0.8), 0.86, 0.9, 0.93, 0.95, 0.97, 0.98, 0.99, 1]).map(x => +x.toFixed(4));
 }
 
-/* ---------- Una noche ---------- */
+/* ---------- Una noche. ver(x) recibe cada corte (lo usa scripts/noche/noche_inventada.js) ---------- */
 const combinacion = (vuelta, r, fija) => { const q = { MARGEN: r.elegir(MARGEN), LLEGADA: r.elegir(LLEGADA), MAPA: r.elegir(MAPA), RITMO: r.elegir(RITMO), ...(vuelta === 'segunda' ? { HISTORIA: r.elegir(HISTORIA) } : { CANDIDATOS: r.elegir(CANDIDATOS) }) }; return { ...q, ...(fija || {}) }; };
-function segunda(semilla, fija) {
+function segunda(semilla, fija, ver) {
   const g = tierra(), r = W.azar(semilla), q = combinacion('segunda', r, fija), P = pais(g, r, q), { X, ui } = g, sd = r.entre(4, 7.5), orden1 = P.cod.map((c, p) => [p, nacional(g, P.S[p])]).sort((a, b) => b[1] - a[1]), [a, b] = r.u() < 0.5 ? [orden1[0][0], orden1[1][0]] : [orden1[1][0], orden1[0][0]];
   const L = final(g, r, P, a, b, P.fuerza), meta = 50 + r.elegir([-1, 1]) * r.entre(...q.MARGEN) / 2, sA = centrar(g, L, meta);
   // La final de hace cinco años. Mismos rivales: casi el mismo mapa (en la realidad, 0.99 de 2021 a 2026). Otro rival: 0.28 de 2016 a 2021.
@@ -99,10 +99,10 @@ function segunda(semilla, fija) {
   // Como indica la guía: con otro rival no se usa la final anterior, se parte solo de la primera vuelta
   const usa = q.USA ?? q.HISTORIA === 'mismos rivales', base = LB.armarSegunda({ primera: tabla(g, P.cod, P.S), a: P.cod[a], b: P.cod[b], ...(usa ? { anterior: tabla(g, ['x', 'y'], [sV2, sV2.map(x => 1 - x)], sd), a_ant: 'x', b_ant: 'y' } : {}) }), mod = Q.crear(base);
   const A = new Float64Array(X.n), B = new Float64Array(X.n), vuelta = r.entre(0.85, 1.12); for (let i = 0; i < X.n; i++) { const n = Math.round(X.validos[i] * vuelta); if (!n) continue; A[i] = Math.round(n * clip(sA[ui[i]] + sd / 100 * r.n(), 0, 1)); B[i] = n - A[i]; }
-  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r), out = W.porOrden(orden(g, r, q.LLEGADA, sA), qs).map((s, k) => { const c = arm.corte(s), y = mod.proyectar(c, est); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '')].map(x => +x.toFixed(6)); });
+  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r), out = W.porOrden(orden(g, r, q.LLEGADA, sA), qs).map((s, k) => { const c = arm.corte(s), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '')].map(x => +x.toFixed(6)); });
   return { vuelta: 'segunda', semilla, q, usa, T, out };
 }
-function primera(semilla, fija) {
+function primera(semilla, fija, ver) {
   const g = tierra(), r = W.azar(semilla), q = combinacion('primera', r, fija), P = pais(g, r, q), { X, ui } = g, N = P.N, K = new Map();
   // Se acomoda el segundo lugar para que la diferencia con el tercero sea la pedida
   const nac = P.S.map(s => nacional(g, s)), o = nac.map((x, p) => [p, x]).sort((a, b) => b[1] - a[1]).map(x => x[0]), [, p2, p3] = o, dif = r.entre(...q.MARGEN); { let a = -3, b = 3; for (let t = 0; t < 30; t++) { const m = (a + b) / 2; let x = 0, y = 0; for (let j = 0; j < g.nu; j++) { const s2 = P.S[p2][j] * exp(m / 2), s3 = P.S[p3][j] * exp(-m / 2), tt = 1 - P.S[p2][j] - P.S[p3][j] + s2 + s3; x += g.V[j] * s2 / tt; y += g.V[j] * s3 / tt; } const V = g.V.reduce((h, k) => h + k, 0); if (100 * (x - y) / V < dif) a = m; else b = m; } const m = (a + b) / 2; for (let j = 0; j < g.nu; j++) { P.S[p2][j] *= exp(m / 2); P.S[p3][j] *= exp(-m / 2); let t = 0; for (let p = 0; p < N; p++) t += P.S[p][j]; for (let p = 0; p < N; p++) P.S[p][j] /= t; } }
@@ -112,7 +112,7 @@ function primera(semilla, fija) {
   const corte = sel => { const D = new Map(), H = new Map(), E = new Map(), crudo = {}, cu = new Float64Array(g.nu); let n = 0; const a = P.cod.map(() => new Float64Array(g.nu)); for (let i = 0; i < X.n; i++) if (sel[i]) { cu[ui[i]]++; n++; for (let p = 0; p < N; p++) a[p][ui[i]] += votos[P.cod[p]][i]; } const distritos = [], paises = [], suma = (M, k, j) => { let z = M.get(k); if (!z) M.set(k, z = { ubigeo: k, votos: {}, c: 0, t: 0 }); P.cod.forEach((c, p) => { z.votos[c] = (z.votos[c] || 0) + a[p][j]; }); z.c += cu[j]; z.t += g.mesas[j]; };
     for (let j = 0; j < g.nu; j++) { const u = g.us[j]; if (!g.ext[j]) { suma(D, g.dep[j] + '0000', j); suma(H, g.prov[j] + '00', j); } if (!cu[j]) continue; const v = {}; P.cod.forEach((c, p) => { v[c] = a[p][j]; crudo[c] = (crudo[c] || 0) + a[p][j]; }); if (g.ext[j]) paises.push({ ubigeo: u, votos: v, pct_actas: 100 * cu[j] / g.mesas[j] }); else distritos.push({ ubigeo: u, votos: v }); }
     const f = M => [...M.values()].map(z => ({ ubigeo: z.ubigeo, votos: z.votos, pct_actas: 100 * z.c / z.t, actas_total: z.t })); return { pct_actas: 100 * n / X.n, crudo, distritos, paises, departamentos: f(D), provincias: f(H) }; };
-  const out = W.porOrden(orden(g, r, q.LLEGADA, P.S[o[tira]].map(x => clip(0.5 + 2 * (x - nac[o[tira]] / 100), 0.02, 0.98))), qs).map((sel, k) => { const c = corte(sel), y = mod.proyectar(c, est), cr = Object.entries(c.crudo).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]), p2_ = real.slice(0, 2); return [qs[k], y.pasan.join('|'), y.candidatos.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length, y.candidatos.length, +!cr.every(x => p2_.includes(x)), +!y.candidatos.slice(0, 2).every(x => p2_.includes(x.codigo))]; });
+  const out = W.porOrden(orden(g, r, q.LLEGADA, P.S[o[tira]].map(x => clip(0.5 + 2 * (x - nac[o[tira]] / 100), 0.02, 0.98))), qs).map((sel, k) => { const c = corte(sel), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base }); const cr = Object.entries(c.crudo).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]), p2_ = real.slice(0, 2); return [qs[k], y.pasan.join('|'), y.candidatos.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length, y.candidatos.length, +!cr.every(x => p2_.includes(x)), +!y.candidatos.slice(0, 2).every(x => p2_.includes(x.codigo))]; });
   return { vuelta: 'primera', semilla, q, real: real.slice(0, 3), T: real.slice(0, 3).map(c => +T[c].toFixed(3)), dif: T[real[1]] - T[real[2]], out };
 }
 
