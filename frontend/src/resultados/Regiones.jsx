@@ -32,7 +32,7 @@ function Mapa({ e, reg, elegir }) {
 const Tira = ({ e, x, d }) => <span className="tir">{x.top.slice(0, 2).map(([k, s]) => <span key={k}><i style={{ background: e.tono(k) }} />{d.nombres[k] || e.corto(k)} <b>{pct(s, 0)}</b></span>)}</span>;
 /** Provincias con sus distritos, o continentes con sus países. */
 function Detalle({ e, q }) {
-  const [abierta, abrir] = useState(false), d = useRegion(e.id, q.u, e.t || '', abierta), ext = q.u === '90'; if (!q.contados) return null;
+  const [abierta, abrir] = useState(false), d = useRegion(e.id, q.u, e.t || '', abierta), ext = q.u === '90'; if (!q.contados || e.inventada) return null;
   return (
     <details className="lugares" onToggle={ev => { if (ev.target === ev.currentTarget) abrir(ev.currentTarget.open); }}><summary>{ext ? 'Ver país por país' : `Ver las provincias y distritos de ${q.nombre}`}</summary>
       <div>{!d ? <p className="pie">Cargando…</p> : d.falla ? <p className="pie">No se pudo cargar. Cierra y vuelve a abrir para intentar de nuevo.</p> : <><p className="pie">% de los votos contados{e.fin ? '' : ' hasta ahora'}, de los dos que van adelante.</p>

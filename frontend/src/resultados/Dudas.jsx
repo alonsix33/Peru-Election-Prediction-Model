@@ -1,4 +1,5 @@
 import Puntos from '../pruebas/Puntos';
+import VerEnVivo from '../en_vivo/VerEnVivo';
 import { PRACTICAS } from '../pruebas/cifras';
 import { num } from '../textos';
 
@@ -8,7 +9,7 @@ export default function Dudas({ e }) {
     ['¿Qué es el margen de error?', <><p>Es cuánto puede subir o bajar la proyección. Si decimos que alguien va a sacar 50% de los votos, con un margen de error de 1 punto, lo más probable es que termine entre 49% y 51%.</p>{dos && <p>Con la ventaja es igual. Si alguien va adelante con 2 puntos de ventaja y el margen de error es de 3, todavía puede ganar el otro.</p>}<p>Al inicio es grande, porque faltan muchos votos. Conforme se cuentan más actas, el margen de error disminuye.</p></>],
     ['¿Por qué el conteo cambia durante la noche?', <><p>Porque las actas llegan a ONPE en distintos momentos, desde todo el Perú y el extranjero, y en cada lugar los candidatos tienen más o menos apoyo.</p><p>Si primero llegan muchas actas de donde un candidato es más fuerte, aparece adelante. Cuando llegan las demás, la diferencia cambia. Los votos ya estaban puestos desde que cerraron las mesas: lo que cambia es el orden en que se cuentan.</p></>],
     [dos ? '¿Cuándo sabemos quién ganó?' : '¿Cuándo sabemos quién pasa?', <><p>Cuando Quipu está casi totalmente seguro: más de 99 de cada 100, y se mantiene así mientras siguen llegando actas.</p>{dos ? <p>Si lees "Sin favorito claro", todavía faltan datos para decir quién gana: puede ser cualquiera de los dos.</p> : <p>Si lees "Empate técnico", la diferencia entre ellos es menor que el margen de error: puede pasar cualquiera.</p>}</>],
-    ['¿Se pueden equivocar?', <><p>Sí, pero pasa muy poco. Para saber cuánto, inventamos {num(PRACTICAS.noches, 0)} elecciones en la computadora, con otros candidatos y otros resultados, y las contamos de a pocos, como en una noche de verdad.</p><Puntos /><p>También lo probamos con los votos reales de 2011, 2016, 2021 y 2026.</p><p><a href="#pruebas">Ver todas nuestras pruebas</a></p></>, true],
+    ['¿Se pueden equivocar?', <><p>Sí, pero pasa muy poco. Para saber cuánto, inventamos {num(PRACTICAS.noches, 0)} elecciones en la computadora, con otros candidatos y otros resultados, y las contamos de a pocos, como en una noche de verdad.</p><Puntos />{e.fin && <VerEnVivo />}<p>También lo probamos con los votos reales de 2011, 2016, 2021 y 2026.</p><p><a href="#pruebas">Ver todas nuestras pruebas</a></p></>, true],
     ['¿De dónde salen los datos?', <p>Del conteo oficial de ONPE. Esta página es independiente y no pertenece a ONPE.</p>],
   ];
   return <><h2>Cómo se calcula</h2>{L.map(([q, a, abierta]) => <details key={q} open={abierta}><summary>{q}</summary><div>{a}</div></details>)}</>;
