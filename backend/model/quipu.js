@@ -73,12 +73,20 @@
   /** Sesgo esperado del promedio contado cuando llega primero la fracción f más extrema. Vale 0 en f = 1. */
   const g = f => pdf(ppf(1 - f)) / f;
 
-  /** Cholesky inferior en sitio de una matriz simétrica n×n por filas. */
-  function chol(M, n) {
-    const L = new Float64Array(n * n);
-    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
-      let s = M[i * n + j];
-      for (let k = 0; k < j; k++) s -= L[i * n + k] * L[j * n + k];
+  /**
+   * Cholesky inferior de una matriz simétrica n×n por filas.
+   * d: tamaño del bloque inicial que es diagonal (las provincias no se cruzan entre sí). Da lo mismo y es unas 10 veces más rápido.
+   */
+  function chol(M, n, d = 0) {
+    const L = new Float64Array(n * n), nz = [];
+    for (let i = 0; i < d; i++) { if (!(M[i * n + i] > 0)) throw new Error('matriz no definida positiva'); L[i * n + i] = Math.sqrt(M[i * n + i]); }
+    for (let i = d; i < n; i++) {
+      const z = []; for (let j = 0; j < d; j++) { const x = M[i * n + j]; if (x !== 0) { L[i * n + j] = x / L[j * n + j]; z.push(j); } } nz.push(z);
+    }
+    for (let i = d; i < n; i++) for (let j = d; j <= i; j++) {
+      let s = M[i * n + j]; const zi = nz[i - d], zj = nz[j - d], z = zi.length < zj.length ? zi : zj;
+      for (let a = 0; a < z.length; a++) s -= L[i * n + z[a]] * L[j * n + z[a]];
+      for (let k = d; k < j; k++) s -= L[i * n + k] * L[j * n + k];
       if (i === j) { if (!(s > 0)) throw new Error('matriz no definida positiva'); L[i * n + i] = Math.sqrt(s); } else L[i * n + j] = s / L[j * n + j];
     }
     return L;
@@ -113,16 +121,17 @@
     const nk = NUDOS.length, Kk = new Float64Array(nk * nk);
     for (let i = 0; i < nk; i++) for (let j = 0; j < nk; j++) Kk[i * nk + j] = Math.exp(-0.5 * ((NUDOS[i] - NUDOS[j]) / p.l_esp) ** 2) + (i === j ? 1e-6 : 0);
     const Lk = chol(Kk, nk);
-    const xs = base.xs || [p.s_ref, p.s_r1, p.s_kf, p.s_rsp, p.s_tam], nx = xs.length, cE = 1 + nx, cR = cE + nk, cD = cR + regs.length, cP = cD + nd, m = cP + provs.length;
+    // Columnas: provincias primero (bloque diagonal, ver chol), luego constante, covariables, curva, regiones y departamentos
+    const xs = base.xs || [p.s_ref, p.s_r1, p.s_kf, p.s_rsp, p.s_tam], nx = xs.length, np = provs.length, cI = np, cE = cI + 1 + nx, cR = cE + nk, cD = cR + regs.length, m = cD + nd;
     const k0 = new Float64Array(m);
-    k0[0] = p.sa ** 2; xs.forEach((s, i) => { k0[1 + i] = s * s; });
-    k0.fill(p.t_esp ** 2, cE, cR); k0.fill(p.t_reg ** 2, cR, cD); k0.fill(p.t_dep ** 2, cD, cP); k0.fill(p.t_prov ** 2, cP, m);
+    k0[cI] = p.sa ** 2; xs.forEach((s, i) => { k0[cI + 1 + i] = s * s; });
+    k0.fill(p.t_esp ** 2, cE, cR); k0.fill(p.t_reg ** 2, cR, cD); k0.fill(p.t_dep ** 2, cD, m); k0.fill(p.t_prov ** 2, 0, np);
     const filas = D.map((x, i) => {
       const esp = new Float64Array(nk), r = clip(ref[i], 5, 95);
       for (let a = 0; a < nk; a++) { const h = Math.max(0, 1 - Math.abs(r - NUDOS[a]) / 10); if (h > 0) for (let b = 0; b <= a; b++) esp[b] += h * Lk[a * nk + b]; }
-      const v = [1, ...(base.xs ? x.x : [ref[i] - 50, x.r1 - 50, x.kf - 15, x.rsp - 15, Math.log(V0[i]) - 8])], c = v.map((_, a) => a);
+      const v = [1, ...(base.xs ? x.x : [ref[i] - 50, x.r1 - 50, x.kf - 15, x.rsp - 15, Math.log(V0[i]) - 8])], c = v.map((_, a) => cI + a);
       for (let b = 0; b < nk; b++) if (esp[b] !== 0) { c.push(cE + b); v.push(esp[b]); }
-      c.push(cR + rIx.get(x.reg), cD + di[i], cP + pIx.get(U[i].slice(0, 4))); v.push(1, 1, 1);
+      c.push(cR + rIx.get(x.reg), cD + di[i]); v.push(1, 1); c.unshift(pIx.get(U[i].slice(0, 4))); v.unshift(1);
       return { c, v };
     });
 
@@ -235,7 +244,7 @@
           for (let a = 0; a < c.length; a++) { const xa = x[a] * w; bb[c[a]] += xa * z[i]; const ra = c[a] * m; for (let b = 0; b <= a; b++) M[ra + c[b]] += xa * x[b]; }
         }
         for (let a = 0; a < m; a++) M[a * m + a] += 1 / k0[a];
-        const L = chol(M, m), y = fwd(L, m, bb), xx = dot(y, y); let lL = 0; for (let a = 0; a < m; a++) lL += Math.log(L[a * m + a]);
+        const L = chol(M, m, np), y = fwd(L, m, bb), xx = dot(y, y); let lL = 0; for (let a = 0; a < m; a++) lL += Math.log(L[a * m + a]);
         const ll = -0.5 * (ld + 2 * lL + chi - xx) - 0.5 * (Math.log(t / p.t_dist) / 0.7) ** 2;
         if (!best || ll > best.ll) best = { ll, t, L, y, chi: chi - xx };
       }

@@ -58,3 +58,21 @@ Las 8 de B usaban como historial la final de 2016, con otro rival (6 proyectando
 | E. 2016 y 2021 fieles a lo publicado (órdenes 401 a 520) | 240 | 2 o menos llamadas equivocadas, y el margen de 95% contiene el resultado en 90% o más de los cortes |
 
 **Resultado de E.** Se corrió una vez, después del commit `4ba06fe`: **0 llamadas equivocadas de 240** y el margen contuvo el resultado en 99.8% de los cortes. Aprobado. En 2016 llamó antes de contar todo en 10 de 120 noches; en 2021, en 1 de 120. El resto esperó hasta el final.
+
+---
+
+## Exámenes F, G y H: elecciones inventadas, anotado antes de correrlos
+
+**Por qué.** Los exámenes A a E parten de 2016, 2021 y 2026, y Keiko está en las tres. Aquí todo es inventado: candidatos, mapa del voto, elección anterior, resultado y orden de llegada. Del Perú real quedan los distritos, las mesas y su tamaño. Script: `inventadas.js`.
+
+**El generador se parece a la realidad** (`node inventadas.js parecido`): la dispersión del voto entre distritos sale entre 11 y 30 puntos (real: 13 a 21), la primera vuelta predice la segunda con un error de 13 a 16 (real: 7 a 17), y con 38 candidatos los tres primeros sacan 18, 13 y 12% (2026: 17, 12 y 12%).
+
+**Práctica previa** (semillas 1 a 3): 0 llamadas equivocadas en 216 noches de segunda vuelta y 1 en 182 de primera. Al ver esa práctica se encontró que la primera vuelta llamaba con 97.5% y no con el 99% que se dice en público. Se igualó a 99%. Subir el umbral solo puede quitar llamadas, nunca agregar una equivocada, así que los exámenes anteriores siguen valiendo.
+
+| Examen | Noches | Se aprueba si |
+|---|---|---|
+| F. Segunda vuelta (semilla 7001). Las 2,160 combinaciones, al menos 3 veces cada una | 7,000 | 70 o menos llamadas equivocadas (1%), ningún tipo de llegada pasa de 2%, y el margen de 95% contiene el resultado en 95% o más de los cortes |
+| G. Primera vuelta, de 6 a 38 candidatos (semilla 7002). Las 2,880 combinaciones, al menos una vez | 3,000 | 30 o menos noches con alguna llamada equivocada (1%), ningún tipo de llegada pasa de 3%, y el margen en 95% o más |
+| H. Las combinaciones más raras, 50 veces cada una (semillas 7003 y 7004) | 950 | Ninguna falla más de 2 de 50. Las cinco que van en contra de la guía (usar como referencia una final con otros rivales) pueden fallar hasta 5 de 50 |
+
+Las combinaciones raras se eligieron antes, en `RARAS`. Cada noche es un país distinto: ninguna se repite. No se ajusta el modelo con lo que salga; si algo no se aprueba, se anota aquí.

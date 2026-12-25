@@ -11,7 +11,7 @@
 const { crear: motor, cdf } = require('./quipu'), { covValida } = require('./numerica');
 
 const COMUN = { crec: 0.10, t_esp: 0.01, t_reg: 4, t_dep: 3, t_prov: 1.5, t_dist: 1.5, grilla: [0.5, 1, 2, 4], binom: 4000, chico: 6000, dc: 0.5, dc3: 0.8, dd: 0.6, dd3: 1.5, ext_vol: 0.3 };
-const PARAMS = { individual: { ...COMUN, sa: 12, ext_sd: 12, ext_pais: 8 }, duelo: { ...COMUN, sa: 8, ext_sd: 10, ext_pais: 6 }, n_ind: 8, n_duelo: 5, umbral: 0.975 };
+const PARAMS = { individual: { ...COMUN, sa: 12, ext_sd: 12, ext_pais: 8 }, duelo: { ...COMUN, sa: 8, ext_sd: 10, ext_pais: 6 }, n_ind: 8, n_duelo: 5, umbral: 0.99 };
 const num = x => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : 0; };
 
 /** Normales fijas (Box-Muller sobre una secuencia de baja discrepancia): mismo corte, mismo resultado. */
