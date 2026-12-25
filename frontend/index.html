@@ -3,6 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Recién publicada, la página puede llegar antes que sus archivos. Si falta alguno, se vuelve a cargar sola, hasta 6 veces.
+      (function () {
+        var ya = false, propio = function (t) { return t && (t.src || t.href || '').indexOf('/assets/') > 0; };
+        function falta() {
+          if (ya) return; ya = true; var n; try { n = +sessionStorage.recargas || 0; sessionStorage.recargas = n + 1; } catch (x) { return; }
+          if (n < 6) setTimeout(function () { location.reload(); }, 2000 + 3000 * n);
+        }
+        addEventListener('error', function (e) { if (propio(e.target)) falta(); }, true);
+        addEventListener('load', function () { document.querySelectorAll('link[rel=stylesheet]').forEach(function (l) { if (propio(l) && !(l.sheet && l.sheet.cssRules.length)) falta(); }); });   // unos estilos rechazados no dan error
+      })();
+    </script>
     <title>Quipu · Resultados y proyección de las elecciones del Perú</title>
     <meta name="description" content="Cómo va el conteo de ONPE, quién ganaría y qué tan seguro es. Mira también el resultado de tu región, provincia y distrito." />
     <meta name="theme-color" content="#1d3fd1" />
