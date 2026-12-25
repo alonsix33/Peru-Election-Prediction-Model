@@ -13,6 +13,7 @@ const DB = process.env.DATABASE_URL || ''; if (!/@?(localhost|127\.0\.0\.1)|host
 const PUERTO = 3987, API = `http://127.0.0.1:${PUERTO}`, SECRETO = crypto.randomBytes(16).toString('hex'), rnd = W.azar(5); let fallas = 0;
 const check = (n, ok, d = '') => { if (!ok) fallas++; console.log(`  ${ok ? '✅' : '❌'} ${n}${d ? '  (' + d + ')' : ''}`); }, dormir = ms => new Promise(ok => setTimeout(ok, ms)), api = async r => (await fetch(API + r)).json();
 
+const NOMBRES = require(R + '/backend/data/historico/partidos_2026.json');
 /** ONPE simulada: responde lo mismo que la real según qué mesas van contadas y cuáles están observadas. */
 function onpe(eleccion, id) {
   const X = W.leerMesas(eleccion), orden = W.ordenReal(X), P = X.partidos, tot = new Map(), ac = new Map(); let sel, obs = [], n = 0;
@@ -20,7 +21,7 @@ function onpe(eleccion, id) {
   function avanzar(q, qObs) { // cuenta la fracción q; las siguientes más atrasadas quedan observadas
     sel = W.porOrden(orden, [q])[0]; ac.clear(); obs = []; for (let i = 0; i < X.n; i++) { if (!sel[i]) { if (orden[i] > 1 - qObs) obs.push(i); continue; } for (const k of [...llaves(X.u[i]), 'T']) { let z = ac.get(k); if (!z) ac.set(k, z = { n: 0, v: P.map(() => 0) }); z.n++; P.forEach((p, j) => { z.v[j] += X.votos[p][i]; }); } }
   }
-  const lista = z => P.map((p, j) => ({ codigoAgrupacionPolitica: +p, totalVotosValidos: z ? z.v[j] : 0 })).concat({ codigoAgrupacionPolitica: 80, totalVotosValidos: 999 }), si = d => ({ status: 200, ok: true, text: async () => JSON.stringify({ data: d }) });
+  const lista = z => P.map((p, j) => ({ codigoAgrupacionPolitica: +p, nombreCandidato: NOMBRES[p] && NOMBRES[p].candidato ? NOMBRES[p].candidato.toUpperCase() : null, totalVotosValidos: z ? z.v[j] : 0 })).concat({ codigoAgrupacionPolitica: 80, totalVotosValidos: 999 }), si = d => ({ status: 200, ok: true, text: async () => JSON.stringify({ data: d }) });
   function responder(url) {
     n++; if (rnd.u() < 0.03 || (n > 1200 && n < 1500)) { if (n % 2) throw new Error('timeout'); return { status: 503, ok: false, text: async () => '' }; }
     const u = new URL(url, 'http://onpe'), q = u.searchParams, r = u.pathname.replace('/presentacion-backend/', ''), k = q.get('idUbigeoDistrito') || q.get('idUbigeoProvincia') || q.get('idUbigeoDepartamento') || 'T';
@@ -56,10 +57,10 @@ function recolector(O, eleccion, operador) {
         const C = ult.candidatos || []; console.log(`    ${String(ult.pct_actas).padStart(6)}% ` + C.slice(0, A ? 1 : 4).map(c => `${c.codigo}: ${c.proy} (crudo ${c.crudo}${A ? `, ${c.lo}–${c.hi}` : `, pasa ${c.prob_pasa}`}, real ${O.T[c.codigo].toFixed(2)})`).join(' · ') + ` | obs ${ult.observadas} | ${ult.llamable ? 'LLAMA' : ult.motivo} | salud ${s.estado}${s.ultimo.avisos.length ? ': ' + s.ultimo.avisos.join(', ') : ''}`);
         if (A) check(`al ${100 * q}%: el margen contiene el resultado`, C[0].lo - 0.02 <= O.T[A] && O.T[A] <= C[0].hi + 0.02); else check(`al ${100 * q}%: los márgenes contienen el resultado`, C.filter(c => c.lo - 0.05 <= O.T[c.codigo] && O.T[c.codigo] <= c.hi + 0.05).length >= C.length - 1);
         if (q === 0.975) check('leyó las actas observadas', ult.observadas > 0.9 * O.observadas(), `${ult.observadas} de ${O.observadas()}`);
-        if (q < 0.4) check('no llama la elección tan temprano', !ult.llamable);
+        if (q < 0.4) check('no llama la elección tan temprano', !ult.llamable); if (A && q < 0.4) check('la lectura es "Sin favorito claro"', ult.lectura.titulo === 'Sin favorito claro');
       }
       const real = Object.entries(O.T).sort((a, b) => b[1] - a[1]); check('al 100% clava el resultado', Math.abs(ult.candidatos[0].proy - O.T[ult.candidatos[0].codigo]) < 0.05, `${ult.candidatos[0].proy} vs ${O.T[ult.candidatos[0].codigo].toFixed(3)}`); if (!A) check('al 100% nombra a los dos que pasaron', ult.pasan.length === 2 && ult.pasan.every(p => real.slice(0, 2).some(r => r[0] === p)), ult.pasan.join(' y '));
-      const s = await api('/api/onpe/salud?eleccion=' + e); check('la salud reconoce a los dos operadores', Object.keys(s.operadores).length === 2 && s.estado !== 'alerta'); check('guardó el recorrido completo', ult.history.length === 8, `${ult.history.length} cortes`);
+      check('la lectura nombra a quien ganó', A ? ult.lectura.titulo === 'Gana Keiko Fujimori' : /^Pasan .+ y .+/.test(ult.lectura.titulo) && !/candidato \d/.test(ult.lectura.titulo), ult.lectura.titulo); const s = await api('/api/onpe/salud?eleccion=' + e); check('la salud reconoce a los dos operadores', Object.keys(s.operadores).length === 2 && s.estado !== 'alerta'); check('guardó el recorrido completo', ult.history.length === 8, `${ult.history.length} cortes`);
     }
     { // Entre vueltas: del último corte de la primera sale la línea base de la segunda
       const t = await (await fetch(API + '/api/onpe/resultados/ensayo_r1.csv')).text(), dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ensayo-')); fs.writeFileSync(path.join(dir, 'r1.csv.gz'), require('zlib').gzipSync(t));

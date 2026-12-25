@@ -1,21 +1,21 @@
 
 2016: Keiko contra Kuczynski. Resultado 49.880%. 120 órdenes de llegada compatibles con lo publicado
-  36.1% crudo 49.42 (ONPE 49.42) | Quipu mediana 50.36, 90% entre 50.09 y 52.75, margen ±1.23, error medio 0.80, dentro 86% | llama 0%, mal 0
-  51.7% crudo 49.41 (ONPE 49.41) | Quipu mediana 50.28, 90% entre 49.87 y 50.65, margen ±0.76, error medio 0.38, dentro 99% | llama 0%, mal 0
-  89.5% crudo 49.52 (ONPE 49.475) | Quipu mediana 49.87, 90% entre 49.81 y 50.00, margen ±0.24, error medio 0.05, dentro 100% | llama 0%, mal 0
-  92.5% crudo 49.68 (ONPE 49.68) | Quipu mediana 49.87, 90% entre 49.80 y 49.95, margen ±0.18, error medio 0.03, dentro 100% | llama 0%, mal 0
-  94.8% crudo 49.77 (ONPE 49.77) | Quipu mediana 49.88, 90% entre 49.83 y 49.92, margen ±0.14, error medio 0.02, dentro 100% | llama 3%, mal 0
-  96.7% crudo 49.85 (ONPE 49.847) | Quipu mediana 49.88, 90% entre 49.84 y 49.91, margen ±0.09, error medio 0.02, dentro 99% | llama 13%, mal 0
-  97.9% crudo 49.84 (ONPE 49.84) | Quipu mediana 49.88, 90% entre 49.85 y 49.90, margen ±0.06, error medio 0.02, dentro 99% | llama 61%, mal 0
-  99.5% crudo 49.87 (ONPE 49.875) | Quipu mediana 49.88, 90% entre 49.87 y 49.89, margen ±0.03, error medio 0.01, dentro 100% | llama 73%, mal 0
- 100.0% crudo 49.88 (ONPE -) | Quipu mediana 49.88, 90% entre 49.88 y 49.88, margen ±0.03, error medio 0.00, dentro 100% | llama 100%, mal 0
+  36.1% crudo 49.42 (ONPE 49.42) | Quipu mediana 50.36, 90% entre 50.09 y 52.75, margen ±1.82, error medio 0.80, dentro 86% | llama 0%, mal 0
+  51.7% crudo 49.41 (ONPE 49.41) | Quipu mediana 50.28, 90% entre 49.87 y 50.65, margen ±1.43, error medio 0.38, dentro 100% | llama 0%, mal 0
+  89.5% crudo 49.52 (ONPE 49.475) | Quipu mediana 49.87, 90% entre 49.81 y 50.00, margen ±0.47, error medio 0.05, dentro 100% | llama 0%, mal 0
+  92.5% crudo 49.68 (ONPE 49.68) | Quipu mediana 49.87, 90% entre 49.80 y 49.95, margen ±0.36, error medio 0.03, dentro 100% | llama 0%, mal 0
+  94.8% crudo 49.77 (ONPE 49.77) | Quipu mediana 49.88, 90% entre 49.83 y 49.92, margen ±0.26, error medio 0.02, dentro 100% | llama 0%, mal 0
+  96.7% crudo 49.85 (ONPE 49.847) | Quipu mediana 49.88, 90% entre 49.84 y 49.91, margen ±0.17, error medio 0.02, dentro 100% | llama 0%, mal 0
+  97.9% crudo 49.84 (ONPE 49.84) | Quipu mediana 49.88, 90% entre 49.85 y 49.90, margen ±0.12, error medio 0.02, dentro 100% | llama 0%, mal 0
+  99.5% crudo 49.87 (ONPE 49.875) | Quipu mediana 49.88, 90% entre 49.87 y 49.89, margen ±0.05, error medio 0.01, dentro 100% | llama 6%, mal 0
+ 100.0% crudo 49.88 (ONPE -) | Quipu mediana 49.88, 90% entre 49.88 y 49.88, margen ±0.04, error medio 0.00, dentro 100% | llama 100%, mal 0
 
 2021: Keiko contra Castillo. Resultado 49.875%. 120 órdenes de llegada compatibles con lo publicado
-  42.0% crudo 52.91 (ONPE 52.905) | Quipu mediana 50.12, 90% entre 49.76 y 50.48, margen ±1.24, error medio 0.27, dentro 100% | llama 0%, mal 0
-  80.7% crudo 51.52 (ONPE 51.523) | Quipu mediana 49.98, 90% entre 49.88 y 50.14, margen ±0.39, error medio 0.12, dentro 100% | llama 0%, mal 0
-  86.5% crudo 50.80 (ONPE 50.8) | Quipu mediana 49.94, 90% entre 49.86 y 50.06, margen ±0.29, error medio 0.08, dentro 99% | llama 0%, mal 0
-  88.2% crudo 50.44 (ONPE 50.4) | Quipu mediana 49.96, 90% entre 49.87 y 50.06, margen ±0.26, error medio 0.09, dentro 99% | llama 0%, mal 0
-  91.2% crudo 50.10 (ONPE 50.1) | Quipu mediana 49.91, 90% entre 49.85 y 50.01, margen ±0.20, error medio 0.05, dentro 100% | llama 0%, mal 0
-  92.6% crudo 49.90 (ONPE 49.9) | Quipu mediana 49.89, 90% entre 49.83 y 49.99, margen ±0.18, error medio 0.04, dentro 100% | llama 0%, mal 0
-  93.0% crudo 49.87 (ONPE 49.875) | Quipu mediana 49.88, 90% entre 49.83 y 49.99, margen ±0.17, error medio 0.04, dentro 100% | llama 0%, mal 0
- 100.0% crudo 49.88 (ONPE -) | Quipu mediana 49.88, 90% entre 49.88 y 49.88, margen ±0.03, error medio 0.00, dentro 100% | llama 100%, mal 0
+  42.0% crudo 52.91 (ONPE 52.905) | Quipu mediana 50.12, 90% entre 49.76 y 50.48, margen ±1.88, error medio 0.27, dentro 100% | llama 0%, mal 0
+  80.7% crudo 51.52 (ONPE 51.523) | Quipu mediana 49.98, 90% entre 49.88 y 50.14, margen ±0.69, error medio 0.12, dentro 100% | llama 0%, mal 0
+  86.5% crudo 50.80 (ONPE 50.8) | Quipu mediana 49.94, 90% entre 49.86 y 50.06, margen ±0.51, error medio 0.08, dentro 100% | llama 0%, mal 0
+  88.2% crudo 50.44 (ONPE 50.4) | Quipu mediana 49.96, 90% entre 49.87 y 50.06, margen ±0.45, error medio 0.09, dentro 100% | llama 0%, mal 0
+  91.2% crudo 50.10 (ONPE 50.1) | Quipu mediana 49.91, 90% entre 49.85 y 50.01, margen ±0.35, error medio 0.05, dentro 100% | llama 0%, mal 0
+  92.6% crudo 49.90 (ONPE 49.9) | Quipu mediana 49.89, 90% entre 49.83 y 49.99, margen ±0.30, error medio 0.04, dentro 100% | llama 0%, mal 0
+  93.0% crudo 49.87 (ONPE 49.875) | Quipu mediana 49.88, 90% entre 49.83 y 49.99, margen ±0.28, error medio 0.04, dentro 100% | llama 0%, mal 0
+ 100.0% crudo 49.88 (ONPE -) | Quipu mediana 49.88, 90% entre 49.88 y 49.88, margen ±0.04, error medio 0.00, dentro 100% | llama 100%, mal 0

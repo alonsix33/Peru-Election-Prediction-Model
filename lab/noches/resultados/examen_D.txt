@@ -1,0 +1,8 @@
+240 noches, 556 s 
+año   actas | error medio | % dentro | 2do-3ro dentro, margen | llama 1, 2 | llamadas malas | crudo se equivoca | Quipu se equivoca de par | Brier
+llamada firme: noches con error 0 de 240
+  2do sobre 3ro por 0 a 0.5 puntos: primer clasificado al   51%, los dos al  100% de actas, 0 errores en 86
+  2do sobre 3ro por 0.5 a 1 puntos: primer clasificado al   45%, los dos al   95% de actas, 0 errores en 40
+  2do sobre 3ro por 1 a 2 puntos: primer clasificado al   48%, los dos al   85% de actas, 0 errores en 33
+  2do sobre 3ro por 2 a 4 puntos: primer clasificado al   45%, los dos al   61% de actas, 0 errores en 81
+noches con llamada mala: 0 de 240

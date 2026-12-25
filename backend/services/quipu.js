@@ -4,8 +4,9 @@
  * La memoria vive en el proceso y se reconstruye sola después de un reinicio.
  */
 const fs = require('fs'), path = require('path');
-const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { eleccion } = require('../config/elecciones'), { decidir } = require('../model/llamada'), { evaluar } = require('../model/confianza');
+const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { eleccion } = require('../config/elecciones'), { decidir, lectura } = require('../model/llamada');
 const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO_FINAL = 0.2;   // desde 93% basta un corte cada 0.2 puntos para reconstruir el historial
+const ESPERA = { estado: 'esperando', titulo: 'Todavía no hay conteo', detalle: 'La primera lectura sale con los primeros votos de ONPE.' };
 const S = new Map(), red = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d, leerJson = f => JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
 
 /** Uno por % de actas distinto, más espaciados al final, y siempre el más reciente. */
@@ -33,8 +34,8 @@ async function avanzar(db, e) {
     const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue;
     const p = parseFloat(c.pct_actas), k = e.candidatos.map(x => x.codigo), corte = e.tipo === 'primera' ? { ...c.corte, observadas: c.observadas } : aDos(c.corte, c.observadas, k[0], k[1]), z = s.mod.proyectar(corte, s.est), t = c.captured_at;
     if (z.status !== 'ok') continue;
-    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, pct_actas: p, candidatos: z.candidatos.slice(0, 6).map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), p_pasa: red(x.p_pasa) })), pasan: z.pasan, motivo: z.motivo } : (z.conf = evaluar(z), { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.conf.lo), hi: red(z.conf.hi), prob: red(z.conf.prob, 4), alerta: z.conf.alerta, noche: z.conf.noche }));
-    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
+    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, pct_actas: p, candidatos: z.candidatos.slice(0, 6).map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), p_pasa: red(x.p_pasa) })), pasan: z.pasan, motivo: z.motivo } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta });
+    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte, nombres: c.corte.nombres }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
   }
   return s;
 }
@@ -52,17 +53,19 @@ function llamadaDe(e, hechos) {
 /** Proyección vigente de una elección, con la misma forma para las dos vueltas. */
 async function proyeccionActual(db, id) {
   const e = eleccion(id), cab = { modelo: MODELO, eleccion: e.id, nombre: e.nombre, tipo: e.tipo };
-  if (e.estado === 'cerrada') { const h = historial(e.id), T = Object.values(e.oficial).reduce((s, x) => s + x, 0); return { status: 'ok', ...cab, cerrada: true, pct_actas: 100, llamable: true, motivo: '', candidatos: e.candidatos.map(c => ({ ...c, votos: e.oficial[c.codigo], crudo: red(100 * e.oficial[c.codigo] / T), proy: red(100 * e.oficial[c.codigo] / T) })), llamada: [{ codigo: e.candidatos[0].codigo, firme: true, ...h.llamada.con_observadas, sin_observadas: h.llamada.sin_observadas }], history: h.filas }; }
-  if (e.estado !== 'activa') return { status: 'pre_election', ...cab };
+  if (e.estado === 'cerrada') { const h = historial(e.id), T = Object.values(e.oficial).reduce((s, x) => s + x, 0); return { status: 'ok', ...cab, cerrada: true, pct_actas: 100, llamable: true, motivo: '', candidatos: e.candidatos.map(c => ({ ...c, votos: e.oficial[c.codigo], crudo: red(100 * e.oficial[c.codigo] / T), proy: red(100 * e.oficial[c.codigo] / T) })), llamada: [{ codigo: e.candidatos[0].codigo, firme: true, ...h.llamada.con_observadas, sin_observadas: h.llamada.sin_observadas }], lectura: lectura({ tipo: e.tipo, firmes: [e.candidatos.reduce((a, b) => (e.oficial[b.codigo] > e.oficial[a.codigo] ? b : a)).nombre], cerrada: true }), history: h.filas }; }
+  if (e.estado !== 'activa') return { status: 'pre_election', ...cab, lectura: ESPERA };
   const s = estado(e); s.enCurso = s.enCurso || avanzar(db, e).finally(() => { s.enCurso = null; });   // pedidos simultáneos comparten el recorrido
-  await s.enCurso; const u = s.ultimo; if (!u) return { status: 'pre_election', ...cab };
+  await s.enCurso; const u = s.ultimo; if (!u) return { status: 'pre_election', ...cab, lectura: ESPERA };
   const { z } = u, base = { status: 'ok', ...cab, corte_id: u.id, captured_at: u.captured_at, pct_actas: u.pct_actas, observadas: Math.round(z.observadas || 0), llamada: llamadaDe(e, s.hechos), history: [...s.hechos.values()] };
+  const nom = k => e.candidatos.find(c => c.codigo === k) || { codigo: k, nombre: (u.nombres || {})[k] || null };
   base.llamable = e.tipo === 'primera' ? base.llamada.filter(x => x.firme).length === 2 : base.llamada.some(x => x.firme);
-  base.motivo = base.llamable ? '' : e.tipo === 'primera' ? z.motivo || 'por confirmar en los próximos cortes' : z.conf.alerta || (base.llamada.length ? 'por confirmar en los próximos cortes' : 'diferencia dentro del margen');
-  const nom = k => e.candidatos.find(c => c.codigo === k) || { codigo: k, nombre: null };
+  base.motivo = base.llamable ? '' : e.tipo === 'primera' ? z.motivo || 'por confirmar en los próximos cortes' : z.alerta || (base.llamada.length ? 'por confirmar en los próximos cortes' : 'diferencia dentro del margen');
+  const F = base.llamada.filter(x => x.firme);
+  base.lectura = lectura({ tipo: e.tipo, firmes: F.map(x => nom(x.codigo).nombre || `el candidato ${x.codigo}`), confirmando: base.llamada.length > F.length, motivo: base.motivo, cruza: !(z.lo > 50 || z.hi < 50), pct: F.length ? F[0].pct_actas : u.pct_actas });
   if (e.tipo === 'primera') return { ...base, pasan: z.pasan, segundo_vs_tercero: z.segundo_vs_tercero, candidatos: z.candidatos.map(x => ({ ...nom(x.codigo), crudo: red(x.crudo), proy: red(x.m), lo: red(x.lo), hi: red(x.hi), prob_pasa: red(Math.min(x.p_pasa, 0.99), 2), prob_primero: red(Math.min(x.p_primero, 0.99), 2) })) };
-  const q = z.conf, pw = Math.min(0.99, Math.max(0.01, q.prob)), cr = crudoDe(u.corte);
-  return { ...base, noche: q.noche, candidatos: [{ ...e.candidatos[0], crudo: red(cr), proy: red(z.m), lo: red(q.lo), hi: red(q.hi), prob: red(pw, 2) }, { ...e.candidatos[1], crudo: red(100 - cr), proy: red(100 - z.m), lo: red(100 - q.hi), hi: red(100 - q.lo), prob: red(1 - pw, 2) }],
+  const pw = Math.min(0.99, Math.max(0.01, z.pw)), cr = crudoDe(u.corte);
+  return { ...base, candidatos: [{ ...e.candidatos[0], crudo: red(cr), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(pw, 2) }, { ...e.candidatos[1], crudo: red(100 - cr), proy: red(100 - z.m), lo: red(100 - z.hi), hi: red(100 - z.lo), prob: red(1 - pw, 2) }],
     departamentos: z.domestico.deptos.map(d => ({ ubigeo: d.ubigeo, contado: red(d.contado), proyectado: red(d.proyectado, 2), votos: Math.round(d.votos) })), exterior: z.exterior.paises.map(d => ({ ubigeo: d.ubigeo, contado: red(d.contado), proyectado: red(d.proyectado, 2), votos: Math.round(d.votos) })) };
 }
 const H = new Map();

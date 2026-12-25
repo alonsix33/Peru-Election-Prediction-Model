@@ -5,7 +5,7 @@
  * ajusta para que el conteo crudo pase por las cifras que ONPE publicó esas noches. Uso: node recrear.js [ÓRDENES]
  */
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..', '..');
-const Q = require(R + '/backend/model/quipu'), { armarSegunda } = require(R + '/backend/model/lineaBase'), { evaluar } = require(R + '/backend/model/confianza'), { decidir } = require(R + '/backend/model/llamada'), W = require('./mundo');
+const Q = require(R + '/backend/model/quipu'), { armarSegunda } = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada'), W = require('./mundo');
 // Cortes publicados: [fracción de actas, % crudo de Keiko]. Prensa de esas fechas citando a ONPE (ver README).
 const NOCHES = {
   2016: { x: 'r2_2016', a: 'fp', b: 'ppk', rival: 'Kuczynski', base: { primera: 'r1_2016', a: 'fp', b: 'ppk' },
@@ -23,7 +23,7 @@ function ordenes(X, real, r) {
 const prep = y => { const N = NOCHES[y], X = W.leerMesas(N.x), arm = W.armador(X, N.a, N.b); return { N, X, arm, real: W.ordenReal(X), T: arm.final(), mod: Q.crear(armarSegunda(N.base)) }; };
 function una(z, semilla, pub) {
   const { N, X, arm, real, mod } = z, o = semilla ? ordenes(X, real, W.azar(semilla)) : real, S = pub ? W.comoSePublico(X, arm, o, N.pub) : W.porOrden(o, QS), est = {};
-  return S.map(s => { const c = arm.corte(s), y = mod.proyectar(c, est), v = evaluar(y); return { t: 0, p: c.pct_actas, crudo: c.crudo, m: y.m, ic: 1.96 * v.sd, prob: v.prob, alerta: v.alerta }; }).map((x, i, L) => { const d = decidir(L); return { ...x, ll: d.estado === 'llamada' && i >= d.i, lado: d.lado }; });
+  return S.map(s => { const c = arm.corte(s), y = mod.proyectar(c, est); return { t: 0, p: c.pct_actas, crudo: c.crudo, m: y.m, ic: 1.96 * y.sd, prob: y.pw, alerta: y.alerta }; }).map((x, i, L) => { const d = decidir(L); return { ...x, ll: d.estado === 'llamada' && i >= d.i, lado: d.lado }; });
 }
 if (process.send) process.on('message', ({ y, S }) => { const z = prep(y); for (const s of S) process.send({ y, T: z.T, r: una(z, s, true) }); process.send('fin'); });
 else if (require.main === module) {

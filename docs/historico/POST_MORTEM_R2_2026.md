@@ -134,6 +134,9 @@ El projector emitió **202 snapshots** (72 puntos únicos de porcentaje de actas
 
 **La proyección nunca estuvo por debajo de 50% para KF** en ningún momento del evolutivo. Desde el primer snapshot (4.52% actas), el projector ya daba KF ganadora — aunque con una CI muy amplia.
 
+> **Nota (diciembre de 2026).** Es cierto, pero no prueba puntería: ese proyector estaba cargado 5.6 puntos hacia Keiko al inicio. En 85 noches simuladas donde ganaba Sánchez, también la mostró adelante en todas. Ver `docs/QUIPU.md`.
+
+
 ### 4.2. Tabla de hitos cada ~5%
 
 *Nota: los timestamps de los snapshots de re-proyección (fases 1-2) muestran la hora de re-proyección, no la hora de captura original. La secuencia por `pct_actas` sí es cronológica.*
@@ -480,6 +483,9 @@ La diáspora peruana en Europa y Norteamérica es marcadamente pro-KF — en par
 ### 8.1. El mismo patrón de 2021, en sentido inverso
 
 En 2021 (Castillo vs. KF), el raw count mostró **KF ganando durante 12.5 horas** (de las 11pm del 6 de junio hasta las 11:29am del 7 de junio) antes de que Castillo le diera vuelta al conteo al 92.6% de actas. El projector habría mostrado a Castillo ganando desde el primer snapshot.
+
+> **Corrección (diciembre de 2026).** Esa frase salió de una simulación con un orden de llegada simplificado y no se sostiene. Con los votos por mesa y órdenes de llegada que pasan por lo que publicó ONPE, el proyector de junio ponía a Keiko adelante en algún momento en 52% de los casos (40 órdenes). Quipu también lo hace en parte de ellos. Ver `docs/QUIPU.md`.
+
 
 En 2026, el patrón es el mismo pero invertido:
 - Lima (39% del VV total) reporta primero, con KF 63.5% → **el raw sobreestima a KF al inicio**

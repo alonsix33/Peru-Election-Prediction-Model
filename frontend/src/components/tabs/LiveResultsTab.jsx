@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { getPartyColor } from '../../config/partyColors';
 import WinProbabilityNeedle from '../WinProbabilityNeedle';
 import PeruDeptMap from '../PeruDeptMap';
+import LecturaCard, { NocheEnVivo, useQuipu } from '../LecturaCard';
 import ElectionNightEvolutionChart from '../ElectionNightEvolutionChart';
 import CrossoverCard from '../CrossoverCard';
 
@@ -687,7 +688,15 @@ function DeptTable({ deptData, extranjero, isDemo }) {
 }
 
 // ─── Main tab ─────────────────────────────────────────────────
+/** Esta pestaña detalla la segunda vuelta 2026. Con otra elección activa muestra la vista general de la noche. */
 export default function LiveResultsTab({ predictions }) {
+  const quipu = useQuipu();
+  if (quipu === undefined) return <p role="status" style={{ color: '#78716C', fontSize: 14 }}>Cargando la lectura de Quipu…</p>;
+  if (quipu && quipu.eleccion !== 'r2_2026') return <NocheEnVivo d={quipu} />;
+  return <SegundaVuelta2026 predictions={predictions} quipu={quipu} />;
+}
+
+function SegundaVuelta2026({ predictions, quipu }) {
   const [liveData,         setLiveData]         = useState(_liveDataCache);
   const [isLive,           setIsLive]           = useState(_liveDataCache !== null);
   const [hoveredDept,      setHoveredDept]      = useState(null);
@@ -776,6 +785,8 @@ export default function LiveResultsTab({ predictions }) {
           {liveData?.cerrada ? 'Conteo terminado, con 100% de actas. La evolución muestra lo que habría proyectado Quipu 5.6 en cada corte.' : 'Proyección a 100% de actas en tiempo real, con Quipu 5.6.'}
         </p>
       </div>
+
+      <LecturaCard d={quipu} />
 
       <StatusBar
         pct_actas={data?.pct_actas}

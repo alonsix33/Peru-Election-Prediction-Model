@@ -1,0 +1,38 @@
+
+examen_A.json.gz: 1200 noches. El margen contiene el resultado en 99.5% de los cortes
+% de actas al llamar (mediana) [equivocadas]          menos de 0.5      0.5 a 1        1 a 2        2 a 4        4 a 8     más de 8
+regla vigente                          0 de 1200          todo [0]      96% [0]      90% [0]      74% [0]      48% [0]      44% [0]
+  sin exigir que se sostenga           0 de 1200           98% [0]      94% [0]      86% [0]      70% [0]      46% [0]      42% [0]
+  con 95% en vez de 99%                0 de 1200           99% [0]      92% [0]      84% [0]      54% [0]      44% [0]      42% [0]
+  sin alertas                          0 de 1200          todo [0]      96% [0]      88% [0]      70% [0]      38% [0]      22% [0]
+   llegada 7J                          0 de 286           todo [0]      94% [0]      88% [0]      72% [0]      32% [0]      26% [0]
+   llegada azar                        0 de 304           todo [0]      98% [0]      90% [0]      70% [0]      52% [0]      52% [0]
+   llegada regional                    0 de 300           todo [0]      98% [0]      90% [0]      70% [0]      48% [0]      40% [0]
+   llegada sesgada                     0 de 310           todo [0]      96% [0]      92% [0]      84% [0]      62% [0]      50% [0]
+
+examen_B.json.gz: 900 noches. El margen contiene el resultado en 97.3% de los cortes
+% de actas al llamar (mediana) [equivocadas]          menos de 0.5      0.5 a 1        1 a 2        2 a 4        4 a 8     más de 8
+regla vigente                          8 de 900           todo [6]      98% [0]      88% [1]      76% [1]      48% [0]      38% [0]
+     mal: 2021 desde 2016, bastion, semilla 300210099, final 49.88, al 28%
+     mal: 2021 desde 2016, bastion, semilla 300210103, final 49.88, al 28%
+     mal: 2021 desde 2016, bastion, semilla 300210131, final 49.91, al 22%
+     mal: 2026 desde 2016, provincias, semilla 300250097, final 50.89, al 12%
+     mal: 2026 desde 2016, provincias, semilla 300250138, final 50.12, al 46%
+     mal: 2021 desde 2016, bastion, semilla 300210029, final 49.88, al 20%
+     mal: 2021 desde 2016, bastion, semilla 300210039, final 49.88, al 26%
+     mal: 2021 desde 2016, bastion, semilla 300210057, final 48.88, al 22%
+  sin exigir que se sostenga           10 de 900           98% [7]      96% [0]      86% [1]      74% [2]      46% [0]      36% [0]
+  con 95% en vez de 99%                15 de 900          99% [11]      94% [0]      82% [1]      64% [3]      42% [0]      38% [0]
+  sin alertas                          28 de 900         todo [15]      96% [2]      88% [1]      74% [5]      42% [4]      24% [1]
+   llegada bastion                     6 de 303           todo [5]      99% [0]      92% [0]      74% [1]      58% [0]      38% [0]
+   llegada capitales                   0 de 287           todo [0]      96% [0]      90% [0]      80% [0]      42% [0]      30% [0]
+   llegada provincias                  2 de 310           todo [1]      98% [0]      84% [1]      70% [0]      48% [0]      40% [0]
+
+examen_C.json.gz: 240 noches. El margen contiene el resultado en 99.3% de los cortes
+% de actas al llamar (mediana) [equivocadas]          menos de 0.5      0.5 a 1        1 a 2        2 a 4        4 a 8     más de 8
+regla vigente                          0 de 240           todo [0]            -            -            -            -            -
+  sin exigir que se sostenga           1 de 240           todo [1]            -            -            -            -            -
+  con 95% en vez de 99%                2 de 240           todo [2]            -            -            -            -            -
+  sin alertas                          2 de 240           todo [2]            -            -            -            -            -
+   llegada vivo 2016                   0 de 120           todo [0]            -            -            -            -            -
+   llegada vivo 2021                   0 de 120           todo [0]            -            -            -            -            -
