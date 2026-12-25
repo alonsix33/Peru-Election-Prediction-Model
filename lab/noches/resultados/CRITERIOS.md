@@ -1,0 +1,19 @@
+# Criterios fijados antes de examinar (25 de diciembre de 2026)
+
+**Falla que se corrige.** Con un corte por punto de actas, la recreación de 2016 llamaba a Keiko por error en 15 de 120 órdenes, cerca del 38%. El calibrador daba más confianza mientras más distinto era lo contado de lo que faltaba.
+
+**Qué se cambia.** Un supuesto general, no el caso de 2016: ninguna señal de rareza puede subir la confianza, y el margen puede crecer por encima del que declara el motor. Las mismas siete señales, con menos libertad que antes. 2016 y 2021 "en vivo" no se usan para aprender.
+
+**Con qué aprende.** 1,200 noches, semilla 61. Llegadas: como el 7J, al azar, regional y sesgada. La mitad empieza tarde, entre 5% y 45% de actas.
+
+**Con qué se juzga, una sola vez cada una:**
+
+| Examen | Noches | Se aprueba si las llamadas equivocadas son |
+|---|---|---|
+| A. Mismos tipos de llegada, noches nuevas (semilla 3001) | 1,200 | 6 o menos (0.5%) |
+| B. Tipos de llegada nunca vistos: provincias en bloque, bastiones primero, capitales primero (semilla 3002) | 900 | 18 o menos (2%) |
+| C. 2016 y 2021 en vivo desde su primer reporte, con órdenes nuevos (201 a 320) | 240 | 2 o menos (1%) |
+
+Además: el margen de 95% debe contener el resultado en 95% o más de los cortes en A, y en 90% o más en B.
+
+La regla de llamada (umbral y cuánto debe sostenerse) se elige solo con las noches de aprendizaje, dejando fuera cada elección. Si algún examen no se aprueba, se anota aquí y no se repite con la misma semilla.

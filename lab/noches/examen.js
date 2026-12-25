@@ -27,8 +27,31 @@ function alterar(z, r) {
   for (let i = 0; i < X.n; i++) { const u = X.u[i], n = arm.A[i] + arm.B[i]; if (!n) continue; const s = clip(100 * arm.A[i] / n + nac + de(u[0] === '9' ? 'X' : u.slice(0, 1) + 'g', 1.5) + de('d' + u.slice(0, 2), 2.5) + de('p' + u.slice(0, 4), 1.2) + de(u, 1.5), 1, 99); A[i] = n * s / 100; B[i] = n - A[i]; }
   return [A, B];
 }
-function noche(n, semilla, params, qs = QS) {
-  const z = mundo(n, params), { X, arm } = z, r = W.azar(semilla), alt = r.u() < 0.6, [A, B] = alt ? alterar(z, r) : [arm.A, arm.B], T = arm.final(A, B), tipo = r.elegir(['7J', 'azar', 'azar', 'regional']);
+/**
+ * Tipos de llegada. APRENDER son los que ve el calibrador; CIEGOS se guardan para juzgarlo y no se usan para nada más.
+ *   sesgada     entra antes cierto tipo de distrito: mezcla al azar de tamaño, voto anterior y departamento
+ *   provincias  bloques completos de provincias, en orden al azar          (ciego)
+ *   bastion     las mesas más favorables a un candidato entran antes       (ciego)
+ *   capitales   primero la provincia capital de cada departamento          (ciego)
+ */
+const APRENDER = ['7J', 'azar', 'regional', 'sesgada'], CIEGOS = ['provincias', 'bastion', 'capitales'];
+function llegada(tipo, z, r, A, B) {
+  const { X } = z, p = new Float64Array(X.n), K = new Map(), por = (k, f) => { if (!K.has(k)) K.set(k, f()); return K.get(k); };
+  if (!z.tam) { const c = new Map(); X.u.forEach(u => c.set(u, (c.get(u) || 0) + 1)); z.tam = Float64Array.from(X.u, u => (Math.log(c.get(u)) - 3) / 1.5); const ref = new Map(z.base.distritos.map(d => [d.u, (d.ref - 50) / 18])); z.voto = Float64Array.from(X.u, u => ref.get(u) || 0); }
+  const w = [r.n(), r.n(), r.n()], nw = Math.hypot(...w), f = r.entre(0.1, 0.8), sg = r.elegir([-1, 1]), e0 = r.elegir([0, 0.5, 1]);
+  for (let i = 0; i < X.n; i++) {
+    const u = X.u[i], d = u.slice(0, 2), n = A[i] + B[i], s = n ? 100 * A[i] / n - 50 : 0; if (u[0] === '9') { p[i] = e0 + por(u, () => r.entre(0, 0.6)) + 0.2 * r.u(); continue; }
+    if (tipo === 'sesgada') p[i] = z.real[i] + f * (w[0] * z.tam[i] + w[1] * z.voto[i] + w[2] * por('d' + d, () => r.n())) / nw + 0.05 * r.n();
+    else if (tipo === 'provincias') p[i] = por('p' + u.slice(0, 4), () => r.u()) + f * 0.3 * r.u();
+    else if (tipo === 'bastion') p[i] = z.real[i] - sg * f * s / 40 + 0.05 * r.n();
+    else if (tipo === 'capitales') p[i] = z.real[i] + (u.slice(2, 4) === '01' ? 0 : f) + 0.05 * r.n();
+  } return p;
+}
+/** op: { tipos, tarde } — tarde: en la mitad de las noches se empieza a mirar entre 5% y 45% de actas, como en 2016 y 2021 */
+function noche(n, semilla, params, qs = QS, op = {}) {
+  const z = mundo(n, params), { X, arm } = z, r = W.azar(semilla), alt = r.u() < 0.6, [A, B] = alt ? alterar(z, r) : [arm.A, arm.B], T = arm.final(A, B), tipo = r.elegir(op.tipos || ['7J', 'azar', 'azar', 'regional']);
+  if (op.tarde && r.u() < 0.5) { const q0 = r.entre(0.05, 0.45); qs = qs.filter(q => q >= q0); }
+  if (!['7J', 'azar', 'regional'].includes(tipo)) return jugar(z, llegada(tipo, z, r, A, B), A, B, qs, { n, semilla, alt, tipo, T });
   const p = new Float64Array(X.n), K = new Map(), por = (k, f) => { if (!K.has(k)) K.set(k, f()); return K.get(k); }, conc = r.elegir([0, 2, 8]), e0 = r.elegir([0, 0.5, 1]), sg = r.entre(0.3, 0.8);
   for (let i = 0; i < X.n; i++) {
     const u = X.u[i], d = u.slice(0, 2), nn = A[i] + B[i], s = nn ? 100 * A[i] / nn : 50, G = r.gumbel();
@@ -37,8 +60,11 @@ function noche(n, semilla, params, qs = QS) {
     const ini = por('i' + (tipo === 'regional' ? { 14: 'L', 24: 'L' }[d] || (d < '09' ? 'A' : 'B') : d), () => sg * Math.pow(r.u(), 1.6)), vel = por('v' + d, () => r.entre(0.15, 1)), til = por('t' + d, () => 0.03 + 0.05 * r.n());
     const q = 1 / (1 + Math.exp((G - 0.58 + conc * por('c' + u, () => r.n()) + til * (s - 50)) / 1.3)); p[i] = ini + q * vel;
   }
-  const est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === ''), ...rasgos(y)]); });
-  return { n, semilla, alt, tipo, T, out };
+  return jugar(z, p, A, B, qs, { n, semilla, alt, tipo, T });
+}
+function jugar(z, p, A, B, qs, x) {
+  const { arm } = z, { T } = x, est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === ''), ...rasgos(y)]); });
+  return { ...x, out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [n, s] of L) process.send(noche(n, s, params)); process.send('fin'); });
 else if (require.main === module) {
@@ -56,4 +82,4 @@ else if (require.main === module) {
     if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, require('zlib').gzipSync(JSON.stringify(res), { level: 9 }));
   }
 }
-module.exports = { M, mundo, noche };
+module.exports = { M, mundo, noche, APRENDER, CIEGOS };

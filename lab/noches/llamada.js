@@ -6,7 +6,7 @@
  * cumple en la noche: ahí queda fija, y se cuenta como error si al final ganó el otro. Se miran 48 cortes por noche,
  * porque cada corte es una oportunidad más de equivocarse.
  *
- *   node llamada.js correr NOCHES SEMILLA archivo.json.gz     simula y guarda
+ *   node llamada.js correr NOCHES SEMILLA archivo.json.gz [aprender|ciegos]     simula y guarda
  *   node llamada.js medir archivo.json.gz                     compara reglas
  */
 const fs = require('fs'), zlib = require('zlib'), { fork } = require('child_process'), { cdf } = require('../../backend/model/quipu'), { decidir, REGLA } = require('../../backend/model/llamada');
@@ -16,10 +16,10 @@ const MARGEN = [[0, 0.5, 'menos de 0.5'], [0.5, 1, '0.5 a 1'], [1, 2, '1 a 2'], 
 function primera(x, regla) { const d = decidir(x.out.map(([q, , e, ic, , , , ok]) => ({ t: 0, p: 100 * q, prob: cdf((x.T + e - 50) / (ic / 1.96)), alerta: ok || regla.sinAlertas ? '' : 'x' })), regla); return d.estado === 'llamada' ? { q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) } : null; }
 function medir(S, regla) { const L = S.map(x => ({ x, c: primera(x, regla) })), C = L.filter(y => y.c), med = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)]; return { n: S.length, llamadas: C.length, mal: C.filter(y => y.c.mal).length, mediana: med(L.map(y => (y.c ? y.c.q : 1))), L }; }
 module.exports = { primera, medir, MARGEN, QS };
-if (process.send) process.on('message', L => { const { noche } = require('./examen'); for (const [n, s] of L) process.send(noche(n, s, {}, QS)); process.send('fin'); });
+if (process.send) process.on('message', ({ L, que }) => { const { noche, APRENDER, CIEGOS } = require('./examen'), op = que === 'ciegos' ? { tipos: CIEGOS, tarde: true } : que === 'aprender' ? { tipos: APRENDER, tarde: true } : {}; for (const [n, s] of L) process.send(noche(n, s, {}, QS, op)); process.send('fin'); });
 else if (require.main === module && process.argv[2] === 'correr') {
   const { M } = require('./examen'), N = +process.argv[3], s0 = +process.argv[4], nom = Object.keys(M), L = [[], [], [], []], res = []; nom.forEach((n, w) => { for (let i = 0; i < Math.ceil(N / nom.length); i++) L[(w + (w > 3 ? i : 0)) % 4].push([n, s0 * 1e5 + w * 1e4 + i]); }); const t0 = Date.now(); let v = 4;
-  const T = L.flat().sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), q = Math.ceil(T.length / 4); [0, 1, 2, 3].forEach(i => { const h = fork(__filename); h.send(T.slice(i * q, (i + 1) * q)); h.on('message', m => { if (m === 'fin') { h.kill(); if (!--v) { fs.writeFileSync(process.argv[5], zlib.gzipSync(JSON.stringify(res), { level: 9 })); console.log(res.length, 'noches', Math.round((Date.now() - t0) / 1000), 's'); } } else { m.out = m.out.map(o => o.map(y => +y.toFixed(4))); res.push(m); } }); });
+  const T = L.flat().sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), q = Math.ceil(T.length / 4); [0, 1, 2, 3].forEach(i => { const h = fork(__filename); h.send({ L: T.slice(i * q, (i + 1) * q), que: process.argv[6] }); h.on('message', m => { if (m === 'fin') { h.kill(); if (!--v) { fs.writeFileSync(process.argv[5], zlib.gzipSync(JSON.stringify(res), { level: 9 })); console.log(res.length, 'noches', Math.round((Date.now() - t0) / 1000), 's'); } } else { m.out = m.out.map(o => o.map(y => +y.toFixed(4))); res.push(m); } }); });
 } else if (require.main === module) {
   const S = process.argv.slice(3).flatMap(f => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)))), pc = x => `${Math.round(100 * x)}%`, clase = x => { const d = 2 * Math.abs(x.T - 50); return MARGEN.findIndex(([a, b]) => d >= a && d < b); }, med = (a, q = 0.5) => a.sort((x, y) => x - y)[Math.floor(a.length * q)];
   console.log(S.length, 'noches,', QS.length, 'cortes cada una. Entre corchetes, llamadas equivocadas.\n'); console.log('regla'.padEnd(38), 'equivocadas'.padEnd(20), '% de actas al llamar, según la diferencia final entre candidatos'); console.log(''.padEnd(59), MARGEN.map(m => m[2].padStart(13)).join(''));
