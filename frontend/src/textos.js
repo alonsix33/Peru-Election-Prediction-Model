@@ -5,8 +5,8 @@ export const lista = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[
 /** % de actas: sin decimal cuando es redondo. Nunca dice 100% si todavía falta algo. */
 export const actas = p => { const t = num(p, 1); return (t === '100.0' && p < 100 ? '99.9' : t.replace('.0', '')) + '%'; };
 /** 350,400 → "350 mil"; 1,234,567 → "1.2 millones" */
-export const mil = v => (v >= 999500 ? `${num(v / 1e6, 1)} millones` : v >= 9500 ? `${num(Math.round(v / 1e4) * 10, 0)} mil` : v >= 1000 ? `${num(v / 1000, 0)} mil` : 'menos de mil');
-export const votosDe = v => mil(v).replace('millones', 'millones de') + ' votos';
+export const mil = v => (v >= 1.05e6 ? `${num(v / 1e6, 1).replace('.0', '')} millones` : v >= 995e3 ? '1 millón' : v >= 9500 ? `${num(Math.round(v / 1e4) * 10, 0)} mil` : v >= 1000 ? `${num(v / 1000, 0)} mil` : 'menos de mil');
+export const votosDe = v => mil(v).replace(/(millones|millón)/, '$1 de') + ' votos';
 /** Ventaja en puntos. Desde 1 punto sale de los porcentajes redondeados que se ven en la tabla, para que la resta cuadre; debajo de 1 muestra dos decimales. */
 export const puntos = g => { const a = Math.abs(g), t = a < 1 ? num(a, 2) : num(2 * Math.round(10 * (50 + a / 2)) / 10 - 100, 1); return `${t} ${t === '1.0' || t === '1.00' ? 'punto' : 'puntos'}`; };
 export const probabilidad = p => (p >= 0.99 ? '99%' : p < 0.01 ? 'menos de 1%' : `${Math.round(100 * p)}%`);
