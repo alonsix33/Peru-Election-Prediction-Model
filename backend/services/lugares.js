@@ -5,7 +5,7 @@ const CONTINENTE = { 91: 'África', 92: 'América', 93: 'Asia', 94: 'Europa', 95
 const regionDe = u => (u[0] === '9' ? EXT : u.slice(0, 2)), nombre = u => NOMBRE[u] || CONTINENTE[u] || 'Distrito nuevo';
 const suma = v => { let s = 0; for (const k in v) s += v[k]; return s; };
 /** Los más votados: [[codigo, % de los votos válidos]] */
-const top = (v, n = 3) => { const t = suma(v); return t ? Object.entries(v).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, x]) => [k, Math.round(1000 * x / t) / 10]) : []; };
+const top = (v, n = 3) => { const t = suma(v); return t ? Object.entries(v).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, x]) => [k, Math.round(1e6 * x / t) / 1e4]) : []; };
 const juntar = (M, k, votos) => { const z = M.get(k) || {}; for (const c in votos) z[c] = (z[c] || 0) + votos[c]; M.set(k, z); };
 
 /** Una elección cerrada con la misma forma que un corte: { distritos: [{ ubigeo, votos }], paises } */

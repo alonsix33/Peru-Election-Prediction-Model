@@ -8,7 +8,8 @@ const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('
 const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO_FINAL = 0.2;   // desde 93% basta un corte cada 0.2 puntos para reconstruir el historial
 const MOSTRAR = 6, FRESCO = 10e3;                                                          // candidatos en la tabla de primera vuelta; ms que se reutiliza una respuesta
 const PALETA = ['#ea6a14', '#0f6b45', '#7b3fa0', '#0e7c86'];                                // para candidatos sin color en la configuración
-const S = new Map(), red = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d, leerJson = f => JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
+// La página redondea una sola vez, al mostrar. Aquí se mandan decimales de sobra: con 3, un 50.1349 salía 50.14.
+const S = new Map(), red = (x, d = 5) => Math.round(x * 10 ** d) / 10 ** d, leerJson = f => JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
 
 /** Uno por % de actas distinto, más espaciados al final, y siempre el más reciente. */
 function elegir(filas) {
@@ -44,7 +45,7 @@ async function avanzar(db, e) {
   return s;
 }
 /** Una fila del recorrido de primera vuelta. La usa también scripts/generar_historia_quipu.js */
-const filaPrimera = (p, z) => ({ pct_actas: p, candidatos: z.candidatos.slice(0, MOSTRAR + 1).map(x => ({ codigo: x.codigo, crudo: red(x.crudo, 2), proy: red(x.m, 2), lo: red(x.lo, 2), hi: red(x.hi, 2), p_pasa: red(x.p_pasa) })), pasan: z.pasan });
+const filaPrimera = (p, z) => ({ pct_actas: p, candidatos: z.candidatos.slice(0, MOSTRAR + 1).map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), lo: red(x.lo), hi: red(x.hi), p_pasa: red(x.p_pasa) })), pasan: z.pasan });
 const crudoDe = c => { let a = 0, b = 0; const L = c.dept_breakdown.length ? c.dept_breakdown : c.district_breakdown; for (const x of [...L, ...c.pais_breakdown]) { a += x.a; b += x.b; } return a + b ? 100 * a / (a + b) : 50; };
 
 /**
@@ -87,8 +88,8 @@ function regiones(e, { corte, pct, z, esperados, termino }) {
   if (T) D.set(lugares.EXT, P.reduce((s, x) => s + (x.actas_total || 0) * (x.pct_actas || 0), 0) / T);
   const doms = z && e.tipo === 'segunda' ? new Map([...z.domestico.deptos.map(d => [d.ubigeo.slice(0, 2), d]), [lugares.EXT, (L => { const v = L.reduce((s, d) => s + d.votos, 0) || 1; return { votos: v, contado: L.reduce((s, d) => s + d.votos * d.contado, 0) / v, proyectado: L.reduce((s, d) => s + d.votos * d.proyectado, 0) / v }; })(z.exterior.paises)]]) : null;
   return lugares.REGIONES.map(u => {
-    const v = M.get(u) || {}, n = suma(v), d = doms && doms.get(u), p = termino ? 100 : !n ? 0 : D.get(u) ?? (d ? 100 * d.contado : pct), base = { u, nombre: lugares.nombre(u), pct: red(p, 1), contados: n };
-    if (d && !termino && p < 100) { const a = red(d.proyectado, 1), [A, B] = e.candidatos; return { ...base, votos: Math.max(n, Math.round(d.votos)), proyectado: true, top: n ? [[A.codigo, a], [B.codigo, red(100 - a, 1)]].sort((x, w) => w[1] - x[1]) : [] }; }
+    const v = M.get(u) || {}, n = suma(v), d = doms && doms.get(u), p = termino ? 100 : !n ? 0 : D.get(u) ?? (d ? 100 * d.contado : pct), base = { u, nombre: lugares.nombre(u), pct: red(p), contados: n };
+    if (d && !termino && p < 100) { const a = red(d.proyectado), [A, B] = e.candidatos; return { ...base, votos: Math.max(n, Math.round(d.votos)), proyectado: true, top: n ? [[A.codigo, a], [B.codigo, red(100 - a)]].sort((x, w) => w[1] - x[1]) : [] }; }
     return { ...base, votos: termino || p >= 100 ? n : Math.round(n + (1 - p / 100) * (p > 5 ? 0.5 * (100 * n / p) + 0.5 * esperados[u] : (esperados || {})[u] || 0)), proyectado: false, top: lugares.top(v) };
   });
 }
@@ -109,7 +110,7 @@ function armar(e, { h, corte, pct, z, esperados, termino, llamada, extra = {} })
     const todos = P.map(x => { const cr = 100 * (V[x.codigo] || 0) / T, firme = pasan.includes(x.codigo); return { ...con(x.codigo), votos: V[x.codigo] || 0, crudo: red(cr), proy: red(termino ? cr : x.m), lo: red(termino ? cr : x.lo), hi: red(termino ? cr : x.hi), prob: termino ? +firme : red(Math.min(x.p_pasa, 0.99)), firme }; });
     const pronto = pct < 20 && !pasan.length; if (!pronto) todos.sort((a, b) => b.firme - a.firme || b.prob - a.prob || b.proy - a.proy);   // por probabilidad de pasar; al inicio manda la proyección
     candidatos = todos.slice(0, MOSTRAR); const ya = pasan.length >= 2, pelea = ya ? [] : candidatos.filter(c => !c.firme && c.prob >= 0.05 && c.prob < 0.99), d = z && z.segundo_vs_tercero, empate = !pronto && pelea.length > 1 && !!d && Math.abs(d.ventaja) < d.margen, casi = ya ? null : candidatos.find(c => !c.firme && c.prob >= 0.99);
-    candidatos.forEach(c => { c.empate = empate && pelea.includes(c); }); const vistos = new Set(candidatos.map(c => c.codigo)); resto = orden.filter(k => !vistos.has(k) && V[k] > 0).map(k => { const { nombre, partido } = ficha(k); return { codigo: k, nombre, partido, votos: V[k], crudo: red(100 * V[k] / T, 2) }; });
+    candidatos.forEach(c => { c.empate = empate && pelea.includes(c); }); const vistos = new Set(candidatos.map(c => c.codigo)); resto = orden.filter(k => !vistos.has(k) && V[k] > 0).map(k => { const { nombre, partido } = ficha(k); return { codigo: k, nombre, partido, votos: V[k], crudo: red(100 * V[k] / T) }; });
     base.lectura = lectura.primera({ firmes: candidatos.filter(c => c.firme), pelea, casi, empate, pronto, termino }); q = { pronto }; base.segundo_vs_tercero = d || null;
   }
   candidatos.forEach(c => { nombres[c.codigo] = { corto: c.corto, color: c.color }; });

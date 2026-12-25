@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRegion } from '../api';
-import { mil, pct, votosDe } from '../textos';
+import { actas, mil, pct, votosDe } from '../textos';
 import { GRIS } from './estado';
 import mapa from './mapa.json';
 
@@ -49,7 +49,7 @@ export default function Regiones({ e }) {
       <div className="dosreg"><div className="lam"><Mapa e={e} reg={reg} elegir={elegir} /><p className="ley">Cada círculo es una región: más grande, más votos.{e.fin ? '' : ' Se llena conforme se cuentan sus actas.'} El color es de quien {e.fin ? 'ganó' : 'va adelante'}. {conColor.map(([k, c]) => <span key={k}><i style={{ background: c }} />{e.corto(k)}</span>)}{otros && <span><i style={{ background: GRIS }} />Otros</span>}</p></div>
         <div><label className="elige"><span>Busca tu región o tócala en el mapa</span><select value={reg} onChange={ev => elegir(ev.target.value)}>{L.map(z => <option key={z.u} value={z.u}>{z.nombre}</option>)}</select></label>
           <div className="ficha"><h3>{q.nombre}</h3>{q.top.length ? <><p className="de">% de los votos {conProyeccion(q) ? 'proyectados' : 'contados'}</p><ul>{q.top.map(([k, s]) => <li key={k}><span>{e.corto(k)}</span><span className="bar"><i style={{ transform: `scaleX(${s / 100})`, background: e.tono(k) }} /></span><b>{pct(s)}</b></li>)}</ul></> : <p>Todavía no llegan votos de aquí.</p>}
-            <p>{pct(q.pct, 0)} de actas contadas{falta(q) >= 1000 ? `. Faltan cerca de ${votosDe(falta(q))}` : ''}.</p></div>
+            <p>{actas(q.pct)} de actas contadas{falta(q) >= 1000 ? `. Faltan cerca de ${votosDe(falta(q))}` : ''}.</p></div>
           <Detalle key={reg} e={e} q={q} /></div></div></>
   );
 }
