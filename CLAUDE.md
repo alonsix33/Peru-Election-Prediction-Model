@@ -59,6 +59,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - **La primera vuelta de 2021 por mesa está incompleta**: 10,285 mesas sin votos (Lima y exterior). Por distrito sí está completa en el Perú.
 - En `onpe_live_snapshots`, `keiko_votos` y `sanchez_votos` **no** incluyen el exterior, y `captured_at` exportado a los CSV está en hora de Lima.
 - **Redondear una sola vez, al mostrar.** El servidor manda 5 decimales; con 3, el 50.1349 de Keiko salía 50.14%.
+- **Los dos primeros minutos después de un merge**, Cloudflare puede entregar la página nueva sin sus archivos (devuelve HTML con código 200). `index.html` lo detecta y recarga sola. No desplegar en plena noche electoral.
 - Una coma de más en `backend/package.json` tumba el despliegue. `npm test` no lo detecta si se corre con `node` directo.
 
 ## Hallazgos que no hay que volver a descubrir
