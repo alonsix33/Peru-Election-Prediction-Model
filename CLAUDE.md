@@ -32,6 +32,7 @@ node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noch
 node lab/noches/vivo.js 401 520 y.json.gz   # 2016 y 2021 en vivo (~3 min)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
+node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
 node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~1 min)
 node scripts/noche/noche_inventada.js 7 4   # ver la página en vivo con candidatos ficticios (con npm run dev en frontend)
@@ -63,7 +64,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 ## Hallazgos que no hay que volver a descubrir
 - "Lima reporta primero" fue **falso en 2026**: con 16.9% nacional, Lima iba en 11.6%. El sesgo está dentro de cada departamento, donde llega antes lo urbano.
 - La segunda vuelta de 2021 predice la de 2026 mucho mejor que la primera vuelta: 2.4 puntos de error por distrito contra 8.5.
-- Entre 2021 y 2026 el mapa casi no cambió (correlación 0.99 por distrito, 98% del voto con el mismo ganador). Entre 2016 y 2021 sí (0.28), porque cambió el rival. **Una mala referencia es el mayor riesgo para 2031.**
+- Entre 2021 y 2026 el mapa casi no cambió (correlación 0.99 por distrito, 98% del voto con el mismo ganador). Entre 2016 y 2021 sí (0.28), porque cambió el rival. **Una mala referencia es el mayor riesgo para 2031:** con otro rival, 19 llamadas equivocadas en 1,120 noches; sin referencia, 1 en 840. Si cambia un rival, partir solo de la primera vuelta. Detalle: `docs/QUIPU.md`, "Qué elección anterior usar".
 - El sesgo de llegada dentro de un distrito **no se puede aprender de una foto**: "poco contado" y "distinto" se ven igual. Solo de la trayectoria entre cortes (`est`).
 - La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
 - El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.

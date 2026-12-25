@@ -26,7 +26,7 @@ Abre `http://localhost:5173/?eleccion=r1_9999` (primera vuelta) o `r2_9999` (seg
 
 La línea base ya está generada (`backend/data/linea_base/r1_2031.json`): describe cada distrito con el voto de 2026. No hay que asignar "herederos".
 
-La página cambia sola. No hay nombres de candidatos escritos en ella, salvo en "Nuestras pruebas", que cuenta 2016, 2021 y 2026. Antes del primer voto dice que todavía no hay resultados y cómo va a ser la noche.
+La página cambia sola. No hay nombres de candidatos escritos en ella, salvo en "Nuestras pruebas", que cuenta 2011, 2016, 2021 y 2026. Antes del primer voto dice que todavía no hay resultados y cómo va a ser la noche.
 
 **3. Una semana antes: revisar la página de ONPE.** Suele estar en línea con datos de prueba. Abre la consola (F12 → Network) y comprueba que existan estas rutas; si cambiaron, se ajustan en `scripts/noche/recolector_onpe.js`. Detalle en `docs/ONPE_API.md`.
 
@@ -69,7 +69,9 @@ node scripts/armar_linea_base.js r2_2031 --primera r1_2031 --a CODIGO_A --b CODI
 ```
 `a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). 
 
-**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte solo de la primera vuelta y empieza con más duda. En el examen con noches nunca vistas, las 8 llamadas equivocadas salieron de usar una final con otro rival; partiendo solo de la primera vuelta hubo 0.
+**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte solo de la primera vuelta y empieza con más duda. Usar una final con otro rival hace que el margen falle más y que se equivoque más seguido. Pasó en los tres años probados: 2016 con 2011, 2021 con 2016 y 2026 con 2016 suman 19 llamadas equivocadas en 1,120 noches; sin referencia fue 1 en 840.
+
+El programa imprime un **parecido** entre esa final y la primera vuelta (de -1 a 1) para ayudar a decidir. 2026 con 2021 da 0.95. Con otro rival dio -0.27, 0.23 y 0.39. Es una ayuda y no una regla: en elecciones inventadas también sale bajo en 13% de los casos en que la referencia sí servía. Ante la duda, sin `--anterior`.
 
 **3. Probarla antes de usarla:** `node lab/noches/examen.js 240 1` corre noches al azar en un minuto.
 

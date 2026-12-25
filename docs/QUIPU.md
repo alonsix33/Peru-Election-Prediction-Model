@@ -69,6 +69,7 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 | H. Las combinaciones más raras de segunda vuelta, 50 veces cada una | 750 | 2 de 50 (5 si van en contra de la guía) | máximo 2 (y 4) |
 | I. **La segunda vuelta de 2011**, que Quipu nunca vio | 820 | 3, 7 y 1 | 0 |
 | J. Primera vuelta corregida después de G: 3,000 inventadas, 200 raras y 480 con votos reales | 3,680 | 30; 2 de 50; 2 y 2 | 1; 1; 0 y 0 |
+| K. Qué elección anterior sirve de referencia | 2,352 y 200 | ver abajo | la regla automática **no se aprobó**; la primera vuelta de 2016 con 2011, sí (0 de 200) |
 
 El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: es prudente a propósito.
 
@@ -106,10 +107,10 @@ En F, **con los mismos rivales de la final anterior hubo 0 errores en 2,339 noch
 | Año | Actas | ONPE (Keiko) | Quipu, mediana de 120 órdenes | Final | Dentro del margen |
 |---|---|---|---|---|---|
 | 2016 | 36.1% | 49.4% | 50.4% ±1.8 | 49.88% | 86% de los órdenes |
-| 2021 | 42.0% | 52.9% | 50.1% ±1.9 | 49.88% | 100% |
+| 2021 | 42.0% | 52.9% | 49.9% ±1.8 | 49.88% | 100% |
 | 2026 (127 cortes reales) | 4.5% | 53.4% | 50.1% ±3.1 | 50.13% | sí |
 
-En ese primer corte el número central caía apenas del lado equivocado en 2016 y en 2021. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
+2016 y 2021 parten solo de la primera vuelta de ese año, porque el rival de Keiko cambió las dos veces (ver "Qué elección anterior usar"). En ese primer corte el número central de 2016 caía apenas del lado equivocado, y el de 2021 se mueve alrededor del empate hasta el 80% de actas. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
 
 **Primeras vueltas recreadas**, 40 órdenes de llegada por año. Con qué frecuencia los dos primeros eran los que pasaron:
 
@@ -127,6 +128,26 @@ En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empa
 - **Los votos son reales, mesa por mesa. El orden de llegada de 2016, 2021 y la primera vuelta de 2026 no se conoce.** En las segundas vueltas se probaron 120 órdenes por año que pasan por las cifras que ONPE publicó esas noches. En las primeras se usó el orden del 7 de junio de 2026 con variaciones.
 - En el examen, 6 de cada 10 noches tienen el resultado alterado al azar, y el orden de llegada va de lo normal a lo absurdo. Las semillas del examen no se usaron para ajustar.
 - El modelo se ajustó con 2026 y algo de 2021. Al sumar 2016 y 2021 cambió un solo supuesto general: cuánto puede moverse el voto del exterior entre elecciones (de ±4 a ±10 puntos, y de ±4 a ±8 entre países).
+
+### Qué elección anterior usar
+Se corrieron las mismas noches con distintas referencias (`lab/noches/referencia.js`, 2,352 noches, siete tipos de llegada):
+
+| Proyectando | Referencia | Llamadas equivocadas | Con 5% de actas, el margen contiene el resultado en |
+|---|---|---|---|
+| 2016 | ninguna | 0 de 364 | 95% |
+| 2016 | 2011 (Humala) | 1 de 364 | 85% |
+| 2021 | ninguna | 0 de 280 | 99% |
+| 2021 | 2016 (Kuczynski) | 13 de 560 | 82% |
+| 2021 | 2011 (Humala) | 0 de 196 | 90% |
+| 2026 | ninguna | 1 de 196 | 98% |
+| 2026 | 2016 (Kuczynski) | 5 de 196 | 85% |
+| 2026 | 2011 (Humala) | 2 de 196 | 95% |
+
+Con otro rival la proyección puede salir más cerca en promedio, pero **el margen promete más de lo que sabe**, y ahí nacen las llamadas equivocadas. Por eso la guía: si cambió un rival, partir solo de la primera vuelta. Las recreaciones de 2021 no la cumplían (usaban 2016) y se corrigieron el 25 de diciembre de 2026.
+
+Se probó una regla automática (usar la referencia si se parece a la primera vuelta, 0.6 o más de correlación) y **no se aprobó**: en elecciones inventadas rechaza 13% de las referencias que sí sirven. `armar_linea_base.js` muestra ese parecido solo como ayuda.
+
+En **primera vuelta** es distinto: el mapa político anterior siempre ayuda, porque Quipu aprende esa noche cómo se reparte cada candidato sobre él. Con 2011 de base, el error de 2016 con 10% de actas baja de 1.18 a 0.50 puntos.
 
 ## Límites
 - **Cuatro elecciones reales, y Keiko está en las cuatro.** Una final sin ella solo se ha probado con elecciones inventadas. Los errores aparecen cuando el rival es nuevo: los 8 del examen B partían de una final con otro rival, y los 8 de F también tenían rivales nuevos. **Si el rival cambia, es más seguro partir solo de la primera vuelta.**

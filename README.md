@@ -9,7 +9,7 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Prueba | Resultado |
 |---|---|
 | Segunda vuelta 2026, 127 cortes reales de ONPE | Error medio 0.06 puntos (el modelo de junio: 0.77). El resultado cayó siempre dentro del margen |
-| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 50.1% ±1.9, sin favorito claro. Final: 49.9% |
+| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 49.9% ±1.8, sin favorito claro. Final: 49.9% |
 | Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.8, sin favorito claro. Final: 49.9% |
 | Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
 | Llamar al ganador, noches nuevas (segunda vuelta) | 0 equivocadas de 1,200; con tipos de noche nunca vistos, 8 de 900 |
@@ -17,7 +17,7 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | **2011, una elección que nunca vio** | 0 equivocadas de 820. Con 75% de actas ONPE daba 50.1% a Humala; Quipu, 51.6%; terminó 51.4% |
 | 7,000 segundas vueltas inventadas | 8 equivocadas (0.11%), todas con rivales nuevos |
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
-| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 480 noches con votos de 2016, 2021 y 2026; 1 de 3,000 en elecciones inventadas, con hasta 38 candidatos |
+| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 680 noches con votos de 2016, 2021 y 2026; 1 de 3,000 en elecciones inventadas, con hasta 38 candidatos |
 
 En 2016 y 2021 los votos son reales, pero el orden de llegada está reconstruido. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
 
@@ -38,7 +38,7 @@ backend/                    API en Node (Railway)
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
   resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
-  pruebas/                  "Nuestras pruebas": 2016, 2021 y 2026. Las cifras se cambian en cifras.js
+  pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js
   textos.js                 cómo se escriben los números
 scripts/
   noche/                    recolector_onpe.js (se pega en el navegador) · ensayo_noche.js · noche_inventada.js (ver la

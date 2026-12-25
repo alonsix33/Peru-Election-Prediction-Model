@@ -14,3 +14,7 @@ const primera = q.tipo === 'primera'; delete q.tipo;
 if (!nombre || (primera ? !q.anterior : !q.primera || !q.a || !q.b)) { console.error('Faltan datos. Los ejemplos están al inicio de este archivo.'); process.exit(1); }
 const L = primera ? armarPrimera(q) : armarSegunda(q), f = path.join(__dirname, '../backend/data/linea_base', nombre + '.json'); fs.writeFileSync(f, JSON.stringify(L));
 console.log(`${f}\n${L.descripcion}\n${L.distritos.length} distritos, ${L.paises.length} países, ${Math.round(L.distritos.reduce((s, d) => s + d.v, 0) + L.paises.reduce((s, d) => s + d.v, 0)).toLocaleString('es-PE')} votos esperados`);
+if (!primera && q.anterior) { // ¿La final de referencia se parece a lo que ya dijo la primera vuelta de este año? Correlación por distrito, pesada por votos
+  const D = L.distritos, W = D.reduce((s, d) => s + d.v, 0), m = k => D.reduce((s, d) => s + d.v * d[k], 0) / W, a = m('ref'), b = m('r1'), c = (i, x, j, y) => D.reduce((s, d) => s + d.v * (d[i] - x) * (d[j] - y), 0), r = c('ref', a, 'r1', b) / Math.sqrt(c('ref', a, 'ref', a) * c('r1', b, 'r1', b));
+  console.log(`Parecido entre ${q.anterior} y ${q.primera}: ${r.toFixed(2)}. ${r >= 0.6 ? 'Se parecen.' : 'OJO, se parecen poco: si cambió un rival, genérala sin --anterior (docs/NOCHE_ELECTORAL.md).'}`);
+}

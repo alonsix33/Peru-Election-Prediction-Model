@@ -193,5 +193,20 @@ Las recreaciones de 2021 usaban 2016 como referencia, en contra de nuestra propi
 
 K3 se corrigió antes de correr nada: la primera versión pedía revisar las 8 fallas de F, pero esas noches no usaban ninguna referencia (el generador ya sigue la guía).
 
+**Resultado de K1 a K4.** Se corrieron una vez. **La regla de 0.6 no se aprueba** y no decide nada por su cuenta.
+
+| Examen | Salió | |
+|---|---|---|
+| K1 | 2 de 196 equivocadas; error con 20% de actas 0.72, contra 1.82 sin referencia | Aprobado, justo en el límite |
+| K2 | 5 de 196 equivocadas y margen que contiene 85% con 5% de actas, pero menos error que sin referencia (0.95 contra 1.82) | **No se cumplió**: se esperaba más error |
+| K3 | Rechaza 95% | Aprobado, justo en el límite |
+| K4 | Acepta 86.5%, no 95% | **No aprobado** |
+
+**Qué queda en pie.** Con otro rival el daño no está en el error promedio sino en el margen: promete más de lo que sabe, y de ahí salen 19 llamadas equivocadas en 1,120 noches, contra 1 en 840 sin referencia. Se mantiene la guía de siempre (si cambió un rival, sin final anterior) y el parecido se muestra solo como ayuda.
+
+Con esa corrección, las 120 noches de 2021 del examen E se repitieron: 0 llamadas equivocadas, igual que antes.
+
 **K5, anotado antes de correrlo.** La primera vuelta de 2016 ya puede partir del mapa político de 2011, como hace Quipu con todas las demás. En 60 noches de práctica (semillas 9001 a 9060) el error de los tres primeros con 10% de actas baja de 1.18 a 0.50 puntos y el margen se reduce casi a la mitad. Examen: 100 noches en vivo con llegadas difíciles (semilla 3006) y 100 normales (3007). Se aprueba con 1 o menos noches con error en cada una.
+
+**Resultado de K5:** 0 de 100 y 0 de 100. Aprobado.
 
