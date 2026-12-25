@@ -188,6 +188,7 @@ Las recreaciones de 2021 usaban 2016 como referencia, en contra de nuestra propi
 |---|---|
 | K1. 2026 con 2011 (parecido 0.77, la regla la acepta), 196 noches, semilla 8804 | 2 o menos llamadas equivocadas (1%), y con 20% de actas el error no supera en más de 10% al de no usar ninguna |
 | K2. 2026 con 2016 (parecido 0.23, la regla la rechaza), mismas noches | Sale peor que no usar ninguna: más error con 20% de actas |
-| K3. Las 8 noches que fallaron en F y las 7 de H | La regla rechaza la referencia en 12 o más de las 15 |
-| K4. Noches de F con los mismos rivales, 200 al azar | La regla acepta la referencia en 95% o más |
+| K3. Elecciones inventadas donde cambiaron los dos rivales, 200 noches | La regla rechaza la referencia en 95% o más |
+| K4. Elecciones inventadas con los mismos rivales, 200 noches | La regla acepta la referencia en 95% o más |
 
+K3 se corrigió antes de correr nada: la primera versión pedía revisar las 8 fallas de F, pero esas noches no usaban ninguna referencia (el generador ya sigue la guía).

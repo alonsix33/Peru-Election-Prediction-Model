@@ -7,9 +7,15 @@ import NOCHES from './noches.json';
 
 /* Cuatro segundas vueltas, contadas con la aguja. Al bajar, la noche avanza.
  * 2026: los 127 cortes reales de ONPE. 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
- * (exámenes I3 y E). La de 2011 va al final porque es la prueba a ciegas: no se usó para construir nada.
+ * (exámenes I3 y E). La de 2011 es la prueba a ciegas: no se usó para construir nada.
  * noches.json: [% de actas, conteo, proyección, margen de error, hora], en puntos de diferencia a favor de Keiko. */
 const ANOS = [
+  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', anuncio: 82, pasos: [
+    [75.3, '5 de junio, 10:07 p. m.', 'Primer reporte: 75% de las actas contadas. En el conteo de ONPE van casi iguales, con 50.1% de los votos para Humala y 49.9% para Keiko. Quipu calcula que Humala ganaría con 3.2 puntos de ventaja.'],
+    [82, '5 de junio, cerca de la medianoche', 'Con 82% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Humala. En el conteo de ONPE, Humala llevaba 1.4 puntos de ventaja.'],
+    [95.2, '7 de junio, 11:38 a. m.', 'Con 95% de las actas contadas, la ventaja de Humala en el conteo de ONPE llega a 3.2 puntos. Es casi lo mismo que Quipu calculaba desde la primera noche.'],
+    [100, '17 de junio: todas las actas contadas', 'Ganó Humala, con 51.4% de los votos contra 48.6% de Keiko: unos 447 mil votos más.']],
+    cifra: '0 de 820', sig: 'veces se equivocó de ganador, en las 820 noches que armamos con esta elección.', det: <><p>Las de 2016, 2021 y 2026 nos sirvieron para construir Quipu. Esta no: la dejamos aparte, escribimos cuántos errores íbamos a aceptar y recién ahí la abrimos. Es la prueba más parecida a lo que va a pasar en la próxima.</p><p>De 2011 no conseguimos los votos de cada mesa, solo los de cada distrito. Dentro de cada distrito, repartimos las mesas como en 2021.</p></> },
   { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', pasos: [
     [36.1, 'Primer reporte: 36% de las actas contadas', 'En el conteo de ONPE va adelante Kuczynski, con 50.6% de los votos contra 49.4% de Keiko. Quipu se inclina un poco hacia Keiko, pero su margen de error todavía es muy grande. Por eso no nombra a nadie.'],
     [69.6, '70% de las actas contadas', 'Quipu ya los ve casi empatados. Como hay más actas contadas, su margen de error bajó a la mitad.'],
@@ -29,12 +35,6 @@ const ANOS = [
     [98.26, '12 de junio, 9:38 a. m.', 'Con 98% de las actas contadas, Keiko pasa adelante en el conteo de ONPE. Quipu lo habría dicho tres días antes.'],
     [100, '28 de junio: todas las actas contadas', 'Ganó Keiko, con 0.27 puntos de ventaja: unos 50 mil votos.']],
     cifra: '3 días antes', sig: 'que el conteo de ONPE, Quipu habría dicho que ganaba Keiko.', det: <><p>De esta elección guardamos las 127 actualizaciones de ONPE. En todas, el resultado oficial estuvo dentro del margen de error de Quipu.</p><p>Para adelantarse, Quipu también lee las actas observadas: las que tenían algo por revisar. ONPE ya mostraba sus votos, pero todavía no los sumaba.</p></> },
-  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que nunca había visto', gano: 'Humala', anuncio: 82, pasos: [
-    [75.3, '5 de junio, 10:07 p. m.', 'Primer reporte: 75% de las actas contadas. En el conteo de ONPE van casi iguales, con 50.1% de los votos para Humala y 49.9% para Keiko. Quipu calcula que Humala ganaría con 3.2 puntos de ventaja.'],
-    [82, '5 de junio, cerca de la medianoche', 'Con 82% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Humala. En el conteo de ONPE, Humala llevaba 1.4 puntos de ventaja.'],
-    [95.2, '7 de junio, 11:38 a. m.', 'Con 95% de las actas contadas, la ventaja de Humala en el conteo de ONPE llega a 3.2 puntos. Es casi lo mismo que Quipu calculaba desde la primera noche.'],
-    [100, '17 de junio: todas las actas contadas', 'Ganó Humala, con 51.4% de los votos contra 48.6% de Keiko: unos 447 mil votos más.']],
-    cifra: '0 de 820', sig: 'veces se equivocó de ganador, en las 820 noches que armamos con esta elección.', det: <><p>Las otras tres elecciones nos sirvieron para construir Quipu. Esta no: la dejamos aparte, escribimos cuántos errores íbamos a aceptar y recién ahí la abrimos. Es la prueba más parecida a lo que va a pasar en la próxima.</p><p>De 2011 no conseguimos los votos de cada mesa, solo los de cada distrito. Dentro de cada distrito, repartimos las mesas como en 2021.</p></> },
 ];
 /* 7 de junio de 2026, 9:42 p. m., 50.08% de actas: distritos del Perú sin un solo voto contado, los seis con más votos */
 const LUGARES = [['Callao', 66.8, 67.5], ['Ventanilla, Callao', 57.0, 57.8], ['Callería, Ucayali', 58.4, 58.8], ['Tacna', 40.5, 40.6], ['Gregorio Albarracín, Tacna', 25.2, 25.4], ['Tumbes', 62.4, 63.0]];
