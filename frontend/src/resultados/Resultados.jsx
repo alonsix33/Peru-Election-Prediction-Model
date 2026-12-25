@@ -16,19 +16,18 @@ function Agenda({ e }) {
   return <><h2>Cómo va a ser la noche</h2><ul className="agenda"><li><b>5 p. m.</b>Cierran las mesas y empieza el conteo.</li><li><b>En la noche</b>Llegan los primeros votos. Son solo de algunos lugares, así que todavía no dicen {e.v === 2 ? 'quién gana' : 'quiénes pasan'}.</li><li><b>Cuando haya certeza</b>Aquí vas a leer {e.v === 2 ? 'quién ganó' : 'quiénes pasan a la segunda vuelta'}. Si la diferencia es mínima, puede tomar días.</li></ul></>;
 }
 /**
- * Al bajar, lo principal se queda arriba. Tres partes, cada una con lo suyo: qué se sabe, el botón para volver y las actas contadas.
+ * Al bajar, lo principal se queda arriba: qué se sabe y cuántas actas van contadas. Solo informa, no tiene botones.
  * El % de actas va pegado a su barra: dentro de lo contado si cabe, y si no, justo después. Está dos veces: `lleno` es la parte contada, recortada
  * donde llega el conteo, así el texto siempre contrasta. Si algo falla, la barra pasa a ser un aviso negro, como los demás avisos.
  */
 export function Franja({ e, seVe, aqui, aviso }) {
   const k = confianza(e), dato = <span>{actas(e.p)} de actas<i> contadas</i></span>;
   const f = (
-    <div className={`franja${e.si ? ' si' : ''}${seVe ? ' ve' : ''}`}>
-      <div className="fr-dice" aria-hidden="true"><b key={e.corta}>{e.corta}</b>
+    <div className={`franja${e.si ? ' si' : ''}${seVe ? ' ve' : ''}`} aria-hidden="true">
+      <div className="fr-dice"><b key={e.corta}>{e.corta}</b>
         <p>{k ? <><strong>{k.texto}</strong> de probabilidad{!k.c.firme && ` de que ${k.que} ${k.c.corto}`}</> : e.fin ? (e.v === 2 ? `Con ${puntos(e.g)} de ventaja` : 'Resultado final') : e.si ? 'Faltan votos por contar' : 'Es muy pronto para saberlo'}</p></div>
-      <button type="button" aria-label="Volver arriba" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}><Icono n="subir" /><span>Subir</span></button>
-      {aviso ? <p className="fr-aviso" aria-hidden="true"><span>{actas(e.p)} de actas</span><span>{aviso}</span></p>
-        : <div className="fr-actas" aria-hidden="true" style={{ '--p': `${e.p}%` }}><p>{dato}</p><p className="lleno">{dato}</p></div>}
+      {aviso ? <p className="fr-aviso"><span>{actas(e.p)} de actas</span><span>{aviso}</span></p>
+        : <div className="fr-actas" style={{ '--p': `${e.p}%` }}><p>{dato}</p><p className="lleno">{dato}</p></div>}
     </div>);
   return aqui ? f : createPortal(f, document.body);   // fuera de #root: en Safari anteriores, lo fijo dentro de un contenedor con container-type no se queda fijo
 }

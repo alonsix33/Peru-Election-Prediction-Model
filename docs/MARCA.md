@@ -42,7 +42,7 @@ Titular 42 a 84 píxeles, sección 34, nombre 27, texto 17 a 19, secundario 15, 
 
 ## Piezas
 - **Titular:** amarillo mientras no se sabe, azul cuando ya se anunció. **Franja:** lo principal, al bajar.
-- **La franja** tiene tres partes y ninguna flota: lo que se sabe; el botón para subir, en su propia casilla y separado por una línea, como en la cédula; y las actas contadas, escritas dentro de su barra. Lo contado va en tinta, porque es de ONPE. Si ONPE se detiene o no hay internet, la barra entera pasa a ser un aviso negro.
+- **La franja** solo informa: lo que se sabe, y las actas contadas escritas dentro de su barra. No lleva botones ni líneas que dividan. Lo contado va en tinta, porque es de ONPE. Si ONPE se detiene o no hay internet, la barra entera pasa a ser un aviso negro.
 - **Un número va pegado a lo que mide.** Si hay una barra, dentro o al borde de la barra.
 - **Botones:** un solo botón azul por pantalla, el que más importa; los demás, con borde. Miden 46 píxeles de alto (`--alto`).
 - **Lo que va lado a lado mide lo mismo:** misma altura, letra y esquina. Etiqueta y botón, 38 píxeles (`--alto-chico`). El área para el dedo nunca baja de 44, aunque se vea más chico.
