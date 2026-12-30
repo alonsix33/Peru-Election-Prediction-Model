@@ -121,6 +121,16 @@ function rarezas(nombres, g, L, semilla) {
   return { voto: j => F.voto.reduce((s, f) => s + f(j), 0), pesa: i => F.pesa.reduce((s, f) => s * f(i), 1), llega: (i, p) => (F.orden.length ? F.orden[0](i) : p) + F.llega.reduce((s, f) => s + f(i), 0), lee: (k, q) => F.lee.reduce((z, f) => f(z, q), k), mira: q => q >= 0.995 || F.mira.every(f => f(q)) };
 }
 
+/**
+ * Actas observadas, como en 2026: una parte de las actas (más en unas regiones que en otras) llega a su hora, ONPE muestra sus votos y no los suma.
+ * Tres de cada cuatro se cuentan recién al final; el resto, de a pocos desde el 90%.
+ */
+function observar(g, ord, f, r) {
+  const n = ord.length, ix = Array.from({ length: n }, (_, i) => i).sort((a, b) => ord[a] - ord[b]), rk = new Float64Array(n); ix.forEach((i, k) => { rk[i] = k / n; });
+  const M = new Map(), peso = d => { if (!M.has(d)) M.set(d, exp(0.8 * r.n())); return M.get(d); }, es = Uint8Array.from({ length: n }, (_, i) => +(r.u() < f * peso(g.dep[g.ui[i]]))), sal = Float64Array.from(rk, (x, i) => (!es[i] ? x : Math.max(x, r.u() < 0.75 ? 2 + r.u() : r.entre(0.9, 1))));
+  return { ord: sal, ver: (s, q, A, B) => { const L = new Map(); for (let i = 0; i < n; i++) if (es[i] && !s[i] && rk[i] <= q && A[i] + B[i]) { const u = g.us[g.ui[i]], z = L.get(u) || { ubigeo: u, keiko_votos: 0, sanchez_votos: 0, actas: 0 }; z.keiko_votos += A[i]; z.sanchez_votos += B[i]; z.actas++; L.set(u, z); } return [...L.values()]; } };
+}
+
 /* ---------- Una noche. ver(x) recibe cada corte (lo usa scripts/noche/noche_inventada.js) ---------- */
 const combinacion = (vuelta, r, fija) => { const q = { MARGEN: r.elegir(MARGEN), LLEGADA: r.elegir(LLEGADA), MAPA: r.elegir(MAPA), RITMO: r.elegir(RITMO), ...(vuelta === 'segunda' ? { HISTORIA: r.elegir(HISTORIA) } : { CANDIDATOS: r.elegir(CANDIDATOS) }) }; return { ...q, ...(fija || {}) }; };
 function segunda(semilla, fija, ver) {
@@ -134,7 +144,7 @@ function segunda(semilla, fija, ver) {
   const Z = q.RARO && q.RARO.length ? rarezas(q.RARO, g, Float64Array.from(sA, logit), semilla) : null, pesa = Z ? Float64Array.from({ length: X.n }, (_, i) => Z.pesa(i)) : null;
   if (Z) { const V = new Float64Array(g.nu); for (let i = 0; i < X.n; i++) V[ui[i]] += X.validos[i] * pesa[i]; sA = centrar({ ...g, V }, Float64Array.from(sA, (x, j) => logit(clip(x, 1e-6, 1 - 1e-6)) + Z.voto(j)), meta); }   // la sorpresa no está en la base, y el resultado final sigue siendo el pedido
   const A = new Float64Array(X.n), B = new Float64Array(X.n), vuelta = r.entre(0.85, 1.12); for (let i = 0; i < X.n; i++) { const n = Math.round(X.validos[i] * vuelta * (Z ? pesa[i] : 1)); if (!n) continue; A[i] = Math.round(n * clip(sA[ui[i]] + sd / 100 * r.n(), 0, 1)); B[i] = n - A[i]; }
-  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r).filter(q_ => !Z || Z.mira(q_)), ord = Z ? orden(g, r, q.LLEGADA, sA).map((p, i) => Z.llega(i, p)) : orden(g, r, q.LLEGADA, sA), out = W.porOrden(ord, qs).map((s, k) => { const c = Z ? Z.lee(arm.corte(s), qs[k]) : arm.corte(s), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us, y, q: qs[k], ord, A, B }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '' && !y.espera)].map(x => +x.toFixed(6)); });
+  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r).filter(q_ => !Z || Z.mira(q_)), ord0 = Z ? orden(g, r, q.LLEGADA, sA).map((p, i) => Z.llega(i, p)) : orden(g, r, q.LLEGADA, sA), O = q.OBS ? observar(g, ord0, q.OBS, W.azar(semilla + 3e8)) : null, ord = O ? O.ord : ord0, out = W.porOrden(ord, qs).map((s, k) => { const c = Z ? Z.lee(arm.corte(s), qs[k]) : arm.corte(s); if (O) c.observadas = O.ver(s, qs[k], A, B); const y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us, y, q: qs[k], ord, A, B }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '' && !y.espera)].map(x => +x.toFixed(6)); });
   return { vuelta: 'segunda', semilla, q, usa, T, out };
 }
 /** Un recolector con fallas, como el del 7 de junio. Devuelve el corte tal como lo habría leído. */

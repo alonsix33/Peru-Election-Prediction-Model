@@ -473,7 +473,7 @@ La página suma las 7,000 de ZF y las 5,000 primeras vueltas de W, Y1 e Y4: **4 
 
 Pedido del usuario: 5,000 finales inventadas que terminan con 0.01 a 0.5 puntos de diferencia, con candidatos nuevos, sin base o con una base equivocada, y con lo menos probable encima ("es el Perú, puede pasar todo"). En cada noche corren los dos modelos: Quipu y el cruce (`backend/model/cruce.js`, con qué % de actas uno pasa al otro en el conteo de ONPE). Código: `lab/noches/extrema.js`; las 16 rarezas, en `RARO` de `inventadas.js`.
 
-**Reparto.** 1,000 noches por cada décima (0.01 a 0.1, ..., 0.4 a 0.5) y 1,000 por cada base (los mismos rivales, un candidato nuevo, dos, base equivocada, sin base). Cuatro de cada diez sin rarezas, cuatro con una y dos con dos o tres. Se mira un corte por punto al final, y cuatro de cada diez noches se empieza a mirar tarde. Semillas 8201 a 8205.
+**Reparto.** 1,000 noches por cada décima (0.01 a 0.1, ..., 0.4 a 0.5) y 1,000 por cada base (los mismos rivales, un candidato nuevo, dos, base equivocada, sin base). Cuatro de cada diez sin rarezas, cuatro con una y dos con dos o tres. Se mira un corte por punto al final, y cuatro de cada diez noches se empieza a mirar tarde. Semilla 8201, noches 0 a 4,999.
 
 **Lo que se cambió antes, con 1,100 noches de práctica (semillas 8102 y 8103).** Las rarezas encontraron tres supuestos equivocados; ninguno se arregla por caso:
 1. Un % de actas que no cuadra con los votos se ignoraba siempre. Si se sostiene mientras el conteo avanza, ahora manda (una región que casi no va a votar, mesas que no se instalan).
@@ -492,3 +492,46 @@ Pedido del usuario: 5,000 finales inventadas que terminan con 0.01 a 0.5 puntos 
 | AD | La noche real de 2026, completa | El anuncio no se atrasa, y el margen contiene el resultado en 100% |
 
 Si AC o AD fallan, el cambio que lo cause no entra, aunque mejore la prueba extrema.
+
+**Resultado de AA. Aprobados AA2, AA4, AB1 y AB2. No aprobado AA1.**
+
+| | Resultado | |
+|---|---|---|
+| AA1 | **0.61%**: 12 de 1,965. Margen, 96.8% | **No aprobado** (límite, 0.5%). Nueve de las 12 usan una base equivocada, en contra de la guía. Siguiendo la guía son 3 de 1,585 (0.19%) |
+| AA2 | 2.3%: 58 de 2,521. Margen, 92.1% | Aprobado |
+| AA3 | 23%: 120 de 514 | Lo que nadie puede saber. Con 99% de actas el conteo de ONPE tenía adelante al que ganó en 98%, y Quipu en 68% |
+| AA4 | 99.7% y 100% | Aprobado |
+| AB1 | Ocurre en 96.4%, y el rango lo contiene en 98.8% | Aprobado, con la primera versión del cruce |
+| AB2 | 0.42 y 0.15 | Aprobado |
+
+Por décima de ventaja, sin contar AA3. "Adelante": en cuántas noches Quipu tenía adelante al que terminó ganando, y entre paréntesis el conteo de ONPE:
+
+| Terminó con | Noches | Anuncia antes del final | Anuncios malos | Adelante con 95% de actas | con 98% | con 99% |
+|---|---|---|---|---|---|---|
+| Sin rarezas: 0 a 0.1 | 381 | 2% | 3 | 63% (55%) | 76% (59%) | 86% (64%) |
+| 0.1 a 0.2 | 386 | 7% | 6 | 83% (58%) | 95% (62%) | 99.5% (70%) |
+| 0.2 a 0.3 | 364 | 27% | 0 | 94% (58%) | 99% (70%) | 100% (83%) |
+| 0.3 a 0.4 | 381 | 58% | 3 | 94% (70%) | 99.7% (78%) | 100% (89%) |
+| 0.4 a 0.5 | 293 | 75% | 0 | 98% (71%) | 100% (81%) | 100% (92%) |
+| Con rarezas: 0 a 0.1 | 509 | 6% | 16 | 61% (51%) | 76% (53%) | 84% (57%) |
+| 0.1 a 0.2 | 521 | 9% | 17 | 78% (58%) | 92% (62%) | 97% (68%) |
+| 0.2 a 0.3 | 464 | 25% | 10 | 85% (59%) | 98% (66%) | 99% (73%) |
+| 0.3 a 0.4 | 440 | 45% | 6 | 90% (62%) | 99% (71%) | 99.5% (80%) |
+| 0.4 a 0.5 | 389 | 56% | 6 | 89% (68%) | 99% (76%) | 99% (89%) |
+
+**Lo que se aprendió.** Cuando anuncia con 95% de actas o más casi no falla (1 de cada 200). En finales así de reñidas, los pocos anuncios que hace antes del 85% salen mal entre un tercio y la mitad de las veces: si terminó empatada y anunció temprano, es porque leyó mal el país. Son pocos (66 de 4,486 noches) y casi todos con una base equivocada. No se agrega una regla para eso con estas mismas noches.
+
+## Examen AB: el cruce, segunda versión. Anotado antes de correrlo
+
+El usuario pidió la décima: "entre 98% y 99%" no sirve cuando ONPE da tres decimales. La segunda versión separa las actas observadas, que se resuelven al final, y saca el margen de error de qué tan seguro está Quipu de la diferencia. Con la noche real del 7 de junio, desde 96% de actas se equivoca 0.07 puntos en promedio (0.16 como máximo) y el margen contiene el cruce en 324 de 324 reportes. Es una noche conocida: no cuenta como examen.
+
+2,000 finales inventadas de 0.05 a 2 puntos, siguiendo la guía, con 0.5% a 6% de actas observadas y cuatro de cada diez con una rareza (sin las de AA3). Semilla 8301: `node lab/noches/extrema.js 0-2000 8301 examen_AB.json.gz cruce`. Se mide solo cuando la página lo mostraría: 90% de actas o más, ONPE muestra adelante al otro, y Quipu está 80% seguro o más y sin alertas.
+
+| | Se aprueba si |
+|---|---|
+| AB3. ¿Pasa de verdad? | Ocurre en 95% o más de los reportes |
+| AB4. Margen de error | Contiene el cruce en 93% o más |
+| AB5. La décima | Error típico de 0.2 puntos o menos entre 95% y 97% de actas, 0.12 entre 97% y 98%, y 0.05 desde 98% |
+| AB6. Cuántas actas faltan | Desde 97% de actas, error típico de 100 actas o menos |
+
+Examinado y descartado: dar la hora del cruce. Con más de 97.5% de actas ONPE avanza a saltos, y el ritmo de las últimas 24 horas se equivoca por unas 44 horas (las dos noches de 2026). También avisar de antemano que el otro pasaría adelante por un rato: en la noche real lo veía desde 80% de actas, pero en 600 noches inventadas acierta la mitad de las veces.
