@@ -436,3 +436,18 @@ La versión por distrito, que es la vigente, con el punto de partida nuevo del e
 **W, X e Y suman 10,000 noches. La versión vigente se equivocó en 2.** La capa por mesa, en 4 de 4,000 donde la vigente tuvo 0: anuncia antes (11% y 10% más noches) a cambio de un poco de seguridad. Queda examinada y sin conectar.
 
 **Lo que salió después, con la noche real.** En la primera vuelta de abril, entre 96% y 99.5% de actas, el margen de Sánchez no contenía su resultado en 8 de 11 cortes. No venía de estos cambios: antes pasaba igual. Lo que faltaba eran las actas observadas, que en esa prueba no se le daban. Con ellas (`completa.js observadas`) lo contiene en 11 de 11, el error baja de 0.08 a 0.002 y lo daría por clasificado el 5 de mayo en vez del 11. Fueron 5,813, más del triple que en junio, y el recolector las releía todas en cada vuelta: se corrigió.
+
+## Exámenes Z: los de "Nuestras pruebas", repetidos con la versión actual. Anotado antes de correrlos
+
+La página citaba exámenes hechos antes de V, W y Y (A, B, C, E, F, I y J1). Se repiten con noches nuevas y los mismos límites. E e I3 se repiten con las mismas noches, porque son el retrato de 2011, 2016 y 2021 que muestra la página.
+
+| Examen | Noches | Se aprueba si las llamadas equivocadas son |
+|---|---|---|
+| ZA. Votos reales, tipos de llegada conocidos (semilla 3021) | 1,200 | 6 o menos |
+| ZB. Votos reales, tipos nunca usados para ajustar (semilla 3022) | 900 | 18 o menos |
+| ZC. 2016 y 2021 en vivo (órdenes 521 a 640) | 240 | 2 o menos |
+| ZE y ZI3. Las noches fieles de 2016, 2021 y 2011 | 360 | 2 y 1 o menos |
+| ZI1 y ZI2. 2011, resultado real y alterado (semillas 8011 y 8012) | 350 y 350 | 3 y 7 o menos |
+| ZF. Segundas vueltas inventadas, las 2,160 combinaciones (semilla 7021) | 7,000 | 70 o menos |
+
+El margen tiene que contener el resultado en 95% o más de los cortes (90% en ZC, ZE y ZI). 2011 ya no es una prueba a ciegas: su voto del extranjero es uno de los cuatro casos con que se fijó `AFUERA`.

@@ -41,6 +41,7 @@ const bilateral = (f, a, b) => 100 * f[a] / (f[a] + f[b]);
  * @param {string} q.a, q.b       códigos de los dos finalistas en esa primera vuelta (A es el que se proyecta)
  * @param {string} [q.anterior]   segunda vuelta anterior, p. ej. 'r2_2021'
  * @param {string} [q.a_ant], [q.b_ant]  a quién "hereda" cada finalista en la elección anterior
+ * @param {number} [q.componentes]  cuántos componentes de la primera vuelta usar; si no se dice, 5 sin final anterior y 0 con ella
  */
 function armarSegunda(q) {
   const P = leer(q.primera, q.carpeta), Q = q.anterior ? leer(q.anterior) : null, { a, b, a_ant, b_ant } = q;
@@ -51,8 +52,8 @@ function armarSegunda(q) {
   const zona = new Map(), suma = (M, A, B, pre) => { for (const f of M.values()) for (const k of [f.ubigeo.slice(0, 4), f.ubigeo.slice(0, 2), esPais(f.ubigeo) ? '9' : 'P']) { const z = zona.get(pre + k) || [0, 0]; z[0] += f[A]; z[1] += f[A] + f[B]; zona.set(pre + k, z); } };
   suma(P, a, b, 'r'); if (Q) suma(Q, a_ant, b_ant, 'q');
   const cercano = (pre, u) => { for (const k of [u.slice(0, 4), u.slice(0, 2), esPais(u) ? '9' : 'P']) { const z = zona.get(pre + k); if (z && z[1] > 0) return 100 * z[0] / z[1]; } return 50; };
-  // A dónde van los votos de quienes no pasaron se aprende esa noche, sobre el mapa de toda la primera vuelta (examen Q)
-  const distritos = [], paises = [], cols = q.componentes ? componentes(P, q.componentes) : [];
+  // Sin final anterior, a dónde van los votos de quienes no pasaron se aprende esa noche, sobre el mapa de toda la primera vuelta (examen V)
+  const distritos = [], paises = [], nc = q.componentes ?? (Q ? 0 : 5), cols = nc ? componentes(P, nc) : [];
   for (const f of P.values()) {
     const u = f.ubigeo, g = Q && Q.get(u), hay = g && val2(g) > 0, r1 = f[a] + f[b] > 0 ? bilateral(f, a, b) : cercano('r', u);
     const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : 50 + (esPais(u) ? AFUERA.conserva : 0.75) * (r1 - 50);
