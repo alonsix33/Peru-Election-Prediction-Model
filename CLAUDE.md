@@ -33,7 +33,7 @@ node lab/noches/examen.js 240 1             # noches al azar, segunda vuelta (~1
 node lab/noches/examen_primera.js 48 1      # primera vuelta (~1 min)
 node lab/noches/llamada.js correr 1200 SEMILLA x.json.gz ciegos && node lab/noches/llamada.js medir x.json.gz   # la llamada (~8 min)
 node lab/noches/vivo.js 401 520 y.json.gz   # 2016 y 2021 en vivo (~3 min)
-node lab/noches/completa.js segunda         # las noches reales de 2026, completas (también: primera, ceros)
+node lab/noches/completa.js segunda         # las noches reales de 2026, completas (también: primera, observadas, ceros)
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
 node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
@@ -82,7 +82,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - La duda sobre ese sesgo es común al país. Tratarla por departamento la promedia y la borra.
 - El exterior se mueve mucho entre elecciones (Keiko: 49%, 66%, 63%) y vota tarde. Definió 2026: sin él, Keiko perdía por 32 mil votos.
 - El modelo de junio acertaba a mitad del conteo porque sus errores se cancelaban (+2.6 y −2.2). Detalle: `lab/quipu/visual_como_piensa/`.
-- Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos, y la llamada sale una semana antes.
+- Las actas observadas ya muestran sus votos antes de contarse. Con ellas, al 97.7% de actas el error de 2026 era de unos cientos de votos, y la llamada sale una semana antes. En la primera vuelta fueron 5,813: sin ellas, al final del conteo el margen de Sánchez no contenía su resultado.
 - **La llamada es irreversible, y se mide por noche, no por corte.** Tiene que sostenerse. Hasta entonces la lectura es "Sin favorito claro".
 - **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
 - **En primera vuelta el peligro es quien todavía no aparece** (zonas fuertes que se cuentan al final). No comparar solo a los que hoy van arriba, y no confiar en la duda de una resta: se cancela. Detalle: examen G en `CRITERIOS.md`. Por lo mismo **se examina a todos los candidatos, sin mínimo ni puesto**: Sánchez iba noveno en la web con un tercio contado y pasó (examen M).
