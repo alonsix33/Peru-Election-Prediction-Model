@@ -286,6 +286,8 @@ Si (b) y (c) pasan, se prefiere (c): no supone nada que pueda salir mal con cand
 
 **Resultado de N1 y N4.** N1: 0 de 240, **aprobado**. N4: los dos que pasan figuran en el 100% de los cortes, **aprobado**.
 
+**Resultado de N2, N3 y N5.** N2: 0 de 240, **aprobado**. N3: 0 de 750 y ningún tipo de llegada con fallas; el margen contiene el resultado en 99.2%, **aprobado**. N5: **sin casos suficientes**: un solo corte con menos de 2% en la web. Con menos de 5% hubo 34 cortes en 12 noches: Quipu dio más que la web en todos (12.2% contra 4.1% en promedio; terminaron en 20.3%). No alcanza para darlo por probado. Lo respaldan la noche real de abril y el caso de práctica de arriba.
+
 **Resultado de O.** O1: **0 de 360**. O2: el margen contiene el resultado en 99.8% de los cortes. **Aprobado.** Con 2 a 4 puntos de diferencia llama al 68% de actas; si es de menos de 0.5, espera hasta el final.
 
 **Resultado de P.** P1: **no**: en la noche real el error medio por distrito es 0.053 puntos y acta por acta 0.173. P2: **no**: con llegada de abril, 0.122 contra 0.149. Leer acta por acta solo gana pasado el 90% de actas (0.00 a 0.03 puntos contra 0.01 a 0.08). Queda como mejora posible para el tramo final.

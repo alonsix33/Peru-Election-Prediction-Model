@@ -167,6 +167,7 @@ El 12 de abril ONPE publicó Lima y Callao casi al instante y las provincias con
 | Segundas vueltas de 2016, 2021 y 2026 (O) | 360 | 0. El margen contiene el resultado en 99.8% de los cortes |
 | Primeras vueltas (N1) | 240 | 0. Los dos que pasan están siempre a la vista |
 | Primeras vueltas, otras llegadas difíciles (N2) | 240 | 0 |
+| Primeras vueltas inventadas, de 6 a 38 candidatos (N3) | 750 | 0. El margen contiene el resultado en 99.2% |
 
 ### Qué elección anterior usar
 Se corrieron las mismas noches con distintas referencias (`lab/noches/referencia.js`, 2,352 noches, siete tipos de llegada):
