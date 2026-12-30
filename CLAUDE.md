@@ -85,7 +85,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
 - **En primera vuelta el peligro es quien todavía no aparece** (zonas fuertes que se cuentan al final). No comparar solo a los que hoy van arriba, y no confiar en la duda de una resta: se cancela. Detalle: examen G en `CRITERIOS.md`. Por lo mismo **se examina a todos los candidatos, sin mínimo ni puesto**: Sánchez iba noveno en la web con un tercio contado y pasó (examen M).
 - **Por distrito es mejor que acta por acta** hasta el 90% de actas (examen P). Después gana acta por acta: mejora posible, sin hacer.
-- **La receta de traspaso de votos de una elección no sirve para otra** (examen Q): acierta hacia dónde, no cuánto.
+- **Con rival nuevo, partir solo de los finalistas no alcanza.** Suponer a dónde van los votos de los que quedaron fuera, con lo aprendido de *todas* las elecciones, baja el error a la mitad con 20% de actas (examen S). Aprender de una sola empeora (examen Q).
 - 2011 ya se usó como examen a ciegas (0 de 820). Está vista: no vuelve a servir de prueba a ciegas.
 - Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
 - "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.

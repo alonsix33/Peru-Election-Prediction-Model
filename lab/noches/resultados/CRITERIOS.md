@@ -341,3 +341,14 @@ S usó elecciones peruanas con Keiko. Aquí, países inventados con al menos un 
 | T2. Error con 10% y con 20% de actas | No es mayor que el de hoy en ninguno de los dos |
 | T3. El margen contiene el resultado | En 95% o más de los cortes |
 
+## Examen U: finales sin Keiko. Anotado antes de mirar los datos
+
+Todo lo anterior tiene a Keiko. La curva aprendida es (-1.3, 9.0): el 9.0 dice cuánto pesa la cercanía; el -1.3 dice que un votante equidistante se aleja de Keiko. **Eso es antikeikismo y no vale para otros finalistas.** Regla para una final sin ella: (0, 9.0), sin favorecer a nadie.
+
+Prueba a ciegas con tres segundas vueltas presidenciales que nadie usó en este proyecto: 1990 (Vargas Llosa y Fujimori), 2001 (Toledo y García) y 2006 (García y Humala). Solo hay datos por departamento, así que la cercanía se mide entre departamentos (paquete `infogob`, datos del JNE). La de 2000 no se usa: Toledo se retiró y llamó a viciar el voto.
+
+| Examen | Se aprueba si |
+|---|---|
+| U1. Error del mapa por departamento, quitando el nivel nacional, contra el punto de partida de hoy | Baja en promedio 15% o más |
+| U2. Una por una | Baja en al menos 2 de las 3, y en ninguna sube más de 10% |
+
