@@ -406,3 +406,16 @@ El tapado inventado se calibró con los reales: con 15% de actas la web muestra 
 | X3. Error | Con 98% de actas baja 30% o más, y en ningún momento sube más de 5% |
 | X4. Llama antes | Llama en al menos 10% más noches antes de que termine el conteo |
 
+**Resultado de X. Aprobado en los cuatro, dos de ellos en el límite.** X1: 3 llamadas equivocadas de 3,000 contra 0 de la versión por distrito (se permitían 3 más). Una fue con solo 30% de actas. X2: 98.5% en total; la peor llegada, 90.8% ("a favor de uno": entran primero las mesas de un candidato). X3: con 98% de actas el error baja 38% (0.026 a 0.016) y no sube en ningún momento. X4: 2,432 noches llamadas antes del final contra 2,197, 11% más.
+
+La versión por distrito, que es la vigente, con el punto de partida nuevo del extranjero: **0 equivocadas de 3,000**, 610 de ellas con menos de 0.25 puntos de diferencia.
+
+## Exámenes Y: 4,000 noches que nacieron de los resultados. Anotado antes de correrlos
+
+| Examen | Qué pregunta | Se aprueba si |
+|---|---|---|
+| Y1. 1,000 primeras vueltas comunes, sin tapado (semilla 7017) | ¿Los cambios de W dañaron algo que ya funcionaba? | 10 equivocadas o menos y margen de 95% o más |
+| Y2. 1,000 segundas vueltas con rival nuevo, por distrito (semilla 7018) | ¿El punto de partida nuevo del extranjero sirve fuera del examen donde nació? | 10 o menos y margen de 95% o más |
+| Y3. 1,000 finales por mesa leyendo solo la web pública (semilla 7019): votos de 5% de las mesas, 2% de las contadas figura como pendiente y 10% no tiene primera vuelta conocida | ¿La capa por mesa necesita el módulo de ONPE para personeros? | 10 o menos, a lo más 3 más que por distrito; margen de 95% o más; con 98% de actas el error baja 15% o más |
+| Y4. 1,000 primeras vueltas con dos sorpresas a la vez y un recolector con fallas (semilla 7020, 250 por falla): pierde departamentos, pierde distritos, va atrasado o no trae porcentajes | ¿Y si todo sale mal junto? | 10 o menos y margen de 90% o más con cada falla |
+

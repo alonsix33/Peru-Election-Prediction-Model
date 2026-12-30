@@ -2,6 +2,7 @@
 /**
  * Finales INVENTADAS sobre mesas reales. La primera vuelta es la de 2016, 2021 o 2026, mesa por mesa. Todo lo demás se inventa en cada noche:
  * quiénes son los dos finalistas, a dónde se va cada voto, cuánto se aparta cada región, distrito y colegio, y en qué orden llegan las actas.
+ * Con PIERDE, CIEGA o SIN1 en la combinación, la lectura por mesa sale con huecos (ver el código).
  * Sirve para examinar la capa por mesa (mesas.js) contra Quipu por distrito, con las mismas noches.
  *
  *   node finales.js 0-1000 SEMILLA salida.json.gz ['{"LLEGADA":"azar"}']
@@ -9,8 +10,8 @@
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork } = require('child_process'), W = require('./mundo'), C = require('./mesas'), R = path.join(__dirname, '..', '..'), Q = require(R + '/backend/model/quipu'), LB = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada');
 const MARGEN = [[0, 0.25], [0.25, 0.5], [0.5, 1], [1, 2], [2, 4]], LLEGADA = ['junio', 'abril', 'junio movida', 'abril movida', 'a favor de uno', 'por provincias', 'por colegios', 'azar', 'extranjero al final'], QS = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.88, 0.9, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.995];
-// Con la capa se duda menos de lo que falta, porque se sabe qué es (medido en la práctica, semillas 1 a 99)
-const DUDA = +(process.env.DUDA || 0.5), P0 = Q.PARAMS, CAPA = { dc: P0.dc * DUDA, dc3: P0.dc3 * DUDA, dd: P0.dd * DUDA, dd3: P0.dd3 * DUDA };
+// Con la capa se duda la mitad de lo que falta, porque se sabe qué es (examen X). Quitar solo la duda del final (dc3 y dd3 en 0) da casi lo mismo.
+const P0 = Q.PARAMS, CAPA = process.env.CAPA ? JSON.parse(process.env.CAPA) : { dc: P0.dc / 2, dc3: P0.dc3 / 2, dd: P0.dd / 2, dd3: P0.dd3 / 2 };
 const exp = Math.exp, inv = z => 1 / (1 + exp(-z)), logit = p => Math.log(p / (1 - p)), mem = {};
 function pais(y) {
   if (mem[y]) return mem[y]; const X = W.leerMesas('r2_' + y), P = C.perfiles(X, 'r1_' + y), capa = C.crear(X, P), n = X.n, ix = Array.from({ length: n }, (_, i) => i).sort((a, b) => (X.mesa[a] < X.mesa[b] ? -1 : 1)), bloque = new Int32Array(n), por = new Map(); let nb = 0;
@@ -29,8 +30,8 @@ function noche(semilla, fija) {
   // El orden de llegada
   const f = r.entre(0.15, 0.6), sg = r.elegir([-1, 1]), base = q.LLEGADA.startsWith('abril') ? Ab : J, eo = Float64Array.from({ length: nb }, () => r.n()), o = Float64Array.from(base, (j, i) => { const u = X.u[i], d = u.slice(0, 2), mo = () => j + 0.4 * f * de('od' + d, 1) + 0.15 * f * de('o' + u, 1) + 0.05 * r.n(), v = A[i] + B[i] ? A[i] / (A[i] + B[i]) - 0.5 : 0;
     return q.LLEGADA === 'azar' ? r.u() : q.LLEGADA === 'por provincias' ? 0.6 * Math.abs(de('op' + u.slice(0, 4), 1)) + 0.5 * r.u() : q.LLEGADA === 'por colegios' ? j + 0.35 * f * eo[bloque[i]] : q.LLEGADA === 'a favor de uno' ? j - 1.2 * f * sg * v + 0.05 * r.n() : q.LLEGADA === 'extranjero al final' ? (u[0] === '9' ? 1.2 + 0.3 * r.u() : mo()) : q.LLEGADA.endsWith('movida') ? mo() : j; });
-  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), lb = LB.armarSegunda({ primera: 'r1_' + q.PAIS, a: a[0], b: b[0], componentes: 5 }), hoy = Q.crear(lb), con = Q.crear(lb, { params: CAPA }), e1 = {}, e2 = {}, x6 = x => +x.toFixed(5), lo2 = (q.PIERDE || 0) > 0 ? Uint8Array.from({ length: n }, () => +(r.u() >= q.PIERDE)) : null;
-  const out = (process.env.SOLO_PAIS ? [] : W.porOrden(o, QS)).map((sel, i) => { const c = arm.corte(sel), h = hoy.proyectar(c, e1), z = capa.leer(sel, A, B, lo2), y = capa.preparar(c, z, con.U), m = con.proyectar(y.corte, e2, { votos: y.votos }); return [QS[i], ...[h, m].map(k => [x6(k.m - T), x6(k.sd), x6(k.pw), +(k.alerta === '')])]; });
+  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), lb = LB.armarSegunda({ primera: 'r1_' + q.PAIS, a: a[0], b: b[0], componentes: 5 }), hoy = Q.crear(lb), con = Q.crear(lb, { params: CAPA }), e1 = {}, e2 = {}, x6 = x => +x.toFixed(5), lo2 = q.PIERDE ? Uint8Array.from({ length: n }, () => +(r.u() >= q.PIERDE)) : null, ciega = q.CIEGA ? Uint8Array.from({ length: n }, () => +(r.u() < q.CIEGA)) : null, lector = q.SIN1 ? C.crear(X, { ...P, votantes: P.votantes.map(v => (r.u() < q.SIN1 ? 0 : v)) }) : capa;
+  const out = (process.env.SOLO_PAIS ? [] : W.porOrden(o, QS)).map((sel, i) => { const c = arm.corte(sel), h = hoy.proyectar(c, e1), z = lector.leer(ciega ? sel.map((s, m) => s & (1 - ciega[m])) : sel, A, B, lo2), y = lector.preparar(c, z, con.U), m = con.proyectar(y.corte, e2, { votos: y.votos }); return [QS[i], ...[h, m].map(k => [x6(k.m - T), x6(k.sd), x6(k.pw), +(k.alerta === '')])]; });
   let xa = 0, xb = 0, ra = 0, rb = 0; for (let i = 0; i < n; i++) if (X.u[i][0] === '9') { xa += A[i]; xb += B[i]; ra += P.V[a[1]][i]; rb += P.V[b[1]][i]; }
   return { semilla, q, a: a[0], b: b[0], T, afuera: [100 * ra / (ra + rb), 100 * xa / (xa + xb)].map(x6), out };
 }
