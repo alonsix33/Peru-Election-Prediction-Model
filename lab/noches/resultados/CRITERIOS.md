@@ -410,6 +410,10 @@ El tapado inventado se calibró con los reales: con 15% de actas la web muestra 
 
 La versión por distrito, que es la vigente, con el punto de partida nuevo del extranjero: **0 equivocadas de 3,000**, 610 de ellas con menos de 0.25 puntos de diferencia.
 
+**Resultado de W. Aprobado en los cinco.** En 848 de las 3,000 noches el tapado terminó pasando. W1: **0 de 3,000**. W2: el margen lo contiene 98.7% de las veces con la mitad de las actas y 100% con 70% (75% con 20% y 87% con 30%). W3: 90.9%. W4: los de menos de 5% pasan 1.8% de las veces; los de 80% a 95%, 97.3%; los de más de 95%, 99.8%. W5, contra el modelo anterior en las mismas 600 noches: el error del tapado que pasa baja 18% con 30% de actas (3.18 a 2.59), 32% con 50% (1.83 a 1.25) y 51% con 70% (0.88 a 0.43); 0 equivocadas los dos. Costo: anuncia a los dos antes del final en 448 noches en vez de 454.
+
+**Lo que W no arregla.** Contando al final justo los distritos fuertes de Sánchez en 2026, con 20% de actas le da 0% de probabilidad; el modelo anterior, 8%. Se probaron tres formas de devolver esa duda (45 noches con candidatos reales) y las tres empeoran el puntaje de probabilidades del conjunto: 0.029 el adoptado, contra 0.031, 0.035 y 0.041 (Brier, de 20% a 60% de actas; el modelo anterior, 0.042).
+
 ## Exámenes Y: 4,000 noches que nacieron de los resultados. Anotado antes de correrlos
 
 | Examen | Qué pregunta | Se aprueba si |
