@@ -1,20 +1,11 @@
 import { useState } from 'react';
 import { useRegion } from '../api';
-import { actas, mil, pct, votosDe } from '../textos';
+import { actas, pct, votosDe } from '../textos';
 import { GRIS } from './estado';
+import Quipu from '../Quipu';
 import mapa from './mapa.json';
 
 const conProyeccion = q => q.proyectado, falta = q => Math.max(0, q.votos - q.contados);
-
-/** Las regiones a las que les faltan más votos. */
-export function Faltan({ e }) {
-  const L = [...e.regiones].sort((a, b) => falta(b) - falta(a)).slice(0, 6), mx = L.length ? falta(L[0]) : 0, T = e.regiones.reduce((s, q) => s + falta(q), 0);
-  if (T < 1000) return null;
-  return (
-    <><h2>Dónde faltan votos</h2><p className="grande">Faltan cerca de {votosDe(T)}</p>
-      <ul className="faltan">{L.filter(q => falta(q) >= 1).map(q => { const [k, s] = q.top[0] || []; return <li key={q.u}><b>{q.nombre}</b><span className="bar"><i style={{ transform: `scaleX(${falta(q) / mx})`, background: k ? e.tono(k) : GRIS }} /></span><span className="v">{mil(falta(q))}</span><small>{k ? `Aquí ${conProyeccion(q) ? 'ganaría' : 'va adelante'} ${e.corto(k)}, con ${pct(s, 0)} de los votos` : 'Todavía no llegan votos'}</small></li>; })}</ul></>
-  );
-}
 
 function Mapa({ e, reg, elegir }) {
   const C = Object.entries(mapa.pos).sort((a, b) => b[1][2] - a[1][2]).map(([u, [x, y, r]]) => ({ u, x, y, r, q: e.regiones.find(z => z.u === u) })).filter(c => c.q);
@@ -46,10 +37,10 @@ export default function Regiones({ e }) {
   const L = [...e.regiones].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), col = [...new Map(e.regiones.filter(z => z.top.length).map(z => [z.top[0][0], e.tono(z.top[0][0])]))], conColor = col.filter(([, c]) => c !== GRIS), otros = col.some(([, c]) => c === GRIS);
   return (
     <><h2>Región por región</h2>
-      <div className="dosreg"><div className="lam"><Mapa e={e} reg={reg} elegir={elegir} /><p className="ley">Cada círculo es una región: más grande, más votos.{e.fin ? '' : ' Se llena conforme se cuentan sus actas.'} El color es de quien {e.fin ? 'ganó' : 'va adelante'}. {conColor.map(([k, c]) => <span key={k}><i style={{ background: c }} />{e.corto(k)}</span>)}{otros && <span><i style={{ background: GRIS }} />Otros</span>}</p></div>
+      <div className="dosreg"><div className="lam"><Mapa e={e} reg={reg} elegir={elegir} /><p className="ley">Cada círculo es una región: más grande, más votos.{e.fin ? '' : ' Se llena conforme se cuentan sus actas.'} El color es de quien {e.fin ? 'ganó' : conProyeccion(q) ? <>ganaría ahí, según <Quipu /></> : 'va adelante'}. {conColor.map(([k, c]) => <span key={k}><i style={{ background: c }} />{e.corto(k)}</span>)}{otros && <span><i style={{ background: GRIS }} />Otros</span>}</p></div>
         <div><label className="elige"><span>Busca tu región o tócala en el mapa</span><select value={reg} onChange={ev => elegir(ev.target.value)}>{L.map(z => <option key={z.u} value={z.u}>{z.nombre}</option>)}</select></label>
           <div className="ficha"><h3>{q.nombre}</h3>{q.top.length ? <><p className="de">% de los votos {conProyeccion(q) ? 'proyectados' : 'contados'}</p><ul>{q.top.map(([k, s]) => <li key={k}><span>{e.corto(k)}</span><span className="bar"><i style={{ transform: `scaleX(${s / 100})`, background: e.tono(k) }} /></span><b>{pct(s)}</b></li>)}</ul></> : <p>Todavía no llegan votos de aquí.</p>}
-            <p>{actas(q.pct)} de actas contadas{falta(q) >= 1000 ? `. Faltan cerca de ${votosDe(falta(q))}` : ''}.</p></div>
+            <p>{actas(q.pct)} de actas contadas{falta(q) >= 1000 ? `. Quedan cerca de ${votosDe(falta(q))} por contar` : ''}.</p></div>
           <Detalle key={reg} e={e} q={q} /></div></div></>
   );
 }

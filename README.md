@@ -35,7 +35,7 @@ backend/                    API en Node (Railway)
   model/lineaBase.js        convierte el historial en punto de partida
   model/historico/          proyector que corrió el 7 de junio de 2026
   model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas
-  services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · lectura.js (el titular y su
+  services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · porContar.js (cuántos votos quedan, dónde y para quién) · lectura.js (el titular y su
                             explicación) · lugares.js (regiones, provincias, distritos) · cortes.js (recibe y revisa)
   api/noche.js              rutas de la noche electoral
   data/historico/           ← resultados por distrito, 2011 · 2016 · 2021 · 2026, ambas vueltas

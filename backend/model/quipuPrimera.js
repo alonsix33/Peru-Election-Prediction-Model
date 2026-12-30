@@ -97,8 +97,11 @@ function crear(base, opts = {}) {
       const al = rivales.find(x => x.mo); if (al) { motivo = motivo || al.mo; continue; }
       if (rivales.every(x => x.p > P.umbral) && pasa[i] / N_SIM > P.umbral) pasan.push(C[i].codigo); else motivo = motivo || 'el pase todavía se pelea';
     }
+    // Cada región y país: votos que se esperan al final y % de cada candidato ahí
+    const uno = f => { const L = f(ind[0].r); return L.map((q, i) => ({ ubigeo: q.ubigeo, votos: q.votos, por: Object.fromEntries(ind.map(x => [x.codigo, f(x.r)[i].proyectado])) })); };
+    const donde = { deptos: uno(r => r.domestico.deptos), paises: uno(r => r.exterior.paises), exterior: uno(r => [{ votos: r.exterior.N, proyectado: r.exterior.N ? 100 * r.exterior.K / r.exterior.N : 0 }])[0] };
     const [i1, i2, i3] = orden2, corteD = i3 === undefined ? null : dif[i2][i3];
-    return { status: 'ok', candidatos: cand, pasan, llamable: pasan.length === 2, motivo: pasan.length === 2 ? '' : motivo, contado: C[0].r.contado, observadas: C[0].r.observadas, segundo_vs_tercero: corteD && { segundo: C[i2].codigo, tercero: C[i3].codigo, ventaja: corteD.d, margen: 1.96 * corteD.sd } };
+    return { status: 'ok', candidatos: cand, pasan, llamable: pasan.length === 2, motivo: pasan.length === 2 ? '' : motivo, contado: C[0].r.contado, observadas: C[0].r.observadas, segundo_vs_tercero: corteD && { segundo: C[i2].codigo, tercero: C[i3].codigo, ventaja: corteD.d, margen: 1.96 * corteD.sd }, lugares: donde };
   }
   return { proyectar, U: MI.U };
 }

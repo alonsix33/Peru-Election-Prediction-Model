@@ -10,12 +10,14 @@
  */
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), { preparar } = require('./noche/noche_inventada'), quipu = require('../backend/services/quipu'), cortes = require('../backend/services/cortes'), base = require('./pruebas/lib_base_falsa'), { ELECCIONES } = require('../backend/config/elecciones');
 const SEMILLAS = { primera: 9206, segunda: 9120 }, COMUN = { RITMO: 'desde el inicio', LLEGADA: 'como 2026', MAPA: 'normal' }, REPORTES = 28;
-const USA = ['status', 'eleccion', 'nombre', 'tipo', 'vueltas', 'en_vivo', 'termino', 'pct_actas', 'llamada', 'lectura', 'pronto', 'candidatos', 'resto', 'regiones', 'nombres'], corta = o => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(5) : v)));
+const USA = ['status', 'eleccion', 'nombre', 'tipo', 'vueltas', 'en_vivo', 'termino', 'pct_actas', 'llamada', 'lectura', 'pronto', 'candidatos', 'resto', 'regiones', 'por_contar', 'nombres'], corta = o => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? +v.toFixed(5) : v)));
+/** Lo que queda por contar, con números enteros: es la mitad del archivo y en pantalla no se ven decimales */
+const enteros = q => q && JSON.parse(JSON.stringify(q, (k, v) => (typeof v === 'number' ? (v > 99 && v < 100 ? Math.min(99.9, +v.toFixed(1)) : +v.toFixed(v < 1 ? 1 : 0)) : v)));
 (async () => {
   const N = preparar(SEMILLAS.primera, { primera: { ...COMUN, MARGEN: [1, 2] }, segunda: { ...COMUN, MARGEN: [2, 4], HISTORIA: 'mismos rivales' } }, SEMILLAS.segunda), db = base(); let colores;
   for (const id of ['r1_9999', 'r2_9999']) {
     if (id === 'r2_9999') ELECCIONES[id].candidatos.forEach((c, i) => { c.color = colores[i]; });   // cada quien conserva su color entre una vuelta y otra
-    const L = N[id], ver = new Set(Array.from({ length: REPORTES }, (_, i) => Math.round(i * (L.length - 1) / (REPORTES - 1)))), pasos = [], poner = j => pasos.push({ ...Object.fromEntries(USA.filter(k => k in j).map(k => [k, j[k]])), n: (j.history || []).length }); let t = Date.now() - 864e5, ult;
+    const L = N[id], ver = new Set(Array.from({ length: REPORTES }, (_, i) => Math.round(i * (L.length - 1) / (REPORTES - 1)))), pasos = [], poner = j => pasos.push({ ...Object.fromEntries(USA.filter(k => k in j).map(k => [k, k === 'por_contar' ? enteros(j[k]) : j[k]])), n: (j.history || []).length }); let t = Date.now() - 864e5, ult;
     poner(await quipu.proyeccionActual(db, id));
     for (const [k, c] of L.entries()) { t += 10 * 6e4; await cortes.guardar(db, { eleccion: id, captured_at: new Date(t).toISOString(), ...c }); if (ver.has(k)) poner(ult = await quipu.proyeccionActual(db, id)); }
     if (id === 'r1_9999') colores = N.P.x.real.slice(0, 2).map(k => ult.candidatos.find(c => c.codigo === k).color);

@@ -8,7 +8,8 @@ import Aguja from './Aguja';
 import Cedula from './Cedula';
 import Evolucion from './Evolucion';
 import Acierto from './Acierto';
-import Regiones, { Faltan } from './Regiones';
+import Regiones from './Regiones';
+import PorContar from './PorContar';
 import Dudas from './Dudas';
 import Instalar from '../Instalar';
 import { colorDeArriba } from '../aplicacion';
@@ -60,7 +61,8 @@ export function Vista({ datos, fallas = 0, cambiar, inventada }) {
   return (
     <><Cabeza e={e} fallas={fallas} cambiar={cambiar} />
       <div className="cols" key={e.id}><section className="uno">{e.v === 2 && e.A && e.B && <Aguja e={e} />}<Cedula e={e} /></section>
-        <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{!e.antes && (e.fin ? <Acierto e={e} /> : <Faltan e={e} />)}</section></div>
+        <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{e.fin && <Acierto e={e} />}</section></div>
+      {e.porContar && <section className="tres"><PorContar e={e} /></section>}
       {!e.antes && <section className="tres"><Regiones e={e} /></section>}{!inventada && <><section className="cuatro"><Dudas e={e} /></section><Instalar />
       <footer>Datos oficiales de ONPE. Página independiente, hecha por Alonso Ternero con Claude.</footer></>}</>
   );
