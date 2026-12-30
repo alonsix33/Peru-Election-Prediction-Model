@@ -375,3 +375,34 @@ R la dejó fuera por una sola noche (2 contra 1 en 600). Se repite con más noch
 
 **Se adopta:** al armar el punto de partida de una segunda vuelta sin final anterior, `scripts/armar_linea_base.js` suma los 5 componentes principales de la primera vuelta. Los exámenes anteriores se corrieron sin ellos.
 
+## Examen W: los que se disparan. 3,000 países con un tapado. Anotado antes de correrlo
+
+**Por qué.** N3 decía "el margen contiene el resultado en 99.2%", pero eso promedia a todos los candidatos: los chiquitos fáciles tapaban al único que importa. Mirando solo a quien tiene sus zonas fuertes al final, con candidatos y mapas reales de 2016, 2021 y 2026, el margen lo contenía 43% de las veces con 30% de actas. Dos cambios en `quipuPrimera.js`:
+1. **Pendiente de llegada** (`s_lleg`): si los distritos que recién empiezan votan distinto que los que ya van adelantados, los que faltan siguen esa línea.
+2. **Duda de lo que falta** (`contraste`, `duda`): mientras más distinta sea la parte del país que falta de la ya contada, más ancho el margen de todos. Multiplica, así que el margen es más ancho hacia arriba. Reemplaza a `kap_sel`.
+
+Descartado en la práctica: corregir con las sorpresas de los cortes anteriores (correlación 0.16 a 0.35 con el error final, y con Sánchez en abril apuntaba al revés) y medir el contraste solo con la geografía (da casi lo mismo y suma código).
+
+El tapado inventado se calibró con los reales: con 15% de actas la web muestra entre 0.17 y 0.66 de su voto final (Sánchez, 0.23; Castillo con llegada de abril, 0.34).
+
+| Examen (3,000 noches, semilla 7015) | Se aprueba si |
+|---|---|
+| W1. Anuncios equivocados | 30 o menos (1%) |
+| W2. El margen contiene al tapado que pasa | 85% o más con la mitad de las actas, y 95% o más con 70% |
+| W3. Quipu lo tiene en cuenta | Con 30% de actas le da 5% o más de probabilidad en 85% o más de esas noches |
+| W4. La probabilidad se cumple | Los que reciben menos de 5% pasan 5% o menos de las veces; los que reciben 80% o más, 80% o más |
+| W5. Contra el modelo anterior, mismas 600 noches | El error del tapado que pasa baja 15% o más con 30%, 50% y 70% de actas, y no hay más anuncios equivocados |
+
+## Examen X: el tramo final, mesa por mesa. 3,000 finales. Anotado antes de correrlo
+
+`mesas.js`: sabiendo qué mesas faltan y cómo votó cada una en primera vuelta, se cuenta cuántos votos faltan y se corrige lo contado de cada distrito. El motor no cambia; solo duda la mitad de lo que falta (`DUDA` 0.5, fijado en la práctica con semillas 41 a 43). Finalistas, traspasos y llegadas al azar sobre mesas reales, casi siempre reñidas.
+
+**Lo que encontró la práctica:** las dos versiones fallaban igual cuando el extranjero llegaba al final. Con un rival nuevo, el punto de partida del extranjero suponía que se conserva 0.75 de la ventaja de primera vuelta; en 2011, 2016, 2021 y 2026 fue 1.07, -0.07, 0.73 y 0.36. Desde ahora 0.5, con más duda (`AFUERA` en `lineaBase.js`). No cambia las bases que tienen una final anterior.
+
+| Examen (3,000 noches, semilla 7016) | Se aprueba si |
+|---|---|
+| X1. Llamadas equivocadas por mesa | 30 o menos (1%), y no más de 3 por encima de las de por distrito |
+| X2. El margen contiene el resultado | 95% o más en total y 90% o más en cada forma de llegar |
+| X3. Error | Con 98% de actas baja 30% o más, y en ningún momento sube más de 5% |
+| X4. Llama antes | Llama en al menos 10% más noches antes de que termine el conteo |
+

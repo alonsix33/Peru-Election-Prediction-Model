@@ -115,6 +115,8 @@
     const porDep = dl.map(() => []), porProv = new Map(provs.map(q => [q, []]));
     U.forEach((u, i) => { porDep[di[i]].push(i); porProv.get(u.slice(0, 4)).push(i); });
 
+    let escala = 1;   // tamaño del candidato: cuánto puede pesar en él la llegada (solo primera vuelta)
+    let votos = null;   // votos finales esperados por distrito, cuando se sabe qué mesas faltan (lab/noches/mesas.js)
     let guia = ref;   // con qué se mide si lo contado se parece a lo que falta; por defecto, la referencia
 
     // Diseño disperso: filas [columnas, valores]
@@ -122,14 +124,15 @@
     for (let i = 0; i < nk; i++) for (let j = 0; j < nk; j++) Kk[i * nk + j] = Math.exp(-0.5 * ((NUDOS[i] - NUDOS[j]) / p.l_esp) ** 2) + (i === j ? 1e-6 : 0);
     const Lk = chol(Kk, nk);
     // Columnas: provincias primero (bloque diagonal, ver chol), luego constante, covariables, curva, regiones y departamentos
-    const xs = base.xs || [p.s_ref, p.s_r1, p.s_kf, p.s_rsp, p.s_tam], nx = xs.length, np = provs.length, cI = np, cE = cI + 1 + nx, cR = cE + nk, cD = cR + regs.length, m = cD + nd;
+    // Última columna, solo en primera vuelta (s_lleg): si los distritos que recién empiezan votan distinto que los ya contados, los que faltan siguen esa línea
+    const xs = [...(base.xs || [p.s_ref, p.s_r1, p.s_kf, p.s_rsp, p.s_tam]), ...(p.s_lleg ? [p.s_lleg] : [])], nx = xs.length, np = provs.length, cI = np, cE = cI + 1 + nx, cR = cE + nk, cD = cR + regs.length, m = cD + nd;
     const k0 = new Float64Array(m);
     k0[cI] = p.sa ** 2; xs.forEach((s, i) => { k0[cI + 1 + i] = s * s; });
     k0.fill(p.t_esp ** 2, cE, cR); k0.fill(p.t_reg ** 2, cR, cD); k0.fill(p.t_dep ** 2, cD, m); k0.fill(p.t_prov ** 2, 0, np);
     const filas = D.map((x, i) => {
       const esp = new Float64Array(nk), r = clip(ref[i], 5, 95);
       for (let a = 0; a < nk; a++) { const h = Math.max(0, 1 - Math.abs(r - NUDOS[a]) / 10); if (h > 0) for (let b = 0; b <= a; b++) esp[b] += h * Lk[a * nk + b]; }
-      const v = [1, ...(base.xs ? x.x : [ref[i] - 50, x.r1 - 50, x.kf - 15, x.rsp - 15, Math.log(V0[i]) - 8])], c = v.map((_, a) => cI + a);
+      const v = [1, ...(base.xs ? x.x : [ref[i] - 50, x.r1 - 50, x.kf - 15, x.rsp - 15, Math.log(V0[i]) - 8]), ...(p.s_lleg ? [0] : [])], c = v.map((_, a) => cI + a);
       for (let b = 0; b < nk; b++) if (esp[b] !== 0) { c.push(cE + b); v.push(esp[b]); }
       c.push(cR + rIx.get(x.reg), cD + di[i]); v.push(1, 1); c.unshift(pIx.get(U[i].slice(0, 4))); v.unshift(1);
       return { c, v };
@@ -197,7 +200,7 @@
           const s1 = 0.10 * (1 - f) + 0.004, w = (1 / s1 ** 2) / (1 / s1 ** 2 + 1 / p.crec ** 2);
           t = Math.exp(w * Math.log(vd / f / (1 + 0.05 * (1 - f))) + (1 - w) * Math.log(t0));
         }
-        t = Math.max(t, vd);
+        t = Math.max(t, vd); if (votos) { for (const j of J) V[j] = Math.max(votos[j], v[j]); continue; }
         const ff = Number.isFinite(f) ? f : 0, rem = J.map(j => Math.max(V[j] * t / t0 - v[j], 0.02 * V[j] * (1 - ff))), S = rem.reduce((a, b) => a + b, 0);
         J.forEach((j, a) => { V[j] = v[j] + (S > 0 ? rem[a] * (t - vd) / S : 0); });
       }
@@ -207,6 +210,7 @@
         G[i] = sw[i] * g(clip(f[i], 1e-3, 0.9995)); o[i] = v[i] > 0 ? 100 * k[i] / Math.max(v[i], 1) : 50;
         R[i] = sw[i] ** 2 * p.deff / Math.max(v[i] / p.vmesa, 1) * (1 - f[i]) + (f[i] < 0.995 ? (p.eps * G[i]) ** 2 : 0) + (0.03 * sw[i]) ** 2 + 0.01 + p.binom / Math.max(v[i], 1) * (1 - f[i]);
       }
+      if (p.s_lleg) for (let i = 0; i < n; i++) filas[i].v[1 + nx] = escala * (1 - f[i]);
       // Sesgo de llegada OBSERVADO entre distritos de cada departamento
       const rb = new Float64Array(nd);
       for (let i = 0; i < nd; i++) {
@@ -283,9 +287,9 @@
       // Sin detalle distrital no se ve qué zonas llegaron: se suma el sesgo típico dentro de un departamento.
       const S2 = sel_d ** 2 + sel_n ** 2;
       // Cuánto es "mucho": en segunda vuelta, max_sel puntos. En primera los votos se reparten entre muchos y los distritos varían
-      // menos, así que se mide contra esa variación (sel_rel). oculto: cuánto podría estar escondido en lo que falta (lo usa quipuPrimera).
+      // menos, así que se mide contra esa variación (sel_rel).
       let my = 0, vy = 0; if (p.sel_rel) { for (let i = 0; i < n; i++) my += V[i] * y[i] / N; for (let i = 0; i < n; i++) vy += V[i] * (y[i] - my) ** 2 / N; }
-      const tope = p.sel_rel ? Math.max(p.sel_rel * Math.sqrt(vy), 0.05) : p.max_sel, oculto = (p.kap_sel || 0) * (1 + Math.sqrt(S2) / tope) * Math.sqrt(S2);
+      const tope = p.sel_rel ? Math.max(p.sel_rel * Math.sqrt(vy), 0.05) : p.max_sel;
       varz += (relleno * p.sesgo_dep * 10 * g(clip(pt, 0.005, 0.9995))) ** 2 + (p.kap * td / p.t_dist * (1 + Math.sqrt(S2) / tope)) ** 2 * S2 + ((p.dc + p.dc3 * pt ** 3) * remT / N) ** 2 + p.piso ** 2;
       // Lo contado nunca puede dejarnos sabiendo menos que sin contar nada. Se separa lo que aportan los datos de lo que ya
       // se creía, y la duda sobre los datos (selección, forma, volumen) degrada solo a los datos. Sin votos queda la creencia inicial.
@@ -296,7 +300,7 @@
       }
       const N0 = N; for (const [d, [a, b]] of extra) { const q0 = pct.get(d), fe = Number.isFinite(q0) ? Math.max(q0, 0.2) : 1; KK += a / fe; N += (a + b) / fe; }
       media = 100 * KK / N;
-      return { m: media, var: varz, varInfo, K: KK, N, contado, fraccion: contado / N0, vacio, relleno, sel: [sel_d, sel_n], tope, oculto, s_eta, eta: p.eta + dr[1], phi: Math.sqrt(phi2), t_dist: td, deptos, y, V };
+      return { m: media, var: varz, varInfo, K: KK, N, contado, fraccion: contado / N0, vacio, relleno, sel: [sel_d, sel_n], tope, s_eta, eta: p.eta + dr[1], phi: Math.sqrt(phi2), t_dist: td, deptos, y, V };
     }
 
     /** Cada país por separado: su referencia, su % de actas y sus votos. Comparten un ajuste común del exterior. */
@@ -363,10 +367,10 @@
      * Proyecta un corte.
      * @param {Object} snap  mismo formato que project() del proyector v2
      * @param {Object} [est] memoria entre cortes; se modifica. Pasar SIEMPRE el mismo objeto, en orden cronológico.
-     * @param {Object} [aj]   { guia, sd } por distrito, en el orden de U: reemplazan la referencia y la dispersión de la línea base
+     * @param {Object} [aj]   { guia, sd } por distrito, en el orden de U: reemplazan la referencia y la dispersión de la línea base. escala: ver s_lleg. votos: votos finales esperados
      */
     function proyectar(snap, est = {}, aj) {
-      guia = (aj && aj.guia) || ref; sw = (aj && aj.sd) || sd0;
+      guia = (aj && aj.guia) || ref; sw = (aj && aj.sd) || sd0; escala = (aj && aj.escala) || 1; votos = (aj && aj.votos) || null;
       const c = snap || {}, ob = leerObservadas(c), L = limpiar(c, est), hay = ob.actas > 0;
       const D = domestico(hay ? sumarObservadas(L, ob) : L, est), E = exterior(hay ? paisesConObservadas(c.pais_breakdown, ob) : c.pais_breakdown, c.ext_breakdown);
       const T = D.N + E.N, media = 100 * (D.K + E.K) / T;

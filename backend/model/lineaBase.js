@@ -29,6 +29,9 @@ const EMITIDOS_A_VALIDOS = { peru: 0.94, exterior: 0.75 };
 const VOTOS_POR_MESA_EXT = 120, incompleto = f => f.mesas > 0 && f.emitidos < 40 * f.mesas;
 // Los cortes propios no traen emitidos: ahí se parte de los válidos (la segunda vuelta tuvo 1.12, 1.21 y 1.10 veces los de la primera)
 const VALIDOS_1A_2A = 1.12;
+// Sin final anterior de referencia, el extranjero casi no se puede anticipar. De la ventaja de Keiko en primera vuelta (entre los dos) conservó allá
+// 1.07 (2011), -0.07 (2016), 0.73 (2021) y 0.36 (2026). Se parte de la mitad y se duda más (ext_sd; con referencia es 10).
+const AFUERA = { conserva: 0.5, ext_sd: 14 };
 const r3 = x => Math.round(x * 1000) / 1000, esPais = u => u[0] === '9';
 const bilateral = (f, a, b) => 100 * f[a] / (f[a] + f[b]);
 
@@ -52,7 +55,7 @@ function armarSegunda(q) {
   const distritos = [], paises = [], cols = q.componentes ? componentes(P, q.componentes) : [];
   for (const f of P.values()) {
     const u = f.ubigeo, g = Q && Q.get(u), hay = g && val2(g) > 0, r1 = f[a] + f[b] > 0 ? bilateral(f, a, b) : cercano('r', u);
-    const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : 50 + 0.75 * (r1 - 50);
+    const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : 50 + (esPais(u) ? AFUERA.conserva : 0.75) * (r1 - 50);
     if (esPais(u)) {
       const v = hay ? 0.95 * val2(g) : incompleto(f) ? VOTOS_POR_MESA_EXT * f.mesas : f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.exterior : f.validos;
       if (v > 0) paises.push({ u, ref: r3(ref), v: Math.round(v * 10) / 10 }); continue;
@@ -62,7 +65,7 @@ function armarSegunda(q) {
     const d = { u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 };
     if (cols.length) d.x = [d.ref - 50, d.r1 - 50, d.kf - 15, d.rsp - 15, r3(Math.log(Math.max(v, 1)) - 8), ...cols.map(z => (f.validos > 0 ? r3(z(f)) : 0))]; distritos.push(d);
   }
-  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
+  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(Q ? {} : { params: { ext_sd: AFUERA.ext_sd } }), ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
 }
 /** Geografía política: los componentes principales del voto por partido. Cada uno es una función de una fila, con varianza 1. */
 function componentes(P, nc) {
