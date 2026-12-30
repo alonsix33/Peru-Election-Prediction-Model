@@ -37,6 +37,7 @@ node lab/noches/completa.js segunda         # las noches reales de 2026, complet
 node lab/noches/recrear.js 120              # 2016 y 2021
 node lab/noches/recrear_primera.js 40       # primeras vueltas
 node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
+node lab/noches/finales.js 0-150 SEMILLA x.json.gz && node lab/noches/finales.js medir x.json.gz   # finales reñidas, por distrito y por mesa (~1 min)
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
 node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~2 min; por separado: segunda | primera)
 node scripts/generar_en_vivo.js            # si cambia el modelo o /api/quipu: la elección inventada de la página (#en-vivo)
@@ -52,6 +53,7 @@ node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventa
 | 127 cortes reales de ONPE del 7 al 28 de junio de 2026 | `lab/quipu/data/real/` (leer con `scripts/pruebas/lib_cortes_r2_2026.js`) |
 | **Las dos noches de 2026 completas**: por acta, distrito, provincia, departamento y país | `lab/historico/noches/` (ver una hora: `python3 lab/historico/agrupar.py ver r1_2026 distrito "13/04 22:00"`) |
 | A qué hora se vio cada acta en la web | `lab/historico/orden_7j.csv.gz` y `orden_12a.csv.gz` |
+| El local de votación de cada mesa, 2021 y 2026 | `lab/historico/locales_*.csv.gz` |
 | A dónde se fue el voto de primera a segunda vuelta | `lab/traspasos/` |
 | Actas observadas, con sus votos y fechas | `lab/historico/observadas_7j.csv.gz` |
 | Resultados de los exámenes | `lab/noches/resultados/` |
@@ -84,9 +86,12 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - **La llamada es irreversible, y se mide por noche, no por corte.** Tiene que sostenerse. Hasta entonces la lectura es "Sin favorito claro".
 - **No volver a recortar la duda del motor.** Se probó un calibrador por tipo de noche: pasó un examen a ciegas y aun así llamaba mal 2016 en vivo en 17 de 120 órdenes. Las noches de examen se parecían a las de práctica. Detalle: `docs/QUIPU.md`, "Lo que se descartó".
 - **En primera vuelta el peligro es quien todavía no aparece** (zonas fuertes que se cuentan al final). No comparar solo a los que hoy van arriba, y no confiar en la duda de una resta: se cancela. Detalle: examen G en `CRITERIOS.md`. Por lo mismo **se examina a todos los candidatos, sin mínimo ni puesto**: Sánchez iba noveno en la web con un tercio contado y pasó (examen M).
-- **Por distrito es mejor que acta por acta** hasta el 90% de actas (examen P). Después gana acta por acta: mejora posible, sin hacer.
+- **Por distrito es mejor que acta por acta** hasta el 90% de actas (examen P). Lo mejor es la mezcla: Quipu por distrito, sabiendo qué mesas faltan (`lab/noches/mesas.js`, exámenes X e Y3). Está examinada y **sin conectar**: pide que el recolector lea la lista de actas. Detalle: `docs/QUIPU.md`, "El tramo final".
+- **Un promedio puede esconder la falla.** "El margen contiene el resultado en 99.2%" (N3) juntaba a todos los candidatos; al que se dispara lo contenía menos de la mitad de las veces. En primera vuelta medir siempre aparte al tapado (`DISPARO` en `inventadas.js`).
+- **Lo que más pesa al final es cuántos votos faltan y el extranjero**, no el sesgo dentro de cada distrito. Con rival nuevo, el extranjero casi no se puede anticipar: de la ventaja de Keiko conservó 1.07, -0.07, 0.73 y 0.36 en cuatro elecciones.
+- **El barrio tiene memoria:** el mismo colegio se inclina hacia el mismo lado cinco años después (correlación 0.79 dentro del distrito, `lab/historico/locales.py`). El número de mesa, en cambio, no sirve entre elecciones.
+- Probado y descartado: corregir con las sorpresas de los cortes anteriores, la pendiente de llegada en segunda vuelta (`s_lleg` es solo de primera) y sumarle duda pareja a todos.
 - **El patrón de traspaso de votos es estable desde 2011, pero es del fujimorismo.** Suponerlo baja el error a la mitad si está Keiko (examen S) y lo empeora en 1990 y en países inventados (U y T). No se usa como punto de partida. Lo que sí generaliza es **aprenderlo esa noche** (`componentes` en la línea base, examen V: 24% menos error, 0 equivocadas en 1,860); se prende solo al armar una línea base sin `--anterior`. Un examen aprobado solo con elecciones donde estuvo Keiko no prueba nada para 2031: probar también con 1990, 2001 y 2006 (`lab/traspasos/sin_keiko.py`) y con inventadas.
-- **Idea sin construir, la más prometedora:** pasado el 88% de actas, sabiendo cuáles faltan y cómo votó esa mesa en primera vuelta, el error típico baja de 0.05 a 0.01 puntos en 2026 (`lab/noches/tramo_final.js`). Pide leer mesa por mesa y tener completa la primera vuelta.
 - 2011 ya se usó como examen a ciegas (0 de 820). Está vista: no vuelve a servir de prueba a ciegas.
 - Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
 - "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.

@@ -15,6 +15,8 @@ Todo corre con los datos del repo, sin descargar nada.
 | `completa.js` | Las dos noches reales de 2026, sin huecos. `segunda` y `primera` son los exámenes L y M; `ceros`, los distritos que aún no tenían votos |
 | `acta_por_acta.js` y `.py` | ¿Sería más preciso leer cada acta? (examen P) |
 | `tramo_final.js` y `.py` | Exploración: pasado el 88% de actas, ¿cuánto se gana sabiendo cuáles faltan? |
+| `finales.js` | Finales inventadas sobre mesas reales: Quipu por distrito contra Quipu sabiendo qué mesas faltan (exámenes X e Y3) |
+| `mesas.js` | La capa por mesa que usa `finales.js`. Examinada, sin conectar a la página |
 | `mundo.js` | Herramientas: leer mesas, ordenar la llegada, armar cortes |
 
 Lo medido queda en `resultados/`. Semillas de examen: 1001 (antes de corregir el volumen del exterior) y 1003 en segunda vuelta; 1002 en primera. Para la llamada: desarrollo 61 y órdenes 1 a 120; examen 3001, 3002, 3003 y órdenes 201 a 320 (`resultados/CRITERIOS.md`). Las menores de 100 se usaron para ajustar.

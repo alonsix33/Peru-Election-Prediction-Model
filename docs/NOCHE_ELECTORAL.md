@@ -39,6 +39,8 @@ La página cambia sola, también para quien la tiene instalada como aplicación:
 
 **4. En Railway:** variables `ELECCION_ACTIVA=r1_2031` y `ADMIN_SECRET` (una clave larga y nueva).
 
+**5. Con meses de anticipación: averiguar cómo acreditarse para el "módulo especializado" de ONPE.** En 2026 entregaba en un solo archivo todas las mesas, con sus votos y su local, durante el conteo. Es para personeros técnicos y, en la primera vuelta, también para observadores. Con ese archivo no harían falta las casi 2,000 consultas del recolector y se podría conectar la capa por mesa (`docs/QUIPU.md`, "El tramo final"). No se encontró cómo se pide el acceso. Sin él, todo funciona como hasta ahora.
+
 ## La noche
 
 1. Dos personas, dos computadoras, dos conexiones. Enchufadas y sin suspensión.

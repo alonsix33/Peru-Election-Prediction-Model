@@ -5,6 +5,7 @@ Resultados presidenciales del Perú de 2011, 2016, 2021 y 2026, primera y segund
 | Archivo | Qué es |
 |---|---|
 | `mesas/<eleccion>.csv.gz` | Una fila por mesa: `mesa, ubigeo, electores, emitidos, blancos, nulos, impugnados, <votos por organización>` |
+| `locales_2021.csv.gz` y `locales_2026.csv.gz` | El local de votación de cada mesa: `mesa, local`. `locales.py` compara el voto de un mismo colegio entre las dos elecciones |
 | `../../backend/data/historico/<eleccion>.csv.gz` | Lo mismo sumado por distrito, y por país en el exterior (ubigeo `91`–`95`) |
 | `mesas/r2_2026.csv.gz`, columna `llegada` | Hora UTC en que cada mesa apareció contabilizada, del 7 al 29 de junio de 2026 |
 | `llegada_7j.csv.gz` | Esa misma hora, suelta |
