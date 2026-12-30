@@ -41,7 +41,7 @@ backend/                    API en Node (Railway)
   data/historico/           ← resultados por distrito, 2011 · 2016 · 2021 · 2026, ambas vueltas
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
-  resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
+  resultados/               la aguja, la cédula, el recorrido, los votos por contar, el mapa con sus distritos y las dudas
   aplicacion.js, sw.js      Quipu como aplicación instalable: se pone al día sola y abre sin internet. api.js guarda lo último que llegó
   en_vivo/                  la elección inventada que se ve desde Nuestras pruebas (datos: scripts/generar_en_vivo.js)
   pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js

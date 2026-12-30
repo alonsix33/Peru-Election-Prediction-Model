@@ -26,9 +26,13 @@ export function useEleccion(id) {
   }, [id]);
   return e;
 }
-/** Provincias y distritos de una región. Se pide solo cuando alguien abre la lista. */
-export function useRegion(eleccion, region, version, abierta) {
+/** Provincias y distritos de una región (null = ninguna). Si falla, vuelve a intentar sola. */
+export function useRegion(eleccion, region, version) {
   const [d, poner] = useState(null), clave = `${eleccion}/${region}`;
-  useEffect(() => { if (!abierta) return undefined; let fin = false; traer(`/quipu/region/${region}?eleccion=${encodeURIComponent(eleccion)}`).then(j => { if (!fin) poner({ clave, ...j }); }).catch(() => { if (!fin) poner(x => (x && x.clave === clave ? x : { clave, falla: true })); }); return () => { fin = true; }; }, [clave, eleccion, region, version, abierta]);
+  useEffect(() => {
+    if (!region) return undefined; let fin = false, reloj;
+    const ir = () => traer(`/quipu/region/${region}?eleccion=${encodeURIComponent(eleccion)}`).then(j => { if (!fin) poner({ clave, ...j }); }).catch(() => { if (fin) return; poner(x => (x && x.clave === clave ? x : { clave, falla: true })); reloj = setTimeout(ir, 8e3); });
+    ir(); return () => { fin = true; clearTimeout(reloj); };
+  }, [clave, eleccion, region, version]);
   return d && d.clave === clave ? d : null;
 }
