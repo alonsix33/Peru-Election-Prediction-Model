@@ -535,3 +535,29 @@ El usuario pidió la décima: "entre 98% y 99%" no sirve cuando ONPE da tres dec
 | AB6. Cuántas actas faltan | Desde 97% de actas, error típico de 100 actas o menos |
 
 Examinado y descartado: dar la hora del cruce. Con más de 97.5% de actas ONPE avanza a saltos, y el ritmo de las últimas 24 horas se equivoca por unas 44 horas (las dos noches de 2026). También avisar de antemano que el otro pasaría adelante por un rato: en la noche real lo veía desde 80% de actas, pero en 600 noches inventadas acierta la mitad de las veces.
+
+### Resultado de AB
+
+2,000 noches. La página habría mostrado el cruce en 645.
+
+| | Resultado | ¿Aprobó? |
+|---|---|---|
+| AB3 | Ocurre en 98.4% de 2,704 reportes | Sí |
+| AB4 | El margen contiene el cruce en 97.6% | Sí |
+| AB5 | Error típico de 0.13 puntos entre 95% y 97% de actas, 0.09 entre 97% y 98%, y 0.045 desde 98% | Sí, el último con las justas |
+| AB6 | Desde 97% de actas, 60 actas de error típico | Sí |
+
+El cruce real se anota cada 0.05% de actas, así que el margen se mide con esa holgura. Entre 90% y 95% de actas el error típico es de 0.30 puntos: ahí la décima todavía no se sabe, y por eso va siempre con su margen.
+
+**Lo que no se veía en el total:** con un lector que pierde departamentos enteros, el cruce no ocurría en 8 de 20 noches, y Quipu se equivocaba por hasta 3.4 puntos con 97.5% de actas. La causa era un olvido: del departamento que falta se recordaban los votos, pero no su % de actas, y volvía a creer que ahí faltaba casi todo. Ahora cada corte se completa con lo último que se vio antes de usarlo (`backend/model/completar.js`).
+
+## Examen AE: el lector que falla. Anotado antes de correrlo
+
+800 finales nuevas de 0.05 a 2 puntos, siguiendo la guía y con actas observadas, siempre con una falla de lectura: pierde departamentos, pierde distritos y países, o va atrasado. Semilla 8401: `node lab/noches/extrema.js 0-800 8401 examen_AE.json.gz lector`. Y las 250 primeras vueltas de Y4 en que el lector pierde departamentos, otra vez.
+
+| | Se aprueba si |
+|---|---|
+| AE1. Anuncios equivocados | 4 o menos de 800 (0.5%) |
+| AE2. Margen de error | Contiene el resultado en 95% o más de los cortes, y en 95% o más también en cada una de las tres fallas |
+| AE3. El cruce | Ocurre en 95% o más de los reportes que la página mostraría |
+| AE4. Primera vuelta (Y4) | Ni un anuncio equivocado más que antes, y el margen no baja más de 0.2 |

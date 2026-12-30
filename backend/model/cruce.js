@@ -16,10 +16,10 @@ const num = x => (Number.isFinite(+x) ? +x : 0);
 
 /**
  * Los lugares de un corte: [{ u, a, b, falta, m, of, om }]. m: votos de ventaja de A en lo que falta. of y om: la parte que son actas observadas.
- * `antes`: los del corte anterior. Si el lector perdió un departamento, vale lo último que se vio de él: los votos no desaparecen
+ * El corte tiene que venir completo (completar.js): si el lector perdió un departamento, sus votos no desaparecen
  */
-function lugares(corte, z, antes, [cA, cB] = ['keiko_votos', 'sanchez_votos']) {
-  const V = new Map((antes || []).map(x => [x.u, [x.a, x.b]])), O = new Map(); for (const x of [...(corte.dept_breakdown || []), ...(corte.pais_breakdown || [])]) V.set(String(x.ubigeo), [num(x[cA]), num(x[cB])]);
+function lugares(corte, z, [cA, cB] = ['keiko_votos', 'sanchez_votos']) {
+  const V = new Map(), O = new Map(); for (const x of [...(corte.dept_breakdown || []), ...(corte.pais_breakdown || [])]) V.set(String(x.ubigeo), [num(x[cA]), num(x[cB])]);
   for (const x of corte.observadas || []) { const u = String(x.ubigeo), k = u[0] === '9' ? u : u.slice(0, 2) + '0000', o = O.get(k) || [0, 0]; o[0] += num(x[cA]); o[1] += num(x[cB]); O.set(k, o); }
   return [...z.domestico.deptos, ...z.exterior.paises].map(d => {
     const [a, b] = V.get(d.ubigeo) || [0, 0], n = Math.max(a + b, d.votos), falta = n - a - b, fa = Math.min(falta, Math.max(0, n * d.proyectado / 100 - a)), [oa, ob] = O.get(d.ubigeo) || [0, 0], k = oa + ob > falta ? falta / (oa + ob) : 1;

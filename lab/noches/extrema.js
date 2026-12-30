@@ -3,8 +3,8 @@
  * La prueba extrema (examen AA): finales inventadas que terminan con 0.01 a 0.5 puntos de diferencia, con candidatos nuevos, sin base o con una
  * base equivocada, y con las rarezas de RARO encima (inventadas.js), solas y combinadas. En cada noche corren los dos modelos: Quipu y el cruce.
  *
- *   node extrema.js 0-1000 SEMILLA salida.json.gz [detalle | cruce]     detalle: guarda lo de cada lugar, para ajustar el cruce sin repetir el
- *     cálculo. cruce: las noches del examen AB, con actas observadas
+ *   node extrema.js 0-1000 SEMILLA salida.json.gz [detalle | cruce | lector]     detalle: guarda lo de cada lugar, para ajustar el cruce sin repetir el
+ *     cálculo. cruce: las noches del examen AB, con actas observadas. lector: las del AE, con un lector que falla
  *   node extrema.js medir archivo.json.gz ...
  * Semillas 8101 a 8199: práctica. 8201 en adelante: examen.
  */
@@ -23,12 +23,15 @@ function combinacionCruce(i, semilla) {
   const r = W.azar(semilla + 6e8), base = Object.keys(BASES)[i % 3], RARO = r.u() < 0.6 ? [] : [r.elegir(I.RARO.filter(n => !NULAS.includes(n)))];
   return { base, q: { MARGEN: [[0.05, 0.3], [0.3, 1], [1, 2]][Math.floor(i / 3) % 3], RITMO: 'fino', ...BASES[base], RARO, OBS: r.entre(0.005, 0.06) } };
 }
+/** Examen AE: lo mismo, siempre con un lector que falla */
+const LECTORES = ['el lector pierde departamentos', 'el lector pierde distritos y países', 'el lector va atrasado'];
+function combinacionLector(i, semilla) { const c = combinacionCruce(i, semilla); return { ...c, q: { ...c.q, RARO: [LECTORES[Math.floor(i / 9) % 3]] } }; }
 function noche(i, semilla, detalle, modo) {
-  const { base, q } = (modo === 'cruce' ? combinacionCruce : combinacion)(i, semilla), h = [], out = [], det = []; let cambios = null, votos = 0;
+  const { base, q } = (modo === 'cruce' ? combinacionCruce : modo === 'lector' ? combinacionLector : combinacion)(i, semilla), h = [], out = [], det = []; let cambios = null, votos = 0;
   const x = I.segunda(semilla, q, z => {
     if (!cambios) { // Cada vez que cambió quien iba adelante en el conteo de ONPE, mirando cada 0.05% de actas
       const n = z.A.length, ix = Array.from({ length: n }, (_, k) => k).sort((a, b) => z.ord[a] - z.ord[b]), paso = n / 2000; let d = 0, s = 0, k = 0; cambios = []; for (let t = 1; t <= 2000; t++) { for (; k < Math.round(t * paso); k++) { d += z.A[ix[k]] - z.B[ix[k]]; votos += z.A[ix[k]] + z.B[ix[k]]; } const g = Math.sign(d); if (g && s && g !== s) cambios.push(t / 20); if (g) s = g; } }
-    const L = lugares(z.corte, z.y, h.length ? h[h.length - 1].L : null), p = z.corte.pct_actas; h.push({ p, L, sd: z.y.sd }); if (detalle) det.push([+p.toFixed(3), L.map(l => [l.u, l.a, l.b, Math.round(l.falta), Math.round(l.m)])]);
+    const L = lugares(z.corte, z.y), p = z.corte.pct_actas; h.push({ p, L, sd: z.y.sd }); if (detalle) det.push([+p.toFixed(3), L.map(l => [l.u, l.a, l.b, Math.round(l.falta), Math.round(l.m)])]);
     const c = cruce(h), x2 = v => +v.toFixed(3); out.push(c ? { va: c.va, gana: c.gana, ...(c.pasa ? { pasa: [c.pasa.p, c.pasa.de, c.pasa.a].map(x2) } : {}), ...(c.rato ? { rato: [c.rato.p, c.rato.hondo].map(x2) } : {}) } : null);
   });
   return { semilla, base, raro: q.RARO, q: x.q, T: x.T, votos, cambios, out: x.out.map((o, k) => [...o, out[k]]), ...(detalle ? { det } : {}) };
