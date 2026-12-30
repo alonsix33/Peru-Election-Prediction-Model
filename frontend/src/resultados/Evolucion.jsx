@@ -2,9 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { actas, cuando, num, pct, puntos } from '../textos';
 import { lado } from './estado';
 
-const H = 230, PISO = H - 26;
-/** Ancho real disponible, para que los textos del gráfico no se deformen. */
-function useAncho() { const r = useRef(null), [w, poner] = useState(340); useLayoutEffect(() => { const o = new ResizeObserver(([x]) => poner(Math.round(Math.min(560, Math.max(260, x.contentRect.width))))); o.observe(r.current); return () => o.disconnect(); }, []); return [r, w]; }
+/** Ancho real disponible, para que los textos del gráfico no se deformen, y si la página va en dos columnas (820: igual que en estilo.css). */
+function useAncho() { const r = useRef(null), [m, poner] = useState([340, false]); useLayoutEffect(() => { const o = new ResizeObserver(([x]) => { const w = Math.round(Math.min(560, Math.max(260, x.contentRect.width))), dos = r.current.closest('.A').parentElement.clientWidth >= 820; poner(v => (v[0] === w && v[1] === dos ? v : [w, dos])); }); o.observe(r.current); return () => o.disconnect(); }, []); return [r, ...m]; }
 
 /** Cómo iba en cualquier % de actas, aunque caiga entre dos cortes: así el recorrido avanza parejo y no a saltos. */
 function enPunto(E, p) {
@@ -14,7 +13,7 @@ function enPunto(E, p) {
 }
 /** Conteo contra proyección. El dedo recorre la noche; la lectura queda arriba, donde el dedo no la tapa. */
 export default function Evolucion({ e }) {
-  const [caja, W] = useAncho(), [cur, mover] = useState(null), [elegido, elegir] = useState(null), tocando = useRef(false), ultimo = e.hist.length ? e.hist[e.hist.length - 1].p : 0;
+  const [caja, W, dos] = useAncho(), H = dos && e.porContar ? 430 : 230, PISO = H - 26, [cur, mover] = useState(null), [elegido, elegir] = useState(null), tocando = useRef(false), ultimo = e.hist.length ? e.hist[e.hist.length - 1].p : 0;
   useEffect(() => mover(null), [ultimo, e.hist.length]);   // si llega un dato nuevo se suelta lo elegido y se muestra ese
   const L4 = e.v === 1 ? e.cands.slice(0, 4) : [], foco = e.v === 1 ? (L4.find(c => c.codigo === elegido) || (!e.listos && L4.find(c => !c.firme)) || L4[1] || L4[0]).codigo : null;
   const E = e.v === 1 ? e.hist.filter(h => h.de[foco]) : e.hist; if (E.length < 3) return <div ref={caja}><p className="pie">El recorrido aparece aquí con las próximas actualizaciones.</p></div>;

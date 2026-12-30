@@ -35,13 +35,13 @@ backend/                    API en Node (Railway)
   model/lineaBase.js        convierte el historial en punto de partida
   model/historico/          proyector que corrió el 7 de junio de 2026
   model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas
-  services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · lectura.js (el titular y su
+  services/                 quipu.js (recorre los cortes y arma lo que recibe la página) · porContar.js (cuántos votos quedan, dónde y para quién) · lectura.js (el titular y su
                             explicación) · lugares.js (regiones, provincias, distritos) · cortes.js (recibe y revisa)
   api/noche.js              rutas de la noche electoral
   data/historico/           ← resultados por distrito, 2011 · 2016 · 2021 · 2026, ambas vueltas
   data/linea_base/          puntos de partida ya generados (r1_2031 incluido)
 frontend/src/               página en React (Cloudflare Pages)
-  resultados/               la aguja, la cédula de candidatos, el recorrido, el mapa y las dudas
+  resultados/               la aguja, la cédula, el recorrido, los votos por contar, el mapa con sus distritos y las dudas
   aplicacion.js, sw.js      Quipu como aplicación instalable: se pone al día sola y abre sin internet. api.js guarda lo último que llegó
   en_vivo/                  la elección inventada que se ve desde Nuestras pruebas (datos: scripts/generar_en_vivo.js)
   pruebas/                  "Nuestras pruebas": 2011, 2016, 2021 y 2026. Las cifras se cambian en cifras.js

@@ -8,9 +8,13 @@ import Aguja from './Aguja';
 import Cedula from './Cedula';
 import Evolucion from './Evolucion';
 import Acierto from './Acierto';
-import Regiones, { Faltan } from './Regiones';
+import Regiones from './Regiones';
+import PorContar from './PorContar';
 import Dudas from './Dudas';
 import Instalar from '../Instalar';
+import Ayuda from '../Ayuda';
+import VerEnVivo from '../en_vivo/VerEnVivo';
+import Quipu, { conQuipu } from '../Quipu';
 import { colorDeArriba } from '../aplicacion';
 
 const QUIETO = 40 * 6e4;   // sin votos nuevos durante este tiempo, se avisa
@@ -42,7 +46,7 @@ export function Cabeza({ e, fallas, cambiar }) {
   return (
     <>{!e.antes && <Franja e={e} seVe={paso} aviso={fallas > 1 ? 'Sin conexión' : mudo > QUIETO ? `Nada nuevo hace ${hace(mudo).replace('minutos', 'min')}` : null} />}<section ref={caja} className={`lectura${e.si ? ' si' : ''}`} aria-live={e.inventada ? 'off' : 'polite'}>
       <p className="que">{e.inventada ? <span className="sello"><span className="larga">{e.nombre}</span><span className="corta">Elección inventada</span></span> : <span>{e.nombre}</span>}{otra && <button type="button" aria-label={`Ver la ${otra.nombre.toLowerCase()}`} onClick={() => cambiar(otra.id)}><span className="larga">Ver la {otra.nombre.toLowerCase()}</span><span className="corta"><Icono n="cambiar" />{otra.nombre}</span></button>}</p>
-      <h1>{e.titulo}</h1><p>{e.detalle}</p>{k && <p className="prob"><b>{k.texto}</b><span>de probabilidad{!k.c.firme && ` de que ${k.que} ${k.c.nombre}`}</span></p>}
+      <h1>{e.titulo}</h1><p>{e.detalle}</p>{k && <p className="prob"><b>{k.texto}</b><span>{k.dice.slice(0, -1).join(' ')} <span className="junto">{k.dice[k.dice.length - 1]}<Ayuda de="este número">No es el porcentaje de votos. Es qué tan seguro está <Quipu />: en 100 noches como esta, {k.haria} en {k.de100}.</Ayuda></span></span></p>}{e.porque && <p className="porque">{conQuipu(e.porque)}</p>}
       {mudo > QUIETO && <p className="quieto">No llegan votos nuevos desde hace {hace(mudo)}. Esto es lo último que se sabe.</p>}
       {fallas > 1 && <p className="quieto">{navigator.onLine ? 'No pudimos actualizar la página. Seguimos intentando.' : 'Estás sin internet.'} Lo que ves es lo último que llegó{e.t ? `, ${cuando(e.t, ahora)}` : ''}.</p>}
       <div className="avance"><div className="barra" role="img" aria-label={`${actas(e.p)} de actas contadas`}><i style={{ transform: `scaleX(${e.p / 100})` }} /></div><p><span><b>{actas(e.p)}</b> de actas contadas</span><span>{e.inventada ? 'Elección inventada' : e.fin ? 'Resultado final' : e.antes ? (e.fecha ? `Empieza el ${fechaDe(e.fecha)}, a las 5 p. m.` : 'Todavía no hay fecha') : `Actualizado ${cuando(e.t, ahora)}`}</span></p></div>
@@ -59,9 +63,10 @@ export function Vista({ datos, fallas = 0, cambiar, inventada }) {
   const e = { ...leer(datos), inventada };
   return (
     <><Cabeza e={e} fallas={fallas} cambiar={cambiar} />
-      <div className="cols" key={e.id}><section className="uno">{e.v === 2 && e.A && e.B && <Aguja e={e} />}<Cedula e={e} /></section>
-        <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{!e.antes && (e.fin ? <Acierto e={e} /> : <Faltan e={e} />)}</section></div>
-      {!e.antes && <section className="tres"><Regiones e={e} /></section>}{!inventada && <><section className="cuatro"><Dudas e={e} /></section><Instalar />
+      <div className="cols" key={e.id}><section className="uno">{e.v === 2 && e.A && e.B && <Aguja e={e} />}<Cedula e={e} />{!inventada && (e.fin || e.antes) && <VerEnVivo />}</section>
+        <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{e.fin && <Acierto e={e} />}</section></div>
+      {e.porContar && <section className="tres"><PorContar e={e} /></section>}
+      {!e.antes && !e.porContar && <section className="tres"><h2>Región por región</h2><Regiones e={e} /></section>}{!inventada && <><section className="cuatro"><Dudas e={e} /></section><Instalar />
       <footer>Datos oficiales de ONPE. Página independiente, hecha por Alonso Ternero con Claude.</footer></>}</>
   );
 }
