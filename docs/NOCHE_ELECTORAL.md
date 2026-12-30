@@ -47,7 +47,7 @@ La página cambia sola, también para quien la tiene instalada como aplicación:
 2. Cada una copia `scripts/noche/recolector_onpe.js`, cambia las cuatro líneas de `CONFIG` (con distinto `OPERADOR`) y lo pega en la consola, dentro de la página de ONPE. **Los valores reales nunca se suben al repo.**
 3. **Encenderlo antes del primer reporte.** Quipu aprende comparando cortes: con una sola foto no llama nada.
 4. Vigilar desde el celular: `/api/onpe/salud`. Dice hace cuánto llegó el último corte, qué falta y qué operador se cayó.
-5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana.
+5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana. En una primera vuelta pueden ser casi 6,000: lee hasta 800 nuevas en cada vuelta y recuerda las que ya vio, así que no cierres la pestaña.
 
 ### Cuándo se puede decir que alguien ganó
 Cuando el titular de la página pasa de amarillo a azul y nombra a alguien: hasta entonces dice **"Sin favorito claro"**, "Falta confirmar quién gana" (desde 80% de probabilidad) o "Nadie tiene el pase asegurado". En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.

@@ -423,3 +423,16 @@ La versión por distrito, que es la vigente, con el punto de partida nuevo del e
 | Y3. 1,000 finales por mesa leyendo solo la web pública (semilla 7019): votos de 5% de las mesas, 2% de las contadas figura como pendiente y 10% no tiene primera vuelta conocida | ¿La capa por mesa necesita el módulo de ONPE para personeros? | 10 o menos, a lo más 3 más que por distrito; margen de 95% o más; con 98% de actas el error baja 15% o más |
 | Y4. 1,000 primeras vueltas con dos sorpresas a la vez y un recolector con fallas (semilla 7020, 250 por falla): pierde departamentos, pierde distritos, va atrasado o no trae porcentajes | ¿Y si todo sale mal junto? | 10 o menos y margen de 90% o más con cada falla |
 
+**Resultado de Y. Aprobados los cuatro.**
+
+| | Equivocadas | El margen contiene el resultado | |
+|---|---|---|---|
+| Y1 | 0 de 1,000 | 99.8% | Ningún tipo de llegada con fallas |
+| Y2 | 1 de 1,000 | 99.3% | "Bastiones primero", con un rival nuevo |
+| Y3, por distrito | 0 de 1,000 | 98.8% | |
+| Y3, por mesa con la web pública | 1 de 1,000 | 97.8% | Con 98% de actas el error baja 32% (0.028 a 0.019). La equivocada terminó con 0.014 puntos de diferencia. En "a favor de uno" el margen baja a 86% |
+| Y4 | 1 de 1,000 | 98.4% a 99.0% según la falla | La equivocada anunció con 20% de actas, con el recolector perdiendo distritos |
+
+**W, X e Y suman 10,000 noches. La versión vigente se equivocó en 2.** La capa por mesa, en 4 de 4,000 donde la vigente tuvo 0: anuncia antes (11% y 10% más noches) a cambio de un poco de seguridad. Queda examinada y sin conectar.
+
+**Lo que salió después, con la noche real.** En la primera vuelta de abril, entre 96% y 99.5% de actas, el margen de Sánchez no contenía su resultado en 8 de 11 cortes. No venía de estos cambios: antes pasaba igual. Lo que faltaba eran las actas observadas, que en esa prueba no se le daban. Con ellas (`completa.js observadas`) lo contiene en 11 de 11, el error baja de 0.08 a 0.002 y lo daría por clasificado el 5 de mayo en vez del 11. Fueron 5,813, más del triple que en junio, y el recolector las releía todas en cada vuelta: se corrigió.

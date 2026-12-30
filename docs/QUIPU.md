@@ -41,8 +41,16 @@ La base ayuda al comienzo, a los 40% de actas ya da lo mismo, y si está equivoc
 
 **Un promedio puede esconder la falla.** El examen N3 decía "el margen contiene el resultado en 99.2%", pero eran todos los candidatos juntos. Mirando solo al que tenía sus zonas al final, lo contenía menos de la mitad de las veces. Medir siempre también por separado a quien más importa.
 
+| Examen, diciembre de 2026 | Noches | Anuncios equivocados | El margen contiene el resultado |
+|---|---|---|---|
+| Un candidato que se dispara (W) | 3,000 | 0 | 98.9%; al que se dispara, 98.7% con la mitad de las actas |
+| Primeras vueltas comunes (Y1) | 1,000 | 0 | 99.8% |
+| Dos sorpresas a la vez y el recolector fallando (Y4) | 1,000 | 1 | 98.4% a 99.0% |
+
 ## Actas observadas
 Las actas que van al JEE no se suman al conteo por días, pero **ONPE ya muestra sus votos por mesa**. En la segunda vuelta de 2026 fueron 1,694: sumaban +48,514 votos netos para Keiko y al resolverse contaron +49,239. Quipu las usa si el recolector las manda.
+
+**En una primera vuelta importan todavía más.** El 12 de abril fueron 5,813. Entre 96% y 99.5% de actas, sin ellas el margen de Sánchez no contenía su resultado en 8 de 11 cortes; con ellas, en los 11, y lo daría por clasificado seis días antes (`node lab/noches/completa.js observadas`; se asume que los votos que mostraba ONPE eran casi los finales).
 
 Por eso no hace falta leer las 92,766 actas una por una. **Distrito por distrito durante la noche, y acta por acta solo las observadas.** Se comprobó con las noches reales (examen P): entre 10% y 95% de actas el error medio es 0.05 puntos por distrito y 0.17 acta por acta, aun sabiendo cómo votó cada mesa en primera vuelta. Pasado el 90% de actas se invierte (0.00 a 0.03 contra 0.01 a 0.08): es una mejora posible para el tramo final.
 
@@ -206,7 +214,7 @@ Se probó una regla automática (usar la referencia si se parece a la primera vu
 En **primera vuelta** es distinto: el mapa político anterior siempre ayuda, porque Quipu aprende esa noche cómo se reparte cada candidato sobre él. Con 2011 de base, el error de 2016 con 10% de actas baja de 1.18 a 0.50 puntos.
 
 ### El extranjero, cuando el rival es nuevo
-Es 2% de los votos y la mayor duda que queda al final. De la ventaja de Keiko en primera vuelta (entre los dos finalistas) conservó afuera 1.07 (2011), -0.07 (2016), 0.73 (2021) y 0.36 (2026). Quipu suponía 0.75, el valor de los distritos del Perú. Desde los exámenes X e Y parte de 0.5 y con más duda (`AFUERA` en `lineaBase.js`). No cambia nada si hay una final anterior de referencia, como en 2026.
+Es 2% de los votos y la mayor duda que queda al final. De la ventaja de Keiko en primera vuelta (entre los dos finalistas) conservó afuera 1.07 (2011), -0.07 (2016), 0.73 (2021) y 0.36 (2026). Quipu suponía 0.75, el valor de los distritos del Perú. Desde los exámenes X e Y parte de 0.5 y con más duda (`AFUERA` en `lineaBase.js`): 0 llamadas equivocadas en 4,000 finales reñidas sobre mesas reales y 1 en 1,000 países inventados. No cambia nada si hay una final anterior de referencia, como en 2026.
 
 ## El tramo final, mesa por mesa: examinado, sin conectar
 `lab/noches/mesas.js`. Las mesas son las mismas en las dos vueltas. Si se sabe cuáles faltan y cómo votó cada una en primera vuelta, se puede contar cuántos votos faltan y corregir lo contado de cada distrito. El motor no cambia.
@@ -214,6 +222,10 @@ Es 2% de los votos y la mayor duda que queda al final. De la ventaja de Keiko en
 - **Lo que más pesa al final no es a favor de quién son los votos que faltan, sino cuántos faltan y dónde.** Con 90% de actas, el error por el sesgo dentro de cada distrito es de 0.04 puntos; por contar mal lo que falta, hasta 0.10; por el extranjero, 0.10 a 0.13.
 - Con 10% de actas contadas ya se aprende casi todo lo que la primera vuelta de una mesa puede decir de la segunda: 99% de lo explicable en 2016, 58% en 2021 y 73% en 2026. Sirve la mesa completa, no solo los finalistas: en 2021, dentro de un distrito, el voto por Keiko no decía nada (0.04) y el voto por De Soto sí (0.48).
 - En la noche real del 7 de junio habría anunciado el 8 a las 3:02 p. m., unas 11 horas antes que la versión vigente. Es una noche conocida: no cuenta como examen. A media noche su número se alejó más (+0.15 contra -0.06).
+
+- Exámenes X e Y3, 4,000 finales: con 98% de actas el error baja 38% (32% leyendo solo la web pública) y anuncia antes del final en 10% más noches. **El costo:** 4 llamadas equivocadas, contra 0 de la versión vigente. Si entran primero las mesas de un candidato, su margen contiene el resultado 86% a 91% de las veces.
+
+**Recomendación:** no usarla para anunciar. Sirve para saber cuántos votos faltan en cada lugar.
 
 **Para usarlo en vivo** hace falta saber qué mesas ya se contaron. ONPE lo entrega completo, con votos y local, en su "módulo especializado", que es [para personeros técnicos](https://www.elperuano.pe/noticia/296899-onpe-mostro-funcionamiento-del-sistema-informatico-a-personeros-de-fuerza-popular) y, en la primera vuelta, [también para observadores](https://rpp.pe/politica/elecciones/elecciones-2026-onpe-entrego-al-jne-la-base-de-datos-de-las-actas-electorales-y-los-informes-de-auditoria-noticia-1687737). Sin él: la lista pública de actas (`actas?pagina=`, de 100 en 100, unas 930 consultas) dice cuáles se contaron, y basta leer los votos de unas 4,000.
 

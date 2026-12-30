@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Las noches reales de 2026 sin huecos: lo que Quipu habría dicho en cada corte nacional de ONPE.
- *   node completa.js segunda | primera | ceros       Exámenes L y M de resultados/CRITERIOS.md
+ *   node completa.js segunda | primera | observadas | ceros       Exámenes L y M de resultados/CRITERIOS.md
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), R = path.join(__dirname, '..', '..'), H = path.join(R, 'lab/historico'), W = require('./mundo'), { decidir } = require(R + '/backend/model/llamada');
 const abre = f => zlib.gunzipSync(fs.readFileSync(path.join(H, f))).toString().trim().split('\n').slice(1).map(l => l.split(','));
@@ -47,6 +47,22 @@ function examenM() {
   for (const x of L) if (x.p - u >= (x.p > 91 ? 1 : 6) || x === L[L.length - 1]) { u = x.p; console.log(`${lima(x.t)} ${x.p.toFixed(1).padStart(5)}% | web: ${ver.map(k => `${n(k).split(' ')[0]} ${x.crudo[k].toFixed(1)}`).join(', ')} (Sánchez ${x.lugar}.º) | Quipu: ${ver.map(k => x.c[k] ? `${n(k).split(' ')[0]} ${x.c[k].m.toFixed(1)}±${(1.96 * x.c[k].sd).toFixed(1)} ${(100 * x.c[k].p_pasa).toFixed(0)}%` : n(k) + ' -').join(', ')}`); }
   fs.writeFileSync(path.join(__dirname, 'resultados', 'examen_M.json'), JSON.stringify({ llamadas: pasaron.map(x => ({ codigo: x.k, hora: L[x.d.i].t, pct: L[x.d.i].p })), serie: L.map(x => [x.t, x.p, ...ver.map(k => [+x.crudo[k].toFixed(3), +(x.c[k] || { m: 0 }).m.toFixed(3), +(1.96 * (x.c[k] || { sd: 0 }).sd).toFixed(3), +(x.c[k] || { p_pasa: 0 }).p_pasa.toFixed(4)])]) }));
 }
+/**
+ * El tramo final de la primera vuelta de abril, con y sin las 5,813 actas observadas que ONPE todavía no sumaba.
+ * De esas actas solo tenemos los votos finales: se asume que los que ONPE mostraba eran casi los mismos, como en la segunda vuelta (725 votos netos de diferencia).
+ */
+function observadas12a() {
+  const { z, C, corte } = primera(), { X, T } = z, ix = new Map(X.mesa.map((m, i) => [m, i])), hora = abre('orden_12a.csv.gz').map(x => Date.parse(x[1])), O = abre('linea_12a.csv.gz').filter(x => x[3]).map(x => ({ i: ix.get(x[0]), e: Date.parse(x[3]) })).filter(o => o.i !== undefined && hora[o.i] > o.e);
+  console.log(O.length, 'actas observadas con votos'); for (const con of [false, true]) {
+    const est = {}, F = []; let u = -9; for (const { t, p } of C) {
+      if (p < 60 || p - u < (p < 88 ? 4 : 0.25)) continue; u = p; const c = corte(t);
+      if (con) { const M = new Map(); for (const o of O) if (o.e <= t && hora[o.i] > t) { const k = X.u[o.i], q = M.get(k) || { ubigeo: k, votos: {}, actas: 0 }; for (const v of X.partidos) q.votos[v] = (q.votos[v] || 0) + X.votos[v][o.i]; q.actas++; M.set(k, q); } c.observadas = [...M.values()]; }
+      const y = z.mod.proyectar(c, est), a = y.candidatos.find(x => x.codigo === '10'); F.push({ t, p, m: a.m, lo: a.lo, hi: a.hi, pr: a.p_pasa, pasan: y.pasan });
+    }
+    console.log(con ? 'CON observadas' : 'SIN observadas'); for (const [a, b] of [[60, 88], [88, 92], [92, 94], [94, 96], [96, 98], [98, 99.5], [99.5, 101]]) { const L = F.filter(x => x.p >= a && x.p < b), me = f => L.reduce((s, x) => s + f(x), 0) / L.length; console.log(`  ${a} a ${Math.min(b, 100)}%: error con Sánchez ${me(x => x.m - T['10']).toFixed(3)}, margen ±${me(x => (x.hi - x.lo) / 2).toFixed(3)}, dentro ${L.filter(x => x.lo <= T['10'] && T['10'] <= x.hi).length} de ${L.length}, probabilidad ${(100 * me(x => x.pr)).toFixed(0)}%`); }
+    const f = F.findIndex((x, i) => F.slice(i).every(y => y.pasan.includes('10'))); console.log(`  lo daría por clasificado desde ${F[f].p}%, ${lima(F[f].t)}`);
+  }
+}
 /** Los distritos sin un solo voto contado a las 9:42 p. m. del 7 de junio: lo que muestra "Nuestras pruebas" */
 function ceros(hora = '21:42') {
   const Q = require(R + '/backend/model/quipu'), base = require(R + '/backend/data/linea_base/r2_2026.json'), N = require(R + '/backend/data/lugares.json'), S = segunda(), { X } = S, mod = Q.crear(base), est = {}, F = new Map(), ix = new Map(mod.U.map((u, i) => [u, i])), ref = new Map(base.distritos.map(d => [d.u, d.ref])); X.u.forEach((u, i) => { if (u[0] === '9') return; const z = F.get(u) || [0, 0]; z[0] += X.votos['8'][i]; z[1] += X.votos['10'][i]; F.set(u, z); });
@@ -57,4 +73,4 @@ function ceros(hora = '21:42') {
   }
 }
 module.exports = { segunda, primera, sinSaltos, abre, nacionales, lima };
-if (require.main === module) { if (process.argv[2] === 'segunda') examenL(); else if (process.argv[2] === 'primera') examenM(); else if (process.argv[2] === 'ceros') ceros(process.argv[3]); else console.log('node completa.js segunda | primera | ceros'); }
+if (require.main === module) { if (process.argv[2] === 'segunda') examenL(); else if (process.argv[2] === 'primera') examenM(); else if (process.argv[2] === 'observadas') observadas12a(); else if (process.argv[2] === 'ceros') ceros(process.argv[3]); else console.log('node completa.js segunda | primera | observadas | ceros'); }

@@ -25,7 +25,7 @@
   if (typeof globalThis.__RECOLECTOR_CONFIG === 'object') Object.assign(CONFIG, globalThis.__RECOLECTOR_CONFIG);
 
   const API = '/presentacion-backend', FALLO = Symbol('fallo'), VOTOS_ESPECIALES = new Set(['80', '81', '82']);   // blancos, nulos, impugnados
-  const S = { id: CONFIG.ID_ELECCION, catalogo: null, nombres: {}, partidos: {}, observadas: [], obsHora: 0, ultimo: null, enviados: 0, pendientes: [], enCurso: false, timer: null };
+  const S = { id: CONFIG.ID_ELECCION, catalogo: null, nombres: {}, partidos: {}, observadas: [], obsHora: 0, actas: new Map(), ultimo: null, enviados: 0, pendientes: [], enCurso: false, timer: null };
   const dormir = ms => new Promise(ok => setTimeout(ok, ms)), log = (...a) => console.log('🗳️', ...a);
 
   /** null = ONPE respondió que no hay datos; FALLO = la consulta no se completó y hay que reintentar. */
@@ -75,7 +75,8 @@
   }
   /**
    * Actas observadas (las que van al JEE). ONPE muestra sus votos por mesa mucho antes de sumarlas al conteo.
-   * En junio de 2026 fueron ~1,700, definieron la elección. Con ellas el error al 97.7% de actas era de unos cientos de votos.
+   * En junio de 2026 fueron ~1,700 y definieron la elección; en la primera vuelta de abril, ~5,800. Por eso cada acta se lee una sola vez y se
+   * recuerda (S.actas): en cada vuelta se piden solo las nuevas, hasta 800 para que ONPE no frene. Las que queden van en la siguiente.
    */
   async function leerObservadas() {
     const mesas = []; for (const amb of [1, 2]) {
@@ -83,10 +84,13 @@
       const ver = p => { for (const a of p.content || []) if (/observ|jee/i.test(String(a.descripcionEstadoActa || ''))) mesas.push(String(a.codigoMesa).padStart(6, '0')); }; ver(p1);
       const pags = Array.from({ length: Math.max(0, (Number(p1.totalPaginas) || 1) - 1) }, (_, i) => i + 2); let n = 0; await recorrer(pags, async k => { const r = await pedir(`actas?idAmbitoGeografico=${amb}&pagina=${k}&tamanio=100`); if (r && r !== FALLO) { ver(r); n++; } return r === FALLO ? FALLO : null; }, 6, 'páginas de actas'); if (n < 0.98 * pags.length) return null;   // a medias engaña: mejor no usarla
     }
-    const M = new Map(); await recorrer([...new Set(mesas)], async m => {
+    const hoy = new Set(mesas); for (const m of S.actas.keys()) if (!hoy.has(m)) S.actas.delete(m);   // ya se resolvió: ONPE la cuenta
+    await recorrer([...hoy].filter(m => !S.actas.has(m)).slice(0, 800), async m => {
       const L = await pedir(`actas/buscar/mesa?codigoMesa=${m}&idEleccion=${S.id}`); if (L === FALLO) return FALLO; const a = (Array.isArray(L) ? L : []).find(x => String(x.idEleccion) === String(S.id)); if (!a || !/observ|jee/i.test(String(a.descripcionEstadoActa || ''))) return null;
-      let u = String(a.idUbigeo).padStart(6, '0'); if (u >= '900000') u = u.slice(0, 4) + '00'; const v = votosDe(a.detalle); if (!suma(v)) return null; const z = M.get(u) || { ubigeo: u, votos: {}, actas: 0 }; for (const k in v) z.votos[k] = (z.votos[k] || 0) + v[k]; z.actas++; M.set(u, z); return null;
-    }, 6, 'actas observadas'); return [...M.values()];
+      let u = String(a.idUbigeo).padStart(6, '0'); if (u >= '900000') u = u.slice(0, 4) + '00'; const v = votosDe(a.detalle); if (suma(v)) S.actas.set(m, { u, v }); return null;
+    }, 6, 'actas observadas');
+    const M = new Map(); for (const { u, v } of S.actas.values()) { const z = M.get(u) || { ubigeo: u, votos: {}, actas: 0 }; for (const k in v) z.votos[k] = (z.votos[k] || 0) + v[k]; z.actas++; M.set(u, z); }
+    return [...M.values()];
   }
 
   async function enviar(c) {
