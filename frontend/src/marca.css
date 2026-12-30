@@ -17,6 +17,7 @@
   --papel:#fff;              /* Papel: el fondo */
   --arena:#f4f4f1;           /* Arena: fondo de las historias de cada año */
   --pista:#ececea;           /* Pista: lo que falta llenar de una barra, y el mapa */
+  --pista-arena:#e2e2dc;     /* Pista sobre arena: la misma, un poco más oscura para que se vea */
   --linea:#d6d6d2;           /* Línea: separa filas */
   /* Letras */
   --titular:"Sofia Sans Extra Condensed",Impact,sans-serif;   /* siempre en 800 */

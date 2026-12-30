@@ -1,4 +1,4 @@
-import { conQuipu } from '../Quipu';
+import Quipu, { conQuipu } from '../Quipu';
 import { actas, num, puntos } from '../textos';
 
 /** Con el conteo terminado: ¿se cumplió lo que dijimos, y qué tan lejos estaba cada número del resultado? */
@@ -23,9 +23,9 @@ export default function Acierto({ e }) {
   }
   const barra = (x, cl, q) => <span className={`ba ${cl}`}><i style={{ width: `calc((100% - 46px) * ${Math.max(0.015, x / mx).toFixed(4)})` }} /><b>{num(x, x < 1 ? 2 : 1)}</b><span className="oc">{q}</span></span>;
   return (
-    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{conQuipu(dice)}</p>{mas.map(m => <p key={m}>{m}</p>)}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
-      <h3>¿Quién estuvo más cerca del resultado?</h3><p className="pie">{e.v === 2 ? 'Por cuántos puntos se equivocaba cada uno al decir la ventaja final.' : 'Por cuántos puntos se equivocaba cada uno, en promedio, con los seis primeros candidatos.'} Mientras más corta la barra, más cerca estaba.</p>
+    <><h2>¿Acertó la proyección?</h2><div className="acierto"><p className="grande">{conQuipu(dice)}</p>{mas.map(m => <p key={m}>{m}</p>)}{F.length > 0 && <p>Con {num(F[0].p, 0)}% de las actas, el conteo de ONPE estaba a <b>{num(F[0].o, F[0].o < 1 ? 2 : 1)} puntos</b> del resultado{e.v === 2 ? '' : ', en promedio por candidato'}. <Quipu />, a <b className="az">{num(F[0].q, F[0].q < 1 ? 2 : 1)}</b>.</p>}{!an && <p className="pie">Esto no salió la noche de la elección. Lo calculamos después, con los votos reales.</p>}
+      <details className="cerca"><summary>Quién estuvo más cerca en cada momento</summary><div><p className="pie">{e.v === 2 ? 'Por cuántos puntos se equivocaba cada uno al decir la ventaja final.' : 'Por cuántos puntos se equivocaba cada uno, en promedio, con los seis primeros candidatos.'} Mientras más corta la barra, más cerca estaba.</p>
       <p className="ley2"><span><i className="o" />Conteo de ONPE</span><span><i className="q" />Proyección</span></p>
-      <ul>{F.map(f => <li key={f.p}><span>{num(f.p, 0)}% de actas</span><div>{barra(f.o, 'o', 'el conteo de ONPE')}{barra(f.q, 'q', 'la proyección')}</div></li>)}</ul></div></>
+      <ul>{F.map(f => <li key={f.p}><span>{num(f.p, 0)}% de actas</span><div>{barra(f.o, 'o', 'el conteo de ONPE')}{barra(f.q, 'q', 'la proyección')}</div></li>)}</ul></div></details></div></>
   );
 }

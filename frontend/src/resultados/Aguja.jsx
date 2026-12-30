@@ -3,42 +3,39 @@ import { puntos } from '../textos';
 import { lado } from './estado';
 
 /* La aguja. Azul: lo que proyectamos. Círculo hueco: el conteo de ONPE (el mismo signo del gráfico).
- * Los conos son los rangos de 50, 80 y 95%; la curva sobre el arco es la probabilidad de cada diferencia final. */
-const W = 440, H = 262, CX = 220, CY = 224, R = 164, GIRO = 84, ALTO = 32, ESCALAS = [1, 2, 4, 8, 16, 32];
+ * Los conos son los rangos de 50, 80 y 95%. Las medidas son del dibujo: en un celular se ven a 0.8, por eso ninguna letra baja de 16. */
+const W = 440, H = 276, CX = 220, CY = 224, R = 164, GIRO = 84, ESCALAS = [1, 2, 4, 8, 16, 32];
 const f = n => n.toFixed(2);
 export const escalaDe = z => ESCALAS.find(x => Math.max(Math.abs(z.cr), Math.abs(z.g) + 2.1 * z.sd, 0.4) <= x) || 32;
 
 /** z: { g: ventaja proyectada, sd, cr: ventaja en el conteo, esc: escala, antes, fin }. izq y der: { nombre, color } */
 export function Dial({ z, izq, der, etiqueta }) {
   const ang = m => Math.max(-1, Math.min(1, m / z.esc)) * GIRO, P = (g, q) => { const t = (g - 90) * Math.PI / 180; return [CX + q * Math.cos(t), CY + q * Math.sin(t)].map(f).join(' '); };
-  const arco = (a, b, q) => `M${P(a, q)}A${q} ${q} 0 0 1 ${P(b, q)}`, hay = z.sd > 0 && !z.antes, base = R + 5, pico = ALTO * Math.min(1, 0.17 * z.esc / Math.max(z.sd, 1e-6)), dens = m => pico * Math.exp(-((m - z.g) ** 2) / (2 * z.sd ** 2));
+  const arco = (a, b, q) => `M${P(a, q)}A${q} ${q} 0 0 1 ${P(b, q)}`, hay = z.sd > 0 && !z.antes;
   const conos = hay ? [1.96, 1.28, 0.674].map(k => [ang(z.g - k * z.sd), ang(z.g + k * z.sd)]).filter(([a, b]) => b - a >= 0.2) : [];
-  const loma = (d, h) => { d = Math.max(d, -z.esc); h = Math.min(h, z.esc); if (h - d < 1e-4) return null; const n = 64, L = Array.from({ length: n + 1 }, (_, q) => { const m = d + (h - d) * q / n; return P(ang(m), base + dens(m)); }); return { area: `M${P(ang(d), base)}L${L.join('L')}L${P(ang(h), base)}A${base} ${base} 0 0 0 ${P(ang(d), base)}Z`, filo: `M${L.join('L')}` }; };
-  const lomas = hay ? [[loma(z.g - 3.3 * z.sd, Math.min(0, z.g + 3.3 * z.sd)), izq.color], [loma(Math.max(0, z.g - 3.3 * z.sd), z.g + 3.3 * z.sd), der.color]].filter(x => x[0]) : [];
   const esc = ESCALAS.find(x => x >= z.esc * 0.999) || 32, rayas = [], nums = [];   // durante la animación la escala es intermedia; los números usan la redonda que la cubre
   for (let q = -40; q <= 40; q++) {
     const a = q / 40 * esc / z.esc * GIRO; if (Math.abs(a) > GIRO + 0.01) continue; const may = q % 10 === 0, med = q % 5 === 0;
     rayas.push(<path key={q} d={`M${P(a, R - 6)}L${P(a, R - (may ? 19 : med ? 14 : 10.5))}`} className={may ? 'may' : med ? 'med' : 'men'} />);
-    if (may && q) { const t = String(+(Math.abs(q) / 40 * esc).toFixed(2)), [x, y] = P(a, R - (t.length > 3 ? 38 : t.length > 1 ? 34 : 31)).split(' '); nums.push(<text key={q} x={x} y={y} className="num">{t}</text>); }
+    if (may && q) { const t = String(+(Math.abs(q) / 40 * esc).toFixed(2)), [x, y] = P(a, R - (t.length > 3 ? 42 : t.length > 1 ? 37 : 33)).split(' '); nums.push(<text key={q} x={x} y={y} className="num">{t}</text>); }
   }
-  const o = ang(z.cr), n = ang(z.g), [ox, oy] = P(o, R).split(' '), [tx, ty] = P(o, R + 21 + (hay && Math.abs(z.cr - z.g) < 2.6 * z.sd ? dens(z.cr) : 0)).split(' ');
+  const o = ang(z.cr), n = ang(z.g), [ox, oy] = P(o, R).split(' '), [tx, ty] = P(o, R + 19).split(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={etiqueta}>
+    <svg viewBox={`0 6 ${W} ${H - 6}`} role="img" aria-label={etiqueta}>
       <path d={`M${CX} ${CY}L${P(-GIRO, R - 7)}A${R - 7} ${R - 7} 0 0 1 ${P(GIRO, R - 7)}Z`} className="cara" />
       {conos.map(([a, b], i) => <path key={i} d={`M${CX} ${CY}L${P(a, R - 7)}A${R - 7} ${R - 7} 0 0 1 ${P(b, R - 7)}Z`} className="cono" />)}
-      {lomas.map(([l, c]) => <g key={c}><path d={l.area} fill={c} className="loma" /><path d={l.filo} stroke={c} className="filo" /></g>)}
       <path d={arco(-GIRO, -0.5, R)} stroke={izq.color} className="aro2" /><path d={arco(0.5, GIRO, R)} stroke={der.color} className="aro2" />{rayas}{nums}
-      <path d={`M${P(0, R - 6)}L${P(0, R + ALTO + 11)}`} className="cero" /><text x={CX} y="8" className="emp">Empate</text>
+      <path d={`M${P(0, R - 6)}L${P(0, R + 33)}`} className="cero" /><text x={CX} y="16" className="emp">Empate</text>
       {!z.antes && !z.fin && <><circle cx={ox} cy={oy} r="5" className="onpeo" />{Math.abs(o - n) > 12 && <text x={+tx + (Math.abs(o) > 8 ? 0 : o < 0 ? -4 : 4)} y={ty} className="onpet" textAnchor={o < 0 ? 'end' : 'start'}>ONPE</text>}</>}
       <g transform={`rotate(${f(z.antes ? 0 : n)} ${CX} ${CY})`}><path d={`M${CX - 2.7} ${CY}L${CX - 0.55} ${CY - R + 4}H${CX + 0.55}L${CX + 2.7} ${CY}L${CX + 1.8} ${CY + 22}H${CX - 1.8}Z`} className="aguj" /></g>
       <circle cx={CX} cy={CY} r="8.5" className="eje1" /><circle cx={CX} cy={CY} r="3" className="eje2" />
-      <text x="8" y={CY + 30} className="lado">Gana {izq.nombre}</text><text x={CX} y={CY + 36} className="uni">puntos de diferencia</text><text x={W - 8} y={CY + 30} className="lado" textAnchor="end">Gana {der.nombre}</text>
+      <text x="8" y={CY + 30} className="lado">Gana {izq.nombre}</text><text x={CX} y={CY + 47} className="uni">puntos de diferencia</text><text x={W - 8} y={CY + 30} className="lado" textAnchor="end">Gana {der.nombre}</text>
     </svg>
   );
 }
 
 const CLAVES = ['g', 'sd', 'cr', 'esc'];
-/** La aguja viaja del valor anterior al nuevo: aguja, conos, curva y escala juntos. */
+/** La aguja viaja del valor anterior al nuevo: aguja, conos y escala juntos. */
 function useViaje(fin) {
   const [z, poner] = useState(fin), actual = useRef(fin), firma = CLAVES.map(k => fin[k].toFixed(4)).join() + !!fin.antes + !!fin.fin;
   useEffect(() => {
@@ -68,10 +65,9 @@ export default function Aguja({ e }) {
       <Dial z={z} izq={izq} der={der} etiqueta={e.antes ? 'Aguja en el centro: todavía no hay votos' : `${d.titulo}. ${d.ventaja}. ${d.margen || ''} ${e.fin ? '' : `Conteo de ONPE: ${di(e.cr)}.`}`} />
       <figcaption>{e.antes ? <b>La aguja se mueve con los primeros votos</b> : <><b>{d.titulo}</b><p className="por">{d.ventaja}</p>{d.margen && <p>{d.margen}</p>}
         {!e.fin && <ul className="signos">
-          <li className="todo"><svg viewBox="0 0 26 14" aria-hidden="true"><circle cx="13" cy="7" r="4.6" className="onpeo" /></svg>Conteo de ONPE: {di(e.cr)}</li>
+          <li><svg viewBox="0 0 26 14" aria-hidden="true"><circle cx="13" cy="7" r="4.6" className="onpeo" /></svg>Conteo de ONPE</li>
           <li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7H25" className="aguj l" /></svg>Proyección</li>
           <li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M13 14L1.5 3.5A17 17 0 0 1 24.5 3.5Z" className="cono k" /></svg>Margen de error</li>
-          <li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 13C9 13 9 2 13 2S17 13 25 13" className="filo k" /></svg>Curva más alta, más probable</li>
         </ul>}</>}</figcaption>
     </figure>
   );

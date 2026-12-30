@@ -35,11 +35,11 @@ async function avanzar(db, e) {
   const tUlt = s.ultimo ? +new Date(s.ultimo.captured_at) : -Infinity;
   for (const f of elegir(rows)) {
     if (s.hechos.has(String(f.id)) || +new Date(f.captured_at) < tUlt) continue;
-    const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue;
+    const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, actas_total, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue;
     const p = parseFloat(c.pct_actas), k = e.candidatos.map(x => x.codigo), corte = e.tipo === 'primera' ? { ...c.corte, observadas: c.observadas } : aDos(c.corte, c.observadas, k[0], k[1]), z = s.mod.proyectar(corte, s.est), t = c.captured_at;
     if (z.status !== 'ok') continue;
     s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, ...filaPrimera(p, z) } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta });
-    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte: c.corte }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
+    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte: c.corte, actas: c.actas_total ? { faltan: Math.round(c.actas_total * (1 - p / 100)), observadas: (c.observadas || []).reduce((n, x) => n + (x.actas || 0), 0) } : null }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
   }
   return s;
 }
@@ -102,15 +102,17 @@ function armar(e, { h, corte, pct, z, termino, llamada, extra = {} }) {
   if (e.tipo === 'segunda') {
     candidatos = e.candidatos.map(({ codigo: k }, i) => { const cr = 100 * (V[k] || 0) / T, m = termino ? cr : i ? 100 - z.m : z.m, pw = Math.min(0.99, Math.max(0.01, z ? z.pw : 0.5)); return { ...con(k), votos: V[k] || 0, crudo: red(cr), proy: red(m), lo: red(termino ? cr : i ? 100 - z.hi : z.lo), hi: red(termino ? cr : i ? 100 - z.lo : z.hi), prob: red(termino ? +(cr > 50) : i ? 1 - pw : pw, 2) }; });
     const cands = [...candidatos].sort((a, b) => b.proy - a.proy), firme = candidatos.find(c => firmes.includes(c.codigo)) || null; q = { alerta: termino || firme ? '' : u.alerta || '' };
-    base.lectura = lectura.segunda({ cands, firme, alerta: q.alerta, pct, termino }); q = { pronto: !!q.alerta };
+    base.lectura = lectura.segunda({ cands, firme, alerta: q.alerta, pct, termino, quedan }); q = { pronto: !!q.alerta };
   } else {
     // Al terminar pasan los dos con más votos; antes, los que ya se anunciaron
     const orden = Object.entries(V).sort((a, b) => b[1] - a[1]).map(x => x[0]), pasan = termino ? orden.slice(0, 2) : firmes, P = termino ? orden.map(k => ({ codigo: k, m: 100 * V[k] / T })) : z.candidatos;
     const todos = P.map(x => { const cr = 100 * (V[x.codigo] || 0) / T, firme = pasan.includes(x.codigo); return { ...con(x.codigo), votos: V[x.codigo] || 0, crudo: red(cr), proy: red(termino ? cr : x.m), lo: red(termino ? cr : x.lo), hi: red(termino ? cr : x.hi), prob: termino ? +firme : red(Math.min(x.p_pasa, 0.99)), firme }; });
     const pronto = pct < 20 && !pasan.length; if (!pronto) todos.sort((a, b) => b.firme - a.firme || b.prob - a.prob || b.proy - a.proy);   // por probabilidad de pasar; al inicio manda la proyección
-    candidatos = todos.slice(0, MOSTRAR); const ya = pasan.length >= 2, pelea = ya ? [] : candidatos.filter(c => !c.firme && c.prob >= 0.05 && c.prob < 0.99), d = z && z.segundo_vs_tercero, empate = !pronto && pelea.length > 1 && !!d && Math.abs(d.ventaja) < d.margen, casi = ya ? null : candidatos.find(c => !c.firme && c.prob >= 0.99);
+    candidatos = todos.slice(0, MOSTRAR); const ya = pasan.length >= 2, pelea = ya ? [] : candidatos.filter(c => !c.firme && c.prob >= 0.05 && c.prob < 0.99), d = z && z.segundo_vs_tercero, casi = ya ? null : candidatos.find(c => !c.firme && c.prob >= 0.99),
+      libres = 2 - pasan.length - (casi ? 1 : 0), claro = !pronto && libres > 0 && pelea.length >= libres && pelea[libres - 1].prob >= 0.8,   // desde 80% ya no es un empate, igual que en la segunda vuelta
+      favoritos = claro ? pelea.slice(0, libres) : [], empate = !pronto && !claro && pelea.length > 1 && !!d && Math.abs(d.ventaja) < d.margen;
     candidatos.forEach(c => { c.empate = empate && pelea.includes(c); }); const vistos = new Set(candidatos.map(c => c.codigo)); resto = orden.filter(k => !vistos.has(k) && V[k] > 0).map(k => { const { nombre, partido } = ficha(k); return { codigo: k, nombre, partido, votos: V[k], crudo: red(100 * V[k] / T) }; });
-    base.lectura = lectura.primera({ firmes: candidatos.filter(c => c.firme), pelea, casi, empate, pronto, termino }); q = { pronto }; base.segundo_vs_tercero = d || null;
+    base.lectura = lectura.primera({ firmes: candidatos.filter(c => c.firme), pelea, favoritos, casi, empate, pronto, termino }); q = { pronto }; base.segundo_vs_tercero = d || null;
   }
   candidatos.forEach(c => { nombres[c.codigo] = { corto: c.corto, color: c.color }; });
   if (e.tipo === 'primera') { const ve = new Set(candidatos.map(c => c.codigo)); h = h.map(f => ({ ...f, candidatos: f.candidatos.filter(c => ve.has(c.codigo)) })); }   // a la página, el recorrido completo de los que se muestran
@@ -125,7 +127,8 @@ async function proyeccionActual(db, id) {
   const espera = () => { const ficha = fichas(e, null), color = pintar(e, []); return { status: 'pre_election', modelo: MODELO, eleccion: e.id, nombre: e.nombre, tipo: e.tipo, fecha: e.fecha, vueltas: vueltas(e), pct_actas: 0, llamada: [], lectura: lectura.ANTES, candidatos: e.candidatos.slice(0, MOSTRAR).map(c => ({ ...ficha(c.codigo), color: color[c.codigo] || null })), resto: [], regiones: [], nombres: {}, history: [] }; };
   if (e.estado !== 'activa') return espera();
   const s = await alDia(db, e), u = s.ultimo; if (!u) return espera(); const h = [...s.hechos.values()];
-  return armar(e, { h, corte: u.corte, pct: u.pct_actas, z: u.z, termino: u.pct_actas >= 100, llamada: llamadaDe(e, h), extra: { cerrada: false, corte_id: u.id, captured_at: u.captured_at, sin_novedad_desde: s.desde, observadas: Math.round(u.z.observadas || 0) } });
+  const j = armar(e, { h, corte: u.corte, pct: u.pct_actas, z: u.z, termino: u.pct_actas >= 100, llamada: llamadaDe(e, h), extra: { cerrada: false, corte_id: u.id, captured_at: u.captured_at, sin_novedad_desde: s.desde, observadas: Math.round(u.z.observadas || 0) } });
+  if (j.por_contar && u.actas) j.por_contar.actas = u.actas; return j;   // al final, lo que falta casi siempre son actas observadas: la página lo explica
 }
 /** Pedidos simultáneos comparten el recorrido. */
 async function alDia(db, e) { const s = estado(e); s.enCurso = s.enCurso || avanzar(db, e).finally(() => { s.enCurso = null; }); await s.enCurso; return s; }
