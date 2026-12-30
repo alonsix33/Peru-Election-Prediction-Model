@@ -9,13 +9,13 @@ import csv, gzip, json, os
 import numpy as np
 from scipy.optimize import minimize
 A = os.path.dirname(os.path.abspath(__file__)); D = A + '/../historico/mesas/'; FIJO = {'mesa', 'ubigeo', 'electores', 'emitidos', 'blancos', 'nulos', 'impugnados', 'llegada'}
-ELE = {2016: ('fp', 'ppk'), 2021: ('fp', 'perulibre'), 2026: ('8', '10')}
+MESAS = {}; ELE = {2016: ('fp', 'ppk'), 2021: ('fp', 'perulibre'), 2026: ('8', '10')}
 def cargar(y):
     lee = lambda e: list(csv.DictReader(gzip.open(D + e + '.csv.gz', 'rt'))); P = lee(f'r1_{y}'); S = {r['mesa']: r for r in lee(f'r2_{y}')}; a, b = ELE[y]; C = [c for c in P[0] if c not in FIJO]; n = lambda r, k: float(r.get(k) or 0); X = []; Y = []; U = []
     for r in P:
         s = S.get(r['mesa'])
         if not s or n(r, 'emitidos') <= 0 or n(s, 'emitidos') <= 0: continue
-        e = max(n(r, 'electores'), n(s, 'electores'), n(r, 'emitidos'), n(s, 'emitidos')); x = [n(r, c) for c in C]; bn = n(r, 'blancos') + n(r, 'nulos') + n(r, 'impugnados'); y2 = [n(s, a), n(s, b), max(n(s, 'emitidos') - n(s, a) - n(s, b), 0)]; X.append(x + [bn, max(e - sum(x) - bn, 0)]); Y.append(y2 + [max(e - sum(y2), 0)]); U.append(r['ubigeo'])
+        e = max(n(r, 'electores'), n(s, 'electores'), n(r, 'emitidos'), n(s, 'emitidos')); x = [n(r, c) for c in C]; bn = n(r, 'blancos') + n(r, 'nulos') + n(r, 'impugnados'); y2 = [n(s, a), n(s, b), max(n(s, 'emitidos') - n(s, a) - n(s, b), 0)]; X.append(x + [bn, max(e - sum(x) - bn, 0)]); Y.append(y2 + [max(e - sum(y2), 0)]); U.append(r['ubigeo']); MESAS.setdefault(y, []).append(r['mesa'])
     return C, np.array(X), np.array(Y), np.array(U)
 def simplex(M):
     """Proyecta cada fila a repartos válidos: nada negativo y que sumen 100%."""
@@ -38,4 +38,12 @@ if __name__ == '__main__':
         for i in sorted(range(len(f)), key=lambda i: -tot[i]):
             sale[y]['filas'][f[i]] = {'nombre': NOM[y].get(f[i], f[i]), 'votos': int(tot[i]), 'a': T[i].round(4).tolist(), 'mas_menos': (1.96 * sd[i]).round(4).tolist()}
             if tot[i] > 0.012 * X[:, :len(C)].sum() or i >= len(C): print(f'   {NOM[y].get(f[i], f[i])[:22]:22s} {tot[i] / 1e6:6.2f} M   ' + '  '.join(f'{100 * T[i, j]:4.0f}' for j in range(4)) + f'    (± {196 * sd[i, 0]:.0f})')
+        # Por departamento: parte del reparto nacional y se aparta según cuántas mesas haya
+        d2 = np.array([u[:2] if u[0] != '9' else '9' for u in U]); sale[y]['departamentos'] = {}; TD = {}
+        for d in sorted(set(d2)):
+            m = d2 == d; TD[d] = reparto(X[m], Y[m], T0=T, peso=2000.0, it=1500); sale[y]['departamentos'][d] = {f[i]: TD[d][i].round(3).tolist() for i in range(len(f)) if tot[i] > 0.03 * X[:, :len(C)].sum() or i >= len(C)}
+        # Mesa por mesa: lo que se esperaba si cada quien se movía como en el resto de su departamento, contra lo que pasó
+        E = np.vstack([X[i] @ TD[d2[i]] for i in range(len(X))]); esp = 100 * E[:, 0] / np.maximum(E[:, 0] + E[:, 1], 1e-9); real = 100 * Y[:, 0] / np.maximum(Y[:, 0] + Y[:, 1], 1); v = Y[:, 0] + Y[:, 1]; ia, ib = C.index(ELE[y][0]), C.index(ELE[y][1]); k1 = 100 * X[:, ia] / np.maximum(X[:, :len(C)].sum(1), 1); k2 = 100 * X[:, ib] / np.maximum(X[:, :len(C)].sum(1), 1); de = real - esp; w = v / v.sum(); print(f'   mesa por mesa: diferencia media entre lo esperado y lo que pasó {(w * abs(de)).sum():.1f} puntos; a menos de 5 puntos {100 * w[abs(de) < 5].sum():.0f}% de los votos')
+        M = MESAS[y]
+        with gzip.GzipFile(f'{A}/mesas_{y}.csv.gz', 'wb', 9, mtime=0) as z: z.write(('mesa,ubigeo,keiko_1a,rival_1a,esperado_2a,keiko_2a,votos_2a\n' + ''.join(f'{M[i]},{U[i]},{k1[i]:.1f},{k2[i]:.1f},{esp[i]:.1f},{real[i]:.1f},{v[i]:.0f}\n' for i in range(len(M)) if v[i] > 0)).encode())
     json.dump(sale, open(A + '/traspasos.json', 'w'), ensure_ascii=False)

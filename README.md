@@ -8,7 +8,9 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 ## Qué tan bueno es Quipu
 | Prueba | Resultado |
 |---|---|
-| Segunda vuelta 2026, 127 cortes reales de ONPE | Error medio 0.06 puntos (el modelo de junio: 0.77). El resultado cayó siempre dentro del margen |
+| Segunda vuelta 2026, la noche completa (926 cortes) | Error medio 0.02 puntos (el modelo de junio, en sus 127 cortes: 0.77). El resultado cayó siempre dentro del margen |
+| Primera vuelta 2026, la noche real | Con 15% de actas la web le daba 2.7% a Sánchez y 21.4% a López Aliaga; Quipu, 10.6% y 12.4%. Terminaron en 12.0% y 11.9% |
+| Noches con la llegada de abril: Lima al instante, provincias un día después | 0 equivocadas de 600 |
 | Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 49.9% ±1.8, sin favorito claro. Final: 49.9% |
 | Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.8, sin favorito claro. Final: 49.9% |
 | Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
@@ -19,7 +21,7 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
 | Llamar a los que pasan (primera vuelta) | 0 equivocadas de 680 noches con votos de 2016, 2021 y 2026; 1 de 3,000 en elecciones inventadas, con hasta 38 candidatos |
 
-En 2016 y 2021 los votos son reales, pero el orden de llegada está reconstruido. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
+En 2016 y 2021 los votos son reales, pero el orden de llegada es estimado. El de las dos vueltas de 2026 se reconstruyó acta por acta. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
 
 ## Dónde está cada cosa
 ```
@@ -53,7 +55,9 @@ scripts/
   armar_linea_base.js · generar_historia_quipu.js · generar_lugares.js
   historico_2026/           recolección y análisis de ese año
 lab/
-  historico/                ← las seis elecciones mesa por mesa, y la hora en que llegó cada mesa
+  historico/                ← las seis elecciones mesa por mesa. noches/ tiene las dos de 2026 completas, por acta,
+                            distrito, provincia, departamento y país (agrupar.py ver ...)
+  traspasos/                a dónde se fue el voto entre primera y segunda vuelta, mesa por mesa
   noches/                   recreaciones y exámenes; resultados/ guarda lo medido
   quipu/                    investigación original en Python y los 127 cortes reales de 2026
 docs/                       QUIPU · NOCHE_ELECTORAL · ONPE_API · MODELO_ENCUESTAS · historico/

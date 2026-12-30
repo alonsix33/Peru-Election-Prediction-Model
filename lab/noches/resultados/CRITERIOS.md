@@ -284,3 +284,44 @@ M ya está vista, así que no sirve para juzgar el cambio. Se usan noches nuevas
 
 Si (b) y (c) pasan, se prefiere (c): no supone nada que pueda salir mal con candidatos nuevos.
 
+**Resultado de N1 y N4.** N1: 0 de 240, **aprobado**. N4: los dos que pasan figuran en el 100% de los cortes, **aprobado**.
+
+**Resultado de O.** O1: **0 de 360**. O2: el margen contiene el resultado en 99.8% de los cortes. **Aprobado.** Con 2 a 4 puntos de diferencia llama al 68% de actas; si es de menos de 0.5, espera hasta el final.
+
+**Resultado de P.** P1: **no**: en la noche real el error medio por distrito es 0.053 puntos y acta por acta 0.173. P2: **no**: con llegada de abril, 0.122 contra 0.149. Leer acta por acta solo gana pasado el 90% de actas (0.00 a 0.03 puntos contra 0.01 a 0.08). Queda como mejora posible para el tramo final.
+
+**Resultado de Q.** 360 noches con cada punto de partida.
+
+| Error con 10% / 20% de actas | 2016 | 2021 | 2026 |
+|---|---|---|---|
+| (a) el de hoy | 1.06 / 0.61 | 1.49 / 0.96 | 2.34 / 2.10 |
+| (b) hipótesis aprendida en otra elección | 0.76 / 0.53 | 1.85 / 1.20 | 0.79 / 0.52 |
+| (c) aprende esa noche | 0.91 / 0.55 | 1.28 / 0.74 | 1.43 / 1.11 |
+
+- **Q1 no aprobado.** (b) mejora el mapa de 2026 solo 11% y empeora el de 2021 en 15%. La inclinación sí dice hacia dónde se va cada electorado (correlación 0.93 en 2021 y 0.91 en 2026), pero cuánto se va cambia de una elección a otra. Es el sobreajuste que se temía: se descarta (b).
+- **Q2 no aprobado para (c), por un punto de cuatro.** Baja el error en las tres elecciones, pero en 2021 con 10% de actas bajó 14% y se pedía 20%.
+- **Q3 aprobado.** 0 llamadas equivocadas en 1,080 noches y margen de 98.8% a 99.4%.
+
+## Examen R: aprender el traspaso esa noche, en elecciones que nadie vio. Anotado antes de correrlo
+
+Q usó tres elecciones, todas con Keiko. Antes de decidir sobre (c) se prueba en países inventados, donde a dónde van los votos de los que quedaron fuera es al azar. Solo noches con al menos un rival nuevo, y las mismas noches con y sin (c).
+
+| Examen (600 noches, semilla 7011) | Se adopta (c) si |
+|---|---|
+| R1. Error medio con 10% y con 20% de actas | Baja al menos 10% en los dos |
+| R2. Llamadas equivocadas | 6 o menos (1%), y no más que sin (c) |
+| R3. El margen contiene el resultado | En 95% o más de los cortes |
+
+## Examen S: juntar lo aprendido en todas las elecciones. Anotado antes de correrlo
+
+**Qué cambió desde Q.** En Q la receta salía de una sola elección y dependía de la final anterior. Ahora se aprende de **todas las demás juntas**, 2011 incluida, y a cada candidato se lo cataloga por su **cercanía a los finalistas en esa misma primera vuelta**: si saca sus votos donde es fuerte uno o el otro. No usa elecciones pasadas ni decide a dedo quién es de derecha o de izquierda. Probando siempre en la elección que no vio, el error del mapa antes de contar un voto baja en las cuatro: 2011 de 4.30 a 3.90, 2016 de 7.05 a 2.65, 2021 de 5.08 a 4.38 y 2026 de 4.55 a 3.26 (`lab/traspasos/juntas.py`).
+
+**Lo que se examina ("todo"):** partir de esa hipótesis y además aprender esa noche, contra el punto de partida de hoy. En la práctica (semilla 2, 48 noches) el error con 20% de actas bajó de 1.33 a 0.63.
+
+| Examen (360 noches por versión, semilla 3012) | Se adopta para rivales nuevos si |
+|---|---|
+| S1. Error medio de las tres elecciones con 10% y con 20% de actas | Baja 25% o más en los dos |
+| S2. Cada elección por separado (2016, 2021, 2026) | En ninguna sube más de 5% con 10% ni con 20% de actas |
+| S3. Llamadas equivocadas | 3 o menos de 360 (1%), y no más que con el de hoy |
+| S4. El margen contiene el resultado | En 95% o más de los cortes |
+
