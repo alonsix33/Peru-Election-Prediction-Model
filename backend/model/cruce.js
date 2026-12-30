@@ -11,9 +11,12 @@ const PARAMS = { ventana: 4, firmeza: 0.01, duda: 0.25 };
 // duda: qué parte de lo que falta contar se suma a cada lado del rango. Ajustados con 500 noches de práctica (lab/noches/extrema.js, semilla 8102)
 const num = x => (Number.isFinite(+x) ? +x : 0);
 
-/** Los lugares de un corte: [{ u, a, b, falta, m }]. m: votos de ventaja de A en lo que falta */
-function lugares(corte, z, [cA, cB] = ['keiko_votos', 'sanchez_votos']) {
-  const V = new Map(); for (const x of [...(corte.dept_breakdown || []), ...(corte.pais_breakdown || [])]) V.set(String(x.ubigeo), [num(x[cA]), num(x[cB])]);
+/**
+ * Los lugares de un corte: [{ u, a, b, falta, m }]. m: votos de ventaja de A en lo que falta.
+ * `antes`: los del corte anterior. Si el lector perdió un departamento, vale lo último que se vio de él: los votos no desaparecen
+ */
+function lugares(corte, z, antes, [cA, cB] = ['keiko_votos', 'sanchez_votos']) {
+  const V = new Map((antes || []).map(x => [x.u, [x.a, x.b]])); for (const x of [...(corte.dept_breakdown || []), ...(corte.pais_breakdown || [])]) V.set(String(x.ubigeo), [num(x[cA]), num(x[cB])]);
   return [...z.domestico.deptos, ...z.exterior.paises].map(d => { const [a, b] = V.get(d.ubigeo) || [0, 0], n = Math.max(a + b, d.votos), falta = n - a - b, fa = Math.min(falta, Math.max(0, n * d.proyectado / 100 - a)); return { u: d.ubigeo, a, b, falta, m: 2 * fa - falta }; });
 }
 

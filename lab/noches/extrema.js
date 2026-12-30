@@ -21,7 +21,7 @@ function noche(i, semilla, detalle) {
   const x = I.segunda(semilla, q, z => {
     if (!cambios) { // Cada vez que cambió quien iba adelante en el conteo de ONPE, mirando cada 0.05% de actas
       const n = z.A.length, ix = Array.from({ length: n }, (_, k) => k).sort((a, b) => z.ord[a] - z.ord[b]), paso = n / 2000; let d = 0, s = 0, k = 0; cambios = []; for (let t = 1; t <= 2000; t++) { for (; k < Math.round(t * paso); k++) { d += z.A[ix[k]] - z.B[ix[k]]; votos += z.A[ix[k]] + z.B[ix[k]]; } const g = Math.sign(d); if (g && s && g !== s) cambios.push(t / 20); if (g) s = g; } }
-    const L = lugares(z.corte, z.y), p = z.corte.pct_actas; h.push({ p, L }); if (detalle) det.push([+p.toFixed(3), L.map(l => [l.u, l.a, l.b, Math.round(l.falta), Math.round(l.m)])]);
+    const L = lugares(z.corte, z.y, h.length ? h[h.length - 1].L : null), p = z.corte.pct_actas; h.push({ p, L }); if (detalle) det.push([+p.toFixed(3), L.map(l => [l.u, l.a, l.b, Math.round(l.falta), Math.round(l.m)])]);
     const c = cruce(h); out.push(c ? [c.p, c.de, c.a].map(v => +v.toFixed(2)) : null);
   });
   return { semilla, base, raro: q.RARO, q: x.q, T: x.T, votos, cambios, out: x.out.map((o, k) => [...o, out[k]]), ...(detalle ? { det } : {}) };
