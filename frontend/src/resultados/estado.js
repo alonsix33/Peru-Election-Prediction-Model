@@ -23,7 +23,8 @@ export function leer(j) {
 export function confianza(e) {
   if (e.antes || e.fin) return null;
   const c = e.v === 2 ? e.cands.find(x => x.codigo === e.gana) || e.cands[0] : e.cands.filter(x => !x.firme).sort((a, b) => b.prob - a.prob)[0]; if (!c || (e.v === 1 && e.listos) || (e.pronto && !c.firme)) return null;
-  return { c, texto: c.firme ? 'Más de 99%' : probabilidad(c.prob), que: e.v === 2 ? 'gane' : 'pase', haria: e.v === 2 ? 'ganaría' : 'pasaría', de100: c.firme ? 'más de 99' : c.prob < 0.01 ? 'menos de 1' : Math.min(99, Math.round(100 * c.prob)) };
+  const dice = `de probabilidad${c.firme ? '' : ` de que ${e.v === 2 ? 'gane' : 'pase'} ${c.nombre}`}`.split(' ');   // en palabras: la última va pegada al signo de pregunta
+  return { c, dice, texto: c.firme ? 'Más de 99%' : probabilidad(c.prob), que: e.v === 2 ? 'gane' : 'pase', haria: e.v === 2 ? 'ganaría' : 'pasaría', de100: c.firme ? 'más de 99' : c.prob < 0.01 ? 'menos de 1' : Math.min(99, Math.round(100 * c.prob)) };
 }
 /** De qué lado está una ventaja */
 export const lado = (e, g) => (g >= 0 ? e.A : e.B);

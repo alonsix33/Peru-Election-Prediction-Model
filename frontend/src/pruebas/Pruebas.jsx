@@ -25,19 +25,19 @@ const ANOS = [
     [78, 'Más tarde', 'La ventaja de Keiko en el conteo de ONPE se achica: llegan las actas de donde Castillo es más fuerte.'],
     [93, 'Casi al final', 'Castillo pasa adelante en el conteo de ONPE. Quipu lo calculaba desde el primer reporte.'],
     [100, 'Todo contado: ganó por unos 44 mil votos']],
-    cifra: '0.6 puntos', sig: 'se equivocaba Quipu, en promedio, con apenas 42% de las actas contadas. El conteo de ONPE, 6.1.' },
+    cifra: '0.6 puntos', sig: 'de error tenía Quipu, en promedio, con apenas 42% de las actas contadas. El conteo de ONPE tenía 6.1.' },
   { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', confirma: 94.6, pasos: [
     [36.1, 'Primer reporte', 'ONPE muestra ganando a Kuczynski. Quipu se inclina un poco por Keiko, pero su margen de error es enorme. No nombra a nadie.'],
     [69.6, 'Más tarde', 'Quipu ya los ve casi empatados, y su margen de error bajó a la mitad.'],
     [94.6, 'Casi al final', 'Quipu calcula que ganaría Kuczynski, por 0.24 puntos. Es justo lo que pasó, pero con tan poca diferencia prefiere esperar.'],
     [100, 'Todo contado: ganó por unos 41 mil votos']],
-    cifra: '120 de 120', sig: 'veces que volvimos a contar esta elección, Quipu terminó anunciando al ganador correcto.' },
+    cifra: '120 de 120', sig: 'veces acertó quién ganó, al volver a contar esta elección con las actas en otro orden.' },
   { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', confirma: 80, anuncio: 82, pasos: [
     [75.3, '5 de junio, 10:07 p. m.', 'ONPE los muestra casi iguales. Quipu calcula que Humala ganaría por 3.4 puntos.'],
     [82, 'Cerca de la medianoche', 'Quipu ya está seguro: habría anunciado que gana Humala.'],
     [95.2, '7 de junio, 11:38 a. m.', 'La ventaja de Humala en el conteo de ONPE llega a 3.2 puntos: casi lo mismo que Quipu calculaba la primera noche.'],
     [100, '17 de junio: ganó por unos 447 mil votos']],
-    cifra: '0 de 820', sig: 'veces se equivocó de ganador al volver a contarla. Es la única que no usamos para construir Quipu.' },
+    cifra: 'Ningún error', sig: 'en las 820 veces que volvimos a contar esta elección. Y es la única que no usamos para construir Quipu.' },
 ];
 /* 7 de junio de 2026, 9:42 p. m., 51.2% de actas: distritos del Perú sin un solo voto contado, los seis con más votos (lab/noches/completa.js ceros) */
 const LUGARES = [['Pariñas, Piura', 52.0, 50.4], ['Virú, La Libertad', 46.1, 45.5], ['San Antonio, Huarochirí', 47.4, 46.9], ['Pangoa, Junín', 43.1, 39.4], ['Pichanaqui, Junín', 44.7, 42.8], ['Sechura, Piura', 59.7, 52.5]];
