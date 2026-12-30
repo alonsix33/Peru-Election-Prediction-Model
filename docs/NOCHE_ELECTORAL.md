@@ -39,13 +39,15 @@ La página cambia sola, también para quien la tiene instalada como aplicación:
 
 **4. En Railway:** variables `ELECCION_ACTIVA=r1_2031` y `ADMIN_SECRET` (una clave larga y nueva).
 
+**5. Con meses de anticipación: averiguar cómo acreditarse para el "módulo especializado" de ONPE.** En 2026 entregaba en un solo archivo todas las mesas, con sus votos y su local, durante el conteo. Es para personeros técnicos y, en la primera vuelta, también para observadores. Con ese archivo no harían falta las casi 2,000 consultas del recolector y se podría conectar la capa por mesa (`docs/QUIPU.md`, "El tramo final"). No se encontró cómo se pide el acceso. Sin él, todo funciona como hasta ahora.
+
 ## La noche
 
 1. Dos personas, dos computadoras, dos conexiones. Enchufadas y sin suspensión.
 2. Cada una copia `scripts/noche/recolector_onpe.js`, cambia las cuatro líneas de `CONFIG` (con distinto `OPERADOR`) y lo pega en la consola, dentro de la página de ONPE. **Los valores reales nunca se suben al repo.**
 3. **Encenderlo antes del primer reporte.** Quipu aprende comparando cortes: con una sola foto no llama nada.
 4. Vigilar desde el celular: `/api/onpe/salud`. Dice hace cuánto llegó el último corte, qué falta y qué operador se cayó.
-5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana.
+5. Desde 70% de actas el recolector lee también las **actas observadas**. No apagarlo: en 2026 eso habría adelantado la llamada una semana. En una primera vuelta pueden ser casi 6,000: lee hasta 800 nuevas en cada vuelta y recuerda las que ya vio, así que no cierres la pestaña.
 
 ### Cuándo se puede decir que alguien ganó
 Cuando el titular de la página pasa de amarillo a azul y nombra a alguien: hasta entonces dice **"Sin favorito claro"**, "Falta confirmar quién gana" (desde 80% de probabilidad) o "Nadie tiene el pase asegurado". En `/api/quipu` eso es `lectura`, y en `llamada` un candidato con `firme: true`. Antes puede aparecer con `firme: false`: se está confirmando, **todavía no se anuncia**. `motivo` dice qué falta.
@@ -69,7 +71,7 @@ node scripts/armar_linea_base.js r2_2031 --primera r1_2031 --a CODIGO_A --b CODI
 ```
 `a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). 
 
-**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte solo de la primera vuelta y empieza con más duda. Usar una final con otro rival hace que el margen falle más y que se equivoque más seguido. Pasó en los tres años probados: 2016 con 2011, 2021 con 2016 y 2026 con 2016 suman 19 llamadas equivocadas en 1,120 noches; sin referencia fue 1 en 840.
+**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte de la primera vuelta, empieza con más duda, y esa noche aprende a dónde se van los votos de los que quedaron fuera. En 2031 lo más probable es este caso: Keiko no podría postular (sin reelección inmediata, artículo 112 de la Constitución). Usar una final con otro rival hace que el margen falle más y que se equivoque más seguido. Pasó en los tres años probados: 2016 con 2011, 2021 con 2016 y 2026 con 2016 suman 19 llamadas equivocadas en 1,120 noches; sin referencia fue 1 en 840.
 
 El programa imprime un **parecido** entre esa final y la primera vuelta (de -1 a 1) para ayudar a decidir. 2026 con 2021 da 0.95. Con otro rival dio -0.27, 0.23 y 0.39. Es una ayuda y no una regla: en elecciones inventadas también sale bajo en 13% de los casos en que la referencia sí servía. Ante la duda, sin `--anterior`.
 

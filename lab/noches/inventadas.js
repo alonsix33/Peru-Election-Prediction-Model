@@ -14,7 +14,7 @@
  * Semillas 1 a 99: desarrollo del generador. 7001 a 7004: examen (ver resultados/CRITERIOS.md).
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork } = require('child_process'), W = require('./mundo');
-const R = path.join(__dirname, '..', '..'), Q = require(R + '/backend/model/quipu'), QP = require(R + '/backend/model/quipuPrimera'), LB = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada');
+const R = path.join(__dirname, '..', '..'), Q = require(R + '/backend/model/quipu'), QP = require(process.env.MODELO_PRIMERA || R + '/backend/model/quipuPrimera'), LB = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada');
 
 /* ---------- Las combinaciones ---------- */
 const MARGEN = [[0, 0.5], [0.5, 1], [1, 2], [2, 4], [4, 8], [8, 20]];                       // diferencia final, en puntos
@@ -85,6 +85,7 @@ function orden(g, r, tipo, sA) {
 }
 function reportes(ritmo, r) {
   const de = (a, paso) => { const o = []; for (let q = a; q < 0.985; q += paso) o.push(q); return [...o, 0.99, 1]; };
+  if (ritmo === 'quince') return [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 1];
   return (ritmo === 'desde el inicio' ? de(0.03, 0.025) : ritmo === 'desde 10%' ? de(r.entre(0.06, 0.16), 0.025) : ritmo === 'desde 40%' ? de(r.entre(0.3, 0.48), 0.02) : [r.entre(0.05, 0.45), r.entre(0.46, 0.6), r.entre(0.62, 0.8), 0.86, 0.9, 0.93, 0.95, 0.97, 0.98, 0.99, 1]).map(x => +x.toFixed(4));
 }
 
@@ -97,13 +98,29 @@ function segunda(semilla, fija, ver) {
   const rho = { 'mismos rivales': r.entre(0.95, 0.995), 'cambió un rival': r.entre(0.1, 0.8), 'cambiaron los dos': r.entre(-0.4, 0.5) }[q.HISTORIA], otro = campo(g, r), LA = Float64Array.from(sA, logit); let m = 0, t = 0, v = 0; for (let j = 0; j < g.nu; j++) { m += g.V[j] * LA[j]; t += g.V[j]; } m /= t; for (let j = 0; j < g.nu; j++) v += g.V[j] * (LA[j] - m) ** 2; v = Math.sqrt(v / t);
   const sV = Float64Array.from(LA, (x, j) => inv(rho * (x - m) + Math.sqrt(1 - rho * rho) * v * otro[j] + 0.25 * r.n() * 0.2)), corr = r.n() * 0.12, sV2 = sV.map(x => inv(logit(clip(x, 0.004, 0.996)) + corr));
   // Como indica la guía: con otro rival no se usa la final anterior, se parte solo de la primera vuelta
-  const usa = q.USA ?? q.HISTORIA === 'mismos rivales', base = LB.armarSegunda({ primera: tabla(g, P.cod, P.S), a: P.cod[a], b: P.cod[b], ...(usa ? { anterior: tabla(g, ['x', 'y'], [sV2, sV2.map(x => 1 - x)], sd), a_ant: 'x', b_ant: 'y' } : {}) }), mod = Q.crear(base);
+  const usa = q.USA ?? q.HISTORIA === 'mismos rivales', hip = process.env.TRASPASO ? 'base' : process.env.PISTA ? 'pista' : null, base = (b => (hip ? require('../traspasos/hipotesis').conHipotesis(b, hip) : b))(LB.armarSegunda({ primera: tabla(g, P.cod, P.S), a: P.cod[a], b: P.cod[b], ...(process.env.COMPONENTES ? { componentes: +process.env.COMPONENTES } : {}), ...(usa ? { anterior: tabla(g, ['x', 'y'], [sV2, sV2.map(x => 1 - x)], sd), a_ant: 'x', b_ant: 'y' } : {}) })), mod = Q.crear(base);
   const A = new Float64Array(X.n), B = new Float64Array(X.n), vuelta = r.entre(0.85, 1.12); for (let i = 0; i < X.n; i++) { const n = Math.round(X.validos[i] * vuelta); if (!n) continue; A[i] = Math.round(n * clip(sA[ui[i]] + sd / 100 * r.n(), 0, 1)); B[i] = n - A[i]; }
   const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r), out = W.porOrden(orden(g, r, q.LLEGADA, sA), qs).map((s, k) => { const c = arm.corte(s), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '')].map(x => +x.toFixed(6)); });
   return { vuelta: 'segunda', semilla, q, usa, T, out };
 }
+/** Un recolector con fallas, como el del 7 de junio. Devuelve el corte tal como lo habría leído. */
+const FALLAS = ['pierde departamentos', 'pierde distritos', 'va atrasado', 'sin porcentajes'];
+function lector(falla, r) {
+  if (!falla) return c => c; let antes = new Map();
+  return c => {
+    if (falla === 'pierde departamentos') { const D = [...new Set(c.departamentos.map(x => x.ubigeo.slice(0, 2)))], f = new Set(Array.from({ length: Math.floor(r.entre(0, 7)) }, () => r.elegir(D))), q = L => L.filter(x => !f.has(x.ubigeo.slice(0, 2))); return { ...c, distritos: q(c.distritos), provincias: q(c.provincias), departamentos: q(c.departamentos) }; }
+    if (falla === 'pierde distritos') return { ...c, distritos: c.distritos.filter(() => r.u() > 0.2), paises: c.paises.filter(() => r.u() > 0.2) };
+    if (falla === 'va atrasado') { const d = c.distritos.map(x => (antes.has(x.ubigeo) && r.u() < 0.5 ? antes.get(x.ubigeo) : x)); antes = new Map(c.distritos.map(x => [x.ubigeo, x])); return { ...c, distritos: d }; }
+    return { ...c, departamentos: c.departamentos.map(({ pct_actas, actas_total, ...x }) => x), paises: c.paises.map(({ pct_actas, ...x }) => x) };
+  };
+}
 function primera(semilla, fija, ver) {
   const g = tierra(), r = W.azar(semilla), q = combinacion('primera', r, fija), P = pais(g, r, q), { X, ui } = g, N = P.N, K = new Map();
+  // DISPARO (examen W): el voto de uno de los que pelean se concentra en ciertas zonas, y esas zonas se cuentan al final. Puede terminar pasando o no.
+  // Con DISPARO 2 hay otro más: escondido en las mismas zonas, o al revés, inflado al comienzo y que se desinfla
+  const tapado = q.DISPARO ? r.elegir([1, 2, 3]) : -1, dv = q.DISPARO ? { conc: r.entre(0.2, 0.9), f: r.entre(0.25, 0.7), ru: r.entre(0.03, 0.15) } : null;
+  if (dv) { const f = campo(g, r), a = nacional(g, P.S[tapado]), s = P.S[tapado].map((x, j) => x * exp(dv.conc * f[j])), k = a / nacional(g, s); for (let j = 0; j < g.nu; j++) { const antes = P.S[tapado][j], x = Math.min(0.92, s[j] * k), c = (1 - x) / (1 - antes); for (let h = 0; h < N; h++) P.S[h][j] = h === tapado ? x : P.S[h][j] * c; }
+    if (q.DISPARO === 2) { const o2 = r.elegir([0, 1, 2, 3].filter(h => h !== tapado)), sg = r.elegir([-1, 1]) * r.entre(0.3, 0.8), a2 = nacional(g, P.S[o2]), s2 = P.S[o2].map((x, j) => x * exp(sg * f[j])), k2 = a2 / nacional(g, s2); dv.otro = [o2, sg]; for (let j = 0; j < g.nu; j++) { const antes = P.S[o2][j], x = Math.min(0.92, s2[j] * k2), c = (1 - x) / (1 - antes); for (let h = 0; h < N; h++) P.S[h][j] = h === o2 ? x : P.S[h][j] * c; } } }
   // Se acomoda el segundo lugar para que la diferencia con el tercero sea la pedida
   const nac = P.S.map(s => nacional(g, s)), o = nac.map((x, p) => [p, x]).sort((a, b) => b[1] - a[1]).map(x => x[0]), [, p2, p3] = o, dif = r.entre(...q.MARGEN); { let a = -3, b = 3; for (let t = 0; t < 30; t++) { const m = (a + b) / 2; let x = 0, y = 0; for (let j = 0; j < g.nu; j++) { const s2 = P.S[p2][j] * exp(m / 2), s3 = P.S[p3][j] * exp(-m / 2), tt = 1 - P.S[p2][j] - P.S[p3][j] + s2 + s3; x += g.V[j] * s2 / tt; y += g.V[j] * s3 / tt; } const V = g.V.reduce((h, k) => h + k, 0); if (100 * (x - y) / V < dif) a = m; else b = m; } const m = (a + b) / 2; for (let j = 0; j < g.nu; j++) { P.S[p2][j] *= exp(m / 2); P.S[p3][j] *= exp(-m / 2); let t = 0; for (let p = 0; p < N; p++) t += P.S[p][j]; for (let p = 0; p < N; p++) P.S[p][j] /= t; } }
   const L0 = Float64Array.from({ length: g.nu }, (_, j) => Math.log(P.S0[0][j] / P.S0[1][j]) + 0.1 * r.n()), s0 = centrar(g, L0, 50 + 2 * r.n()), base = LB.armarPrimera({ anterior: tabla(g, P.cod0, P.S0), segunda: tabla(g, ['x', 'y'], [s0, s0.map(x => 1 - x)]), a_seg: 'x' }), mod = QP.crear(base);
@@ -112,8 +129,10 @@ function primera(semilla, fija, ver) {
   const corte = sel => { const D = new Map(), H = new Map(), E = new Map(), crudo = {}, cu = new Float64Array(g.nu); let n = 0; const a = P.cod.map(() => new Float64Array(g.nu)); for (let i = 0; i < X.n; i++) if (sel[i]) { cu[ui[i]]++; n++; for (let p = 0; p < N; p++) a[p][ui[i]] += votos[P.cod[p]][i]; } const distritos = [], paises = [], suma = (M, k, j) => { let z = M.get(k); if (!z) M.set(k, z = { ubigeo: k, votos: {}, c: 0, t: 0 }); P.cod.forEach((c, p) => { z.votos[c] = (z.votos[c] || 0) + a[p][j]; }); z.c += cu[j]; z.t += g.mesas[j]; };
     for (let j = 0; j < g.nu; j++) { const u = g.us[j]; if (!g.ext[j]) { suma(D, g.dep[j] + '0000', j); suma(H, g.prov[j] + '00', j); } if (!cu[j]) continue; const v = {}; P.cod.forEach((c, p) => { v[c] = a[p][j]; crudo[c] = (crudo[c] || 0) + a[p][j]; }); if (g.ext[j]) paises.push({ ubigeo: u, votos: v, pct_actas: 100 * cu[j] / g.mesas[j] }); else distritos.push({ ubigeo: u, votos: v }); }
     const f = M => [...M.values()].map(z => ({ ubigeo: z.ubigeo, votos: z.votos, pct_actas: 100 * z.c / z.t, actas_total: z.t })); return { pct_actas: 100 * n / X.n, crudo, distritos, paises, departamentos: f(D), provincias: f(H) }; };
-  const out = W.porOrden(orden(g, r, q.LLEGADA, P.S[o[tira]].map(x => clip(0.5 + 2 * (x - nac[o[tira]] / 100), 0.02, 0.98))), qs).map((sel, k) => { const c = corte(sel), y = mod.proyectar(c, est); if (typeof ver === 'function') ver({ corte: c, base }); const cr = Object.entries(c.crudo).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]), p2_ = real.slice(0, 2); return [qs[k], y.pasan.join('|'), y.candidatos.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length, y.candidatos.length, +!cr.every(x => p2_.includes(x)), +!y.candidatos.slice(0, 2).every(x => p2_.includes(x.codigo))]; });
-  return { vuelta: 'primera', semilla, q, real: real.slice(0, 3), T: real.slice(0, 3).map(c => +T[c].toFixed(3)), Tt: ver === 'todo' ? T : undefined, dif: T[real[1]] - T[real[2]], out };
+  let llegan = null; if (dv) { const ix = Array.from({ length: g.nu }, (_, j) => j).sort((a, b) => P.S[tapado][a] - P.S[tapado][b]), rk = new Float64Array(g.nu), V = g.V.reduce((h, k) => h + k, 0); let ac = 0; for (const j of ix) { ac += g.V[j]; rk[j] = ac / V; } llegan = Float64Array.from({ length: X.n }, (_, i) => dv.f * rk[ui[i]] + (1 - dv.f) * g.real[i] + dv.ru * r.n()); }
+  const det = [], leer = lector(q.LECTOR, W.azar(semilla + 5e8));
+  const out = W.porOrden(llegan || orden(g, r, q.LLEGADA, P.S[o[tira]].map(x => clip(0.5 + 2 * (x - nac[o[tira]] / 100), 0.02, 0.98))), qs).map((sel, k) => { const c = leer(corte(sel)), y = mod.proyectar(c, est); if (typeof ver === 'function') ver({ corte: c, base }); if (dv) { const t = Object.values(c.crudo).reduce((h, w) => h + w, 0); det.push(y.candidatos.filter(x => real.indexOf(x.codigo) < 5 || x.p_pasa >= 0.005 || x.codigo === P.cod[tapado]).map(x => [real.indexOf(x.codigo), +(100 * (c.crudo[x.codigo] || 0) / t).toFixed(2), +x.m.toFixed(2), +x.sd.toFixed(3), +x.p_pasa.toFixed(4), +x.lo.toFixed(2), +x.hi.toFixed(2)])); } const cr = Object.entries(c.crudo).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]), p2_ = real.slice(0, 2); return [qs[k], y.pasan.join('|'), y.candidatos.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length, y.candidatos.length, +!cr.every(x => p2_.includes(x)), +!y.candidatos.slice(0, 2).every(x => p2_.includes(x.codigo)), p2_.map(k => { const x = y.candidatos.find(w => w.codigo === k), t = Object.values(c.crudo).reduce((h, w) => h + w, 0); return [+(100 * (c.crudo[k] || 0) / t).toFixed(2), x ? +x.m.toFixed(2) : null]; })]; });
+  return { vuelta: 'primera', semilla, q, real: real.slice(0, 3), T: real.slice(0, 3).map(c => +T[c].toFixed(3)), Tt: ver === 'todo' ? T : undefined, dif: T[real[1]] - T[real[2]], out, ...(dv ? { tapado: real.indexOf(P.cod[tapado]), dv, Tr: real.map(c => +T[c].toFixed(3)), det } : {}) };
 }
 
 /* ---------- La llamada firme de cada noche ---------- */
@@ -141,7 +160,7 @@ const RARAS = {
   primera: ['bastiones primero', 'provincias en bloque'].flatMap(LLEGADA => [
     { LLEGADA, MARGEN: [0, 0.5], MAPA: 'partido en dos', RITMO: 'desde 40%', CANDIDATOS: 38 }, { LLEGADA, MARGEN: [1, 2], MAPA: 'partido en dos', RITMO: 'pocos reportes', CANDIDATOS: 6 }]),
 };
-module.exports = { todas, RARAS, segunda, primera, llamada, medir, COMB, MARGEN, LLEGADA, HISTORIA, MAPA, RITMO, CANDIDATOS };
+module.exports = { FALLAS, todas, RARAS, segunda, primera, llamada, medir, COMB, MARGEN, LLEGADA, HISTORIA, MAPA, RITMO, CANDIDATOS };
 
 if (process.send) process.on('message', ({ vuelta, L }) => { for (const [s, f] of L) { try { process.send({ segunda, primera }[vuelta](s, f)); } catch (e) { process.send({ error: String(e.stack).slice(0, 400), semilla: s }); } } process.send('fin'); });
 else if (require.main === module) {

@@ -9,15 +9,17 @@ const { fork } = require('child_process'), W = require('./mundo'), PV = require(
 const QS = [0.03, 0.08, 0.16, 0.25, 0.37, 0.5, 0.65, 0.8, 0.9, 0.95, 0.98, 1], clip = (x, a, b) => Math.min(b, Math.max(a, x));
 /**
  * Llegadas difíciles, las mismas de segunda vuelta (examen.js): DIFICIL=1 node examen_primera.js ...
+ * ABRIL=1: el orden en que ONPE publicó el 12 de abril de 2026 (Lima al instante, provincias con un día de atraso), con variaciones.
  * El apoyo de un candidato se mide contra lo que varía entre distritos: con el voto repartido entre muchos, son unos 6 puntos y no 18.
  */
-const DIFICILES = process.env.DIFICIL ? ['sesgada', 'provincias', 'bastion', 'capitales'] : [];
+const DIFICILES = process.env.ABRIL ? ['abril'] : process.env.DIFICIL ? ['sesgada', 'provincias', 'bastion', 'capitales'] : [];
 function dificil(tipo, z, r, t, V, por) {
   const { X, val } = z, D = new Map(); let a = 0, n = 0; for (let i = 0; i < X.n; i++) { if (!val(i)) continue; const d = D.get(X.u[i]) || [0, 0, 0]; d[0] += V[i]; d[1] += X.validos[i]; d[2]++; D.set(X.u[i], d); a += V[i]; n += X.validos[i]; }
   const nac = a / n; let v = 0; for (const d of D.values()) v += d[1] * (d[0] / d[1] - nac) ** 2; const esc = Math.sqrt(v / n), w = [r.n(), r.n(), r.n()], nw = Math.hypot(...w), f = r.entre(0.1, 0.8), sg = r.elegir([-1, 1]), e0 = r.elegir([0, 0.5, 1]);
   for (let i = 0; i < X.n; i++) {
     if (!val(i)) { t[i] = 99; continue; } const u = X.u[i], d = u.slice(0, 2), q = D.get(u); if (u[0] === '9') { t[i] = e0 + por('e' + u, () => r.entre(0, 0.6)) + 0.2 * r.u(); continue; }
     if (tipo === 'sesgada') t[i] = z.real[i] + f * (w[0] * (Math.log(q[2]) - 3) / 1.5 + w[1] * (q[0] / q[1] - nac) / esc + w[2] * por('D' + d, () => r.n())) / nw + 0.05 * r.n();
+    else if (tipo === 'abril') t[i] = (z.abril = z.abril || W.ordenReal(X, '12a'))[i] + f * 0.4 * por('D' + d, () => r.n()) + f * 0.15 * por('Q' + u, () => r.n()) + 0.05 * r.n();
     else if (tipo === 'provincias') t[i] = por('P' + u.slice(0, 4), () => r.u()) + f * 0.3 * r.u();
     else if (tipo === 'bastion') t[i] = z.real[i] - sg * f * (V[i] / X.validos[i] - nac) / esc / 2.2 + 0.05 * r.n();
     else t[i] = z.real[i] + (u.slice(2, 4) === '01' ? 0 : f) + 0.05 * r.n();
@@ -40,7 +42,7 @@ function noche(y, semilla, params) {
   let nv = 0; for (let i = 0; i < X.n; i++) nv += +val(i); const est = {}, out = [], dT = (x, w) => T[x] - T[w];
   const q0 = r.entre(0.05, 0.45), qs = process.env.VIVO ? [...Array.from({ length: 12 }, (_, i) => +(q0 + i / 100).toFixed(4)), ...Array.from({ length: 24 }, (_, i) => +(q0 + 0.15 + i * 0.04).toFixed(4)).filter(v => v < 0.99), 1] : QS;
   W.porOrden(t, qs.map(f => f * nv / X.n)).forEach((sel, j) => { const c = z.corte(sel, votos), o = z.mod.proyectar(c, est), C = o.candidatos, D = o.segundo_vs_tercero, cr = Object.entries(c.crudo).sort((p, w) => w[1] - p[1]).slice(0, 2).map(x => x[0]), p2 = real.slice(0, 2);
-    out.push([qs[j], C.reduce((h, x) => h + Math.abs(x.m - T[x.codigo]), 0) / C.length, C.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length / C.length, D ? +(Math.abs(D.ventaja - dT(D.segundo, D.tercero)) < D.margen) : 1, D ? D.margen : 0, o.pasan.length, o.pasan.filter(x => !p2.includes(x)).length, +!cr.every(x => p2.includes(x)), +!C.slice(0, 2).every(x => p2.includes(x.codigo)), C.reduce((h, x) => h + (x.p_pasa - +p2.includes(x.codigo)) ** 2, 0), o.pasan.join('|')]); });
+    out.push([qs[j], C.reduce((h, x) => h + Math.abs(x.m - T[x.codigo]), 0) / C.length, C.filter(x => x.lo <= T[x.codigo] && T[x.codigo] <= x.hi).length / C.length, D ? +(Math.abs(D.ventaja - dT(D.segundo, D.tercero)) < D.margen) : 1, D ? D.margen : 0, o.pasan.length, o.pasan.filter(x => !p2.includes(x)).length, +!cr.every(x => p2.includes(x)), +!C.slice(0, 2).every(x => p2.includes(x.codigo)), C.reduce((h, x) => h + (x.p_pasa - +p2.includes(x.codigo)) ** 2, 0), o.pasan.join('|'), +p2.every(k => C.some(x => x.codigo === k))]); });
   return { y, semilla, tipo, alt, real: real.slice(0, 2), dif: T[real[1]] - T[real[2]], out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [y, s] of L) process.send(noche(y, s, params)); process.send('fin'); });
@@ -55,6 +57,7 @@ else if (require.main === module) {
       const F = res.map(x => { const k = [...new Set(x.out.flatMap(v => v[10].split('|').filter(Boolean)))], d = k.map(c => [c, decidir(x.out.map(v => ({ t: 0, p: 100 * v[0], prob: v[10].split('|').includes(c) ? 1 : 0.5, alerta: '' })))]).filter(z => z[1].estado === 'llamada'), q = z => (z ? x.out[z[1].i][0] : 1), o = d.sort((a, b) => a[1].i - b[1].i); return { x, uno: q(o[0]), dos: q(o[1]), mal: d.filter(z => !x.real.includes(z[0])).length }; }), md = a => a.sort((p, w) => p - w)[Math.floor(a.length / 2)];
       console.log('llamada firme: noches con error', F.filter(z => z.mal).length, 'de', F.length); for (const [a, b] of [[0, 0.5], [0.5, 1], [1, 2], [2, 4], [4, 99]]) { const L = F.filter(z => z.x.dif >= a && z.x.dif < b); if (L.length) console.log(`  2do sobre 3ro por ${a} a ${b} puntos: primer clasificado al ${f(md(L.map(z => z.uno)))}, los dos al ${f(md(L.map(z => z.dos)))} de actas, ${L.filter(z => z.mal).length} errores en ${L.length}`); }
     }
+    { const z = res.flatMap(x => x.out.filter(v => v[0] >= 0.1).map(v => v[11])); console.log(`los dos que de verdad pasan figuran entre los examinados en ${f(me(z), 2)} de los cortes desde 10% de actas`); }
     const mal = res.filter(x => x.out.some(v => v[6])); console.log('noches con llamada mala:', mal.length, 'de', res.length); mal.slice(0, 10).forEach(x => console.log('  ', x.y, x.semilla, x.tipo, x.alt, 'dif real', x.dif.toFixed(2), 'al', x.out.filter(v => v[6]).map(v => v[0]).join())); if (process.env.GUARDAR) require('fs').writeFileSync(process.env.GUARDAR, require('zlib').gzipSync(JSON.stringify(res), { level: 9 }));
   }
 }

@@ -210,3 +210,259 @@ Con esa corrección, las 120 noches de 2021 del examen E se repitieron: 0 llamad
 
 **Resultado de K5:** 0 de 100 y 0 de 100. Aprobado.
 
+## Exámenes L y M: las dos noches reales de 2026, completas. Anotado antes de correrlos
+
+**Qué cambió.** Hasta ahora la segunda vuelta de 2026 se probaba con 127 cortes propios que se detuvieron de 1:02 a 5:56 a.m., y la primera vuelta con un orden de llegada prestado de la segunda. Juntando registros de otras personas se reconstruyeron las dos noches acta por acta (`lab/historico/README.md`).
+
+**L. Segunda vuelta, 7 de junio.** 932 cortes, uno cada 6 minutos. No es a ciegas: Quipu ya conocía esta elección. Sirve para ver las horas que faltaban.
+
+| Examen | Se aprueba si |
+|---|---|
+| L1 | El resultado queda dentro del margen en 95% o más de los cortes |
+| L2 | Nunca llama a Sánchez, y la llamada a Keiko se sostiene hasta el final |
+| L3 | Entre 1 y 6 a.m. el error medio no supera en más de 0.1 puntos al de la hora anterior y la hora siguiente |
+| L4 | La llamada sale con menos de 24 horas de diferencia respecto de la que se conocía |
+
+**M. Primera vuelta, 12 de abril. Este sí es a ciegas.** Quipu conoce los votos de esa elección, pero nunca vio este orden de llegada, y es el más engañoso que tenemos: ONPE publicó Lima casi al instante y las provincias con muchas horas de atraso. Con 67% de actas, Sánchez (que pasó) iba sexto en la web y López Aliaga (que no pasó), segundo. Se corre una vez, con los parámetros de hoy.
+
+| Examen | Se aprueba si |
+|---|---|
+| M1 | Nunca llama a un candidato que no pasó |
+| M2 | Las llamadas a Keiko y a Sánchez, cuando salgan, se sostienen hasta el final |
+| M3 | Desde 20% de actas nunca da menos de 5% de probabilidad de pasar a Sánchez |
+| M4 | El resultado de Sánchez, López Aliaga y Nieto queda dentro del margen en 90% o más de los cortes |
+
+**Resultado de L.** L1: 926 de 926 cortes dentro del margen (100%). L2: nunca llama a Sánchez y no se retracta. L3: 0.009 puntos de error entre 1 y 6 a.m., contra 0.036 en las horas vecinas. L4: llama 22 horas antes que en los cortes propios sin observadas, y 5 horas antes con ellas. **Aprobado.**
+
+**Resultado de M.** M1: ninguna llamada equivocada. M2: Keiko con 54.6% de actas y Sánchez con 99.7%, sin retractarse. M3: **no aprobado**, entre 20% y 30% de actas Sánchez ni siquiera figuraba. M4: López Aliaga 100% y Nieto 99.7%, pero Sánchez 73.9%, **no aprobado** por la misma causa.
+
+**Causa.** Quipu solo examinaba a los 8 candidatos con más votos en ese momento, y Sánchez iba noveno en la web: elegía a quién mirar con el mismo conteo sesgado que intenta corregir. **Cambio:** se examina a todos los candidatos, siempre, sin importar su puesto ni sus votos. No se toca nada más.
+
+La primera idea fue poner un mínimo de 1% de los votos. Se descartó antes de ver ningún resultado de N: en un caso de práctica (Sánchez con la quinta parte de sus votos en Lima, llegada real de abril) la web le daba menos de 1% hasta contar el 18% de las actas y la regla no lo miraba, aunque terminaba con 11%. Mirando a todos, Quipu le daba 7.6% cuando la web decía 0.59%.
+
+## Exámenes N, O y P. Anotados antes de correrlos
+
+M ya está vista, así que no sirve para juzgar el cambio. Se usan noches nuevas. "Abril" es el orden en que ONPE publicó el 12 de abril de 2026, trasladado zona por zona a otras elecciones, con adelantos y atrasos al azar por departamento y distrito.
+
+**N. Primera vuelta, con el cambio.** En vivo: se empieza a mirar entre 5% y 45% de actas, con un corte por punto.
+
+| Examen | Noches | Se aprueba con |
+|---|---|---|
+| N1. Llegada de abril en 2016, 2021 y 2026 (semilla 3008) | 240 | 2 o menos noches con alguna llamada equivocada (1%) |
+| N2. Llegadas difíciles, como J3 (semilla 3009) | 240 | 2 o menos (1%) |
+| N3. Elecciones inventadas, de 6 a 38 candidatos (semilla 7007) | 750 | 7 o menos (1%), y ningún tipo de llegada sobre 3% |
+| N5. Un candidato chico que se dispara: en N3, desde 10% de actas, quien termina pasando con menos de 2% en la web | | Quipu le da más votos que la web en 95% o más de esos cortes |
+| N4. En N1, desde 10% de actas | | Los dos que de verdad pasan figuran entre los examinados en 99% o más de los cortes |
+
+**O. Segunda vuelta con la llegada de abril.** Nunca se probó, y puede repetirse en 2031: Lima transmitiendo al instante y las provincias con un día de atraso.
+
+| Examen | Noches | Se aprueba con |
+|---|---|---|
+| O1. 2016, 2021 y 2026 siguiendo la guía de referencia, 6 de cada 10 con el resultado alterado (semilla 3010) | 360 | 3 o menos llamadas equivocadas (1%) |
+| O2. Las mismas | | El margen contiene el resultado en 90% o más de los cortes |
+
+**P. ¿Habría sido más preciso leer acta por acta?** Las 92,766 mesas son las mismas en las dos vueltas de 2026: votan las mismas personas. Leyendo acta por acta se sabe exactamente cuáles faltan y cómo votaron en abril. Se compara contra Quipu (por distrito) en la noche real del 7 de junio, con un método simple: aprender de las actas ya contadas cómo pasó cada voto de abril a junio, y aplicarlo a las que faltan.
+
+| Examen | Vale la pena leer acta por acta si |
+|---|---|
+| P1 | El error medio entre 10% y 95% de actas baja a la mitad o menos |
+| P2 | Y en las noches de O con resultado de 2026 (elección real, llegada de abril) también gana |
+
+## Examen Q: ¿sirve partir de una hipótesis de traspaso de votos? Anotado antes de correrlo
+
+**La idea.** Cuando el rival es nuevo, Quipu parte solo de los votos de los dos finalistas en primera vuelta. No usa a quién apoyaron los demás. Mirando las mismas mesas en las dos vueltas se estimó a dónde fue el voto de cada candidato en 2016, 2021 y 2026 (`lab/traspasos/`). La pregunta es si eso ayuda en una elección que no se ha visto.
+
+**Cómo se cataloga a un candidato nuevo.** Sin decidir a dedo quién es de derecha o de izquierda: se mira si saca sus votos donde ganó Keiko o donde ganó su rival en la última final entre izquierda y derecha (2011 para 2016 y 2021; 2021 para 2026). Eso es su **inclinación**. Con otra elección se aprende cuántos votos pasan según la inclinación, y se aplica a esta.
+
+**Tres puntos de partida** para el mismo motor, siempre sin usar la final anterior como referencia: (a) el de hoy; (b) la hipótesis de traspaso, aprendida en otra elección; (c) el de hoy, pero dejando que Quipu aprenda esa misma noche cómo se reparte el voto de primera vuelta (sus componentes principales), sin suponer nada.
+
+| Examen | Se adopta si |
+|---|---|
+| Q1. El mapa antes de contar un voto: diferencia media por distrito, quitando el nivel nacional | (b) baja el error al menos 25% en 2021 (aprendiendo de 2026) y en 2026 (aprendiendo de 2021) |
+| Q2. En noches en vivo de 2016, 2021 y 2026, llegadas de junio, abril y difíciles (semilla 3011, 360 noches), error con 10% y 20% de actas | Baja al menos 20% en 2021 y en 2026, y no sube más de 5% en 2016 |
+| Q3. Las mismas noches | No hay más llamadas equivocadas que con (a), y el margen contiene el resultado en 90% o más de los cortes |
+
+Si (b) y (c) pasan, se prefiere (c): no supone nada que pueda salir mal con candidatos nuevos.
+
+**Resultado de N1 y N4.** N1: 0 de 240, **aprobado**. N4: los dos que pasan figuran en el 100% de los cortes, **aprobado**.
+
+**Resultado de N2, N3 y N5.** N2: 0 de 240, **aprobado**. N3: 0 de 750 y ningún tipo de llegada con fallas; el margen contiene el resultado en 99.2%, **aprobado**. N5: **sin casos suficientes**: un solo corte con menos de 2% en la web. Con menos de 5% hubo 34 cortes en 12 noches: Quipu dio más que la web en todos (12.2% contra 4.1% en promedio; terminaron en 20.3%). No alcanza para darlo por probado. Lo respaldan la noche real de abril y el caso de práctica de arriba.
+
+**Resultado de O.** O1: **0 de 360**. O2: el margen contiene el resultado en 99.8% de los cortes. **Aprobado.** Con 2 a 4 puntos de diferencia llama al 68% de actas; si es de menos de 0.5, espera hasta el final.
+
+**Resultado de P.** P1: **no**: en la noche real el error medio por distrito es 0.053 puntos y acta por acta 0.173. P2: **no**: con llegada de abril, 0.122 contra 0.149. Leer acta por acta solo gana pasado el 90% de actas (0.00 a 0.03 puntos contra 0.01 a 0.08). Queda como mejora posible para el tramo final.
+
+**Resultado de Q.** 360 noches con cada punto de partida.
+
+| Error con 10% / 20% de actas | 2016 | 2021 | 2026 |
+|---|---|---|---|
+| (a) el de hoy | 1.06 / 0.61 | 1.49 / 0.96 | 2.34 / 2.10 |
+| (b) hipótesis aprendida en otra elección | 0.76 / 0.53 | 1.85 / 1.20 | 0.79 / 0.52 |
+| (c) aprende esa noche | 0.91 / 0.55 | 1.28 / 0.74 | 1.43 / 1.11 |
+
+- **Q1 no aprobado.** (b) mejora el mapa de 2026 solo 11% y empeora el de 2021 en 15%. La inclinación sí dice hacia dónde se va cada electorado (correlación 0.93 en 2021 y 0.91 en 2026), pero cuánto se va cambia de una elección a otra. Es el sobreajuste que se temía: se descarta (b).
+- **Q2 no aprobado para (c), por un punto de cuatro.** Baja el error en las tres elecciones, pero en 2021 con 10% de actas bajó 14% y se pedía 20%.
+- **Q3 aprobado.** 0 llamadas equivocadas en 1,080 noches y margen de 98.8% a 99.4%.
+
+## Examen R: aprender el traspaso esa noche, en elecciones que nadie vio. Anotado antes de correrlo
+
+Q usó tres elecciones, todas con Keiko. Antes de decidir sobre (c) se prueba en países inventados, donde a dónde van los votos de los que quedaron fuera es al azar. Solo noches con al menos un rival nuevo, y las mismas noches con y sin (c).
+
+| Examen (600 noches, semilla 7011) | Se adopta (c) si |
+|---|---|
+| R1. Error medio con 10% y con 20% de actas | Baja al menos 10% en los dos |
+| R2. Llamadas equivocadas | 6 o menos (1%), y no más que sin (c) |
+| R3. El margen contiene el resultado | En 95% o más de los cortes |
+
+## Examen S: juntar lo aprendido en todas las elecciones. Anotado antes de correrlo
+
+**Qué cambió desde Q.** En Q la receta salía de una sola elección y dependía de la final anterior. Ahora se aprende de **todas las demás juntas**, 2011 incluida, y a cada candidato se lo cataloga por su **cercanía a los finalistas en esa misma primera vuelta**: si saca sus votos donde es fuerte uno o el otro. No usa elecciones pasadas ni decide a dedo quién es de derecha o de izquierda. Probando siempre en la elección que no vio, el error del mapa antes de contar un voto baja en las cuatro: 2011 de 4.30 a 3.90, 2016 de 7.05 a 2.65, 2021 de 5.08 a 4.38 y 2026 de 4.55 a 3.26 (`lab/traspasos/juntas.py`).
+
+**Lo que se examina ("todo"):** partir de esa hipótesis y además aprender esa noche, contra el punto de partida de hoy. En la práctica (semilla 2, 48 noches) el error con 20% de actas bajó de 1.33 a 0.63.
+
+| Examen (360 noches por versión, semilla 3012) | Se adopta para rivales nuevos si |
+|---|---|
+| S1. Error medio de las tres elecciones con 10% y con 20% de actas | Baja 25% o más en los dos |
+| S2. Cada elección por separado (2016, 2021, 2026) | En ninguna sube más de 5% con 10% ni con 20% de actas |
+| S3. Llamadas equivocadas | 3 o menos de 360 (1%), y no más que con el de hoy |
+| S4. El margen contiene el resultado | En 95% o más de los cortes |
+
+**Resultado de R.** 600 noches con cada versión. R1: el error baja 22% con 10% y con 20% de actas, **aprobado**. R2: **no aprobado**: 2 llamadas equivocadas contra 1 sin (c); están bajo el 1%, pero se pidió que no fueran más. Las dos terminaron con 0.20 y 0.06 puntos de diferencia. R3: 99.1%, **aprobado**. (c) sola no se adopta.
+
+**Resultado de S. Aprobado.** S1: el error baja 40% con 10% de actas (1.39 a 0.84) y 50% con 20% (1.04 a 0.52). S2: baja en las tres (2016: 0.91 a 0.71 y 0.51 a 0.40; 2021: 1.32 a 1.16 y 0.85 a 0.77; 2026: 1.95 a 0.65 y 1.76 a 0.39). S3: 0 de 360, igual que hoy. S4: 99.7%.
+
+**Por qué se le cree más que a Q.** La curva sale casi igual sin importar qué elección se deje fuera (-1.2 a -1.5 y 9.0 a 9.5). En Q, con una sola elección, cambiaba mucho.
+
+## Examen T: ¿y si el patrón no se cumple? Anotado antes de correrlo
+
+S usó elecciones peruanas con Keiko. Aquí, países inventados con al menos un rival nuevo, donde el traspaso no sigue la curva aprendida. Lo que se cuida es que una hipótesis falsa no haga llamar mal.
+
+| Examen (600 noches, semilla 7012) | Se recomienda para 2031 si |
+|---|---|
+| T1. Llamadas equivocadas | 6 o menos (1%, el mismo límite del examen F) |
+| T2. Error con 10% y con 20% de actas | No es mayor que el de hoy en ninguno de los dos |
+| T3. El margen contiene el resultado | En 95% o más de los cortes |
+
+## Examen U: finales sin Keiko. Anotado antes de mirar los datos
+
+Todo lo anterior tiene a Keiko. La curva aprendida es (-1.3, 9.0): el 9.0 dice cuánto pesa la cercanía; el -1.3 dice que un votante equidistante se aleja de Keiko. **Eso es antikeikismo y no vale para otros finalistas.** Regla para una final sin ella: (0, 9.0), sin favorecer a nadie.
+
+Prueba a ciegas con tres segundas vueltas presidenciales que nadie usó en este proyecto: 1990 (Vargas Llosa y Fujimori), 2001 (Toledo y García) y 2006 (García y Humala). Solo hay datos por departamento, así que la cercanía se mide entre departamentos (paquete `infogob`, datos del JNE). La de 2000 no se usa: Toledo se retiró y llamó a viciar el voto.
+
+| Examen | Se aprueba si |
+|---|---|
+| U1. Error del mapa por departamento, quitando el nivel nacional, contra el punto de partida de hoy | Baja en promedio 15% o más |
+| U2. Una por una | Baja en al menos 2 de las 3, y en ninguna sube más de 10% |
+
+**Resultado de T. No se recomienda para 2031.** T1: 1 de 600, aprobado. T2: **no**: el error sube de 1.63 a 1.83 con 10% de actas y de 1.22 a 1.38 con 20%. T3: 98.6%, aprobado. Suponer el patrón cuesta cuando no se cumple.
+
+**Resultado de U. No aprobado.** U1: baja 5% en promedio y se pedía 15%. U2: 2006 baja 46% (5.31 a 2.86), 2001 queda igual (2.53 a 2.51) y **1990 empeora 15%** (9.94 a 11.45): los apristas se fueron con Fujimori aunque sacaban sus votos en los mismos lugares que Vargas Llosa.
+
+**Qué se concluye de Q, S, T y U.** El patrón de traspaso es real y estable desde 2011, pero en las cuatro elecciones estuvo Keiko: es en buena parte un patrón del fujimorismo. S aprobó porque se examinó con ella. Como quien ejerce la presidencia no puede reelegirse de inmediato (artículo 112 de la Constitución), en 2031 lo probable es que no esté. **No se usa como punto de partida.** Se probó también darla como pista, para que Quipu aprenda esa noche cuánto creerle: mejora en los dos mundos, pero no más que (c), que no supone nada. Gana lo simple.
+
+## Examen V, el definitivo para (c): aprender esa noche, sin suponer nada. Anotado antes de correrlo
+
+R la dejó fuera por una sola noche (2 contra 1 en 600). Se repite con más noches y semillas nuevas. Un margen de 3 noches en 1,500 es lo que cambia por puro azar.
+
+| Examen | Se adopta para rivales nuevos si |
+|---|---|
+| V1. 1,500 noches inventadas con rival nuevo (semilla 7013) | 15 o menos llamadas equivocadas (1%), y a lo más 3 más que hoy |
+| V2. Las mismas | El error baja 10% o más, con 10% y con 20% de actas |
+| V3. 360 noches de 2016, 2021 y 2026 (semilla 3013) | 3 o menos llamadas equivocadas, y con 20% de actas el error no sube en ninguna de las tres |
+| V4. Todas | El margen contiene el resultado en 95% o más de los cortes |
+
+**Resultado de V. Aprobado en los cuatro.** V1: 0 de 1,500 llamadas equivocadas, igual que hoy. V2: el error baja 27% con 10% de actas (1.72 a 1.25) y 24% con 20% (1.28 a 0.97). V3: 0 de 360, y con 20% de actas el error baja en las tres: 2016 de 0.64 a 0.58, 2021 de 1.16 a 0.81 y 2026 de 2.25 a 1.20. V4: 99.3% y 99.5%.
+
+**Se adopta:** al armar el punto de partida de una segunda vuelta sin final anterior, `scripts/armar_linea_base.js` suma los 5 componentes principales de la primera vuelta. Los exámenes anteriores se corrieron sin ellos.
+
+## Examen W: los que se disparan. 3,000 países con un tapado. Anotado antes de correrlo
+
+**Por qué.** N3 decía "el margen contiene el resultado en 99.2%", pero eso promedia a todos los candidatos: los chiquitos fáciles tapaban al único que importa. Mirando solo a quien tiene sus zonas fuertes al final, con candidatos y mapas reales de 2016, 2021 y 2026, el margen lo contenía 43% de las veces con 30% de actas. Dos cambios en `quipuPrimera.js`:
+1. **Pendiente de llegada** (`s_lleg`): si los distritos que recién empiezan votan distinto que los que ya van adelantados, los que faltan siguen esa línea.
+2. **Duda de lo que falta** (`contraste`, `duda`): mientras más distinta sea la parte del país que falta de la ya contada, más ancho el margen de todos. Multiplica, así que el margen es más ancho hacia arriba. Reemplaza a `kap_sel`.
+
+Descartado en la práctica: corregir con las sorpresas de los cortes anteriores (correlación 0.16 a 0.35 con el error final, y con Sánchez en abril apuntaba al revés) y medir el contraste solo con la geografía (da casi lo mismo y suma código).
+
+El tapado inventado se calibró con los reales: con 15% de actas la web muestra entre 0.17 y 0.66 de su voto final (Sánchez, 0.23; Castillo con llegada de abril, 0.34).
+
+| Examen (3,000 noches, semilla 7015) | Se aprueba si |
+|---|---|
+| W1. Anuncios equivocados | 30 o menos (1%) |
+| W2. El margen contiene al tapado que pasa | 85% o más con la mitad de las actas, y 95% o más con 70% |
+| W3. Quipu lo tiene en cuenta | Con 30% de actas le da 5% o más de probabilidad en 85% o más de esas noches |
+| W4. La probabilidad se cumple | Los que reciben menos de 5% pasan 5% o menos de las veces; los que reciben 80% o más, 80% o más |
+| W5. Contra el modelo anterior, mismas 600 noches | El error del tapado que pasa baja 15% o más con 30%, 50% y 70% de actas, y no hay más anuncios equivocados |
+
+## Examen X: el tramo final, mesa por mesa. 3,000 finales. Anotado antes de correrlo
+
+`mesas.js`: sabiendo qué mesas faltan y cómo votó cada una en primera vuelta, se cuenta cuántos votos faltan y se corrige lo contado de cada distrito. El motor no cambia; solo duda la mitad de lo que falta (`DUDA` 0.5, fijado en la práctica con semillas 41 a 43). Finalistas, traspasos y llegadas al azar sobre mesas reales, casi siempre reñidas.
+
+**Lo que encontró la práctica:** las dos versiones fallaban igual cuando el extranjero llegaba al final. Con un rival nuevo, el punto de partida del extranjero suponía que se conserva 0.75 de la ventaja de primera vuelta; en 2011, 2016, 2021 y 2026 fue 1.07, -0.07, 0.73 y 0.36. Desde ahora 0.5, con más duda (`AFUERA` en `lineaBase.js`). No cambia las bases que tienen una final anterior.
+
+| Examen (3,000 noches, semilla 7016) | Se aprueba si |
+|---|---|
+| X1. Llamadas equivocadas por mesa | 30 o menos (1%), y no más de 3 por encima de las de por distrito |
+| X2. El margen contiene el resultado | 95% o más en total y 90% o más en cada forma de llegar |
+| X3. Error | Con 98% de actas baja 30% o más, y en ningún momento sube más de 5% |
+| X4. Llama antes | Llama en al menos 10% más noches antes de que termine el conteo |
+
+**Resultado de X. Aprobado en los cuatro, dos de ellos en el límite.** X1: 3 llamadas equivocadas de 3,000 contra 0 de la versión por distrito (se permitían 3 más). Una fue con solo 30% de actas. X2: 98.5% en total; la peor llegada, 90.8% ("a favor de uno": entran primero las mesas de un candidato). X3: con 98% de actas el error baja 38% (0.026 a 0.016) y no sube en ningún momento. X4: 2,432 noches llamadas antes del final contra 2,197, 11% más.
+
+La versión por distrito, que es la vigente, con el punto de partida nuevo del extranjero: **0 equivocadas de 3,000**, 610 de ellas con menos de 0.25 puntos de diferencia.
+
+**Resultado de W. Aprobado en los cinco.** En 848 de las 3,000 noches el tapado terminó pasando. W1: **0 de 3,000**. W2: el margen lo contiene 98.7% de las veces con la mitad de las actas y 100% con 70% (75% con 20% y 87% con 30%). W3: 90.9%. W4: los de menos de 5% pasan 1.8% de las veces; los de 80% a 95%, 97.3%; los de más de 95%, 99.8%. W5, contra el modelo anterior en las mismas 600 noches: el error del tapado que pasa baja 18% con 30% de actas (3.18 a 2.59), 32% con 50% (1.83 a 1.25) y 51% con 70% (0.88 a 0.43); 0 equivocadas los dos. Costo: anuncia a los dos antes del final en 448 noches en vez de 454.
+
+**Lo que W no arregla.** Contando al final justo los distritos fuertes de Sánchez en 2026, con 20% de actas le da 0% de probabilidad; el modelo anterior, 8%. Se probaron tres formas de devolver esa duda (45 noches con candidatos reales) y las tres empeoran el puntaje de probabilidades del conjunto: 0.029 el adoptado, contra 0.031, 0.035 y 0.041 (Brier, de 20% a 60% de actas; el modelo anterior, 0.042).
+
+## Exámenes Y: 4,000 noches que nacieron de los resultados. Anotado antes de correrlos
+
+| Examen | Qué pregunta | Se aprueba si |
+|---|---|---|
+| Y1. 1,000 primeras vueltas comunes, sin tapado (semilla 7017) | ¿Los cambios de W dañaron algo que ya funcionaba? | 10 equivocadas o menos y margen de 95% o más |
+| Y2. 1,000 segundas vueltas con rival nuevo, por distrito (semilla 7018) | ¿El punto de partida nuevo del extranjero sirve fuera del examen donde nació? | 10 o menos y margen de 95% o más |
+| Y3. 1,000 finales por mesa leyendo solo la web pública (semilla 7019): votos de 5% de las mesas, 2% de las contadas figura como pendiente y 10% no tiene primera vuelta conocida | ¿La capa por mesa necesita el módulo de ONPE para personeros? | 10 o menos, a lo más 3 más que por distrito; margen de 95% o más; con 98% de actas el error baja 15% o más |
+| Y4. 1,000 primeras vueltas con dos sorpresas a la vez y un recolector con fallas (semilla 7020, 250 por falla): pierde departamentos, pierde distritos, va atrasado o no trae porcentajes | ¿Y si todo sale mal junto? | 10 o menos y margen de 90% o más con cada falla |
+
+**Resultado de Y. Aprobados los cuatro.**
+
+| | Equivocadas | El margen contiene el resultado | |
+|---|---|---|---|
+| Y1 | 0 de 1,000 | 99.8% | Ningún tipo de llegada con fallas |
+| Y2 | 1 de 1,000 | 99.3% | "Bastiones primero", con un rival nuevo |
+| Y3, por distrito | 0 de 1,000 | 98.8% | |
+| Y3, por mesa con la web pública | 1 de 1,000 | 97.8% | Con 98% de actas el error baja 32% (0.028 a 0.019). La equivocada terminó con 0.014 puntos de diferencia. En "a favor de uno" el margen baja a 86% |
+| Y4 | 1 de 1,000 | 98.4% a 99.0% según la falla | La equivocada anunció con 20% de actas, con el recolector perdiendo distritos |
+
+**W, X e Y suman 10,000 noches. La versión vigente se equivocó en 2.** La capa por mesa, en 4 de 4,000 donde la vigente tuvo 0: anuncia antes (11% y 10% más noches) a cambio de un poco de seguridad. Queda examinada y sin conectar.
+
+**Lo que salió después, con la noche real.** En la primera vuelta de abril, entre 96% y 99.5% de actas, el margen de Sánchez no contenía su resultado en 8 de 11 cortes. No venía de estos cambios: antes pasaba igual. Lo que faltaba eran las actas observadas, que en esa prueba no se le daban. Con ellas (`completa.js observadas`) lo contiene en 11 de 11, el error baja de 0.08 a 0.002 y lo daría por clasificado el 5 de mayo en vez del 11. Fueron 5,813, más del triple que en junio, y el recolector las releía todas en cada vuelta: se corrigió.
+
+## Exámenes Z: los de "Nuestras pruebas", repetidos con la versión actual. Anotado antes de correrlos
+
+La página citaba exámenes hechos antes de V, W y Y (A, B, C, E, F, I y J1). Se repiten con noches nuevas y los mismos límites. E e I3 se repiten con las mismas noches, porque son el retrato de 2011, 2016 y 2021 que muestra la página.
+
+| Examen | Noches | Se aprueba si las llamadas equivocadas son |
+|---|---|---|
+| ZA. Votos reales, tipos de llegada conocidos (semilla 3021) | 1,200 | 6 o menos |
+| ZB. Votos reales, tipos nunca usados para ajustar (semilla 3022) | 900 | 18 o menos |
+| ZC. 2016 y 2021 en vivo (órdenes 521 a 640) | 240 | 2 o menos |
+| ZE y ZI3. Las noches fieles de 2016, 2021 y 2011 | 360 | 2 y 1 o menos |
+| ZI1 y ZI2. 2011, resultado real y alterado (semillas 8011 y 8012) | 350 y 350 | 3 y 7 o menos |
+| ZF. Segundas vueltas inventadas, las 2,160 combinaciones (semilla 7021) | 7,000 | 70 o menos |
+
+El margen tiene que contener el resultado en 95% o más de los cortes (90% en ZC, ZE y ZI). 2011 ya no es una prueba a ciegas: su voto del extranjero es uno de los cuatro casos con que se fijó `AFUERA`.
+
+**Resultado de Z. Aprobados todos.**
+
+| Examen | Límite | Equivocadas | Margen | La vez anterior |
+|---|---|---|---|---|
+| ZA | 6 de 1,200 | **0** | 99.6% | A: 0 |
+| ZB | 18 de 900 | **6** | 97.2% | B: 8. Las 6 parten de la final de 2016, con otro rival, en contra de la guía |
+| ZC | 2 de 240 | **0** | 100% | C: 0 |
+| ZE | 2 de 240 | **0** | 100% | E: 0, margen de 99.8% |
+| ZI1, ZI2 y ZI3 | 3, 7 y 1 | **0, 0 y 0** | 99.5%, 99.4% y 100% | I: 0 |
+| ZF | 70 de 7,000 | **3** | 99.6% | F: 8. Las 3 con un rival nuevo y diferencias de 0.06 a 0.18 puntos. Con los mismos rivales, 0 de 2,339 |
+
+La página suma las 7,000 de ZF y las 5,000 primeras vueltas de W, Y1 e Y4: **4 de 12,000**. Con votos reales, 6 de 3,400.
+
+**2011, 2016 y 2021 en la página.** En las mismas noches, el error medio de toda la noche (mediana de 120, en puntos de diferencia) pasa de 0.40 a 0.27 en 2016 y de 0.18 a 0.15 en 2021, y sube de 0.11 a 0.16 en 2011. Con 42% de actas, el de 2021 sube de 0.3 a 0.6. Se cambiaron los tres.
