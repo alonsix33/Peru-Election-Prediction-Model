@@ -5,7 +5,7 @@ Actualizar cuando un hallazgo cambie la calibración o la arquitectura.
 
 ## Estado
 - **Quipu 5.6** es el proyector vigente de la noche electoral, para primera y segunda vuelta. Explicación y límites: `docs/QUIPU.md`.
-- El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Sus proyecciones originales están en `backend/data/historico/proyecciones_v2_r2_2026.json`.
+- El proyector que corrió el 7 de junio de 2026 (v2) es histórico: `backend/model/historico/`. No se modifica. Las proyecciones de `backend/data/historico/proyecciones_v2_r2_2026.json` **no son lo que se vio esa noche**: se recalcularon con el modelo ya corregido (`re-project-all`). Lo que dijo en vivo, con su prueba: `docs/historico/README.md`.
 - El modelo de encuestas 2026 está congelado: `docs/MODELO_ENCUESTAS.md`. Ya no aparece en la página.
 - **La página** (`frontend/src`) tiene dos partes: Resultados y Nuestras pruebas. No lleva nombres de candidatos: todo llega de `/api/quipu`. Diseño aprobado por el usuario como "El marcador".
 - **También es una aplicación instalable** (PWA) en iPhone, Android y computadora. Al abrir pide lo último a internet; sin internet muestra lo último que llegó y lo dice. `frontend/src/sw.js` y `aplicacion.js`.
