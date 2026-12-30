@@ -39,7 +39,7 @@ function noche(i, semilla, detalle, modo) {
 module.exports = { noche, combinacion, BANDA, BASES };
 
 var lee = a => JSON.parse(zlib.gunzipSync(fs.readFileSync(a)));
-if (process.send) process.on('message', ({ L, detalle, modo }) => { for (const [i, s] of L) { try { process.send(noche(i, s, detalle, modo)); } catch (e) { process.send({ error: String(e.stack).slice(0, 400), semilla: s }); } } process.send('fin'); });
+if (process.send && require.main === module) process.on('message', ({ L, detalle, modo }) => { for (const [i, s] of L) { try { process.send(noche(i, s, detalle, modo)); } catch (e) { process.send({ error: String(e.stack).slice(0, 400), semilla: s }); } } process.send('fin'); });
 else if (require.main === module && process.argv[2] !== 'medir') {
   const [, , tramo, s0, f, det] = process.argv, [d, h] = tramo.split('-').map(Number), P = +(process.env.PROCESOS || 4), L = Array.from({ length: P }, () => []), res = [], mal = [], t0 = Date.now(); for (let i = d; i < h; i++) L[i % P].push([i, +s0 * 1e6 + i]); let v = P;
   L.forEach(l => { const c = fork(__filename); c.send({ L: l, detalle: det === 'detalle', modo: det }); c.on('message', m => { if (m === 'fin') { c.kill(); if (!--v) { res.sort((x, y) => x.semilla - y.semilla); fs.writeFileSync(f, zlib.gzipSync(JSON.stringify(res), { level: 6 })); console.log(res.length, 'noches', Math.round((Date.now() - t0) / 1000), 's', mal.length ? `| ${mal.length} con error: ${mal[0].semilla} ${mal[0].error}` : ''); } } else (m.error ? mal : res).push(m); }); });

@@ -79,6 +79,10 @@ cerca('distritos duplicados', { ...c0, district_breakdown: [...c0.district_break
 cerca('distritos en desorden', { ...c0, district_breakdown: [...c0.district_breakdown].reverse() }, 1e-6);
 cerca('votos como texto', { ...c0, district_breakdown: c0.district_breakdown.map(d => ({ ...d, keiko_votos: String(d.keiko_votos), sanchez_votos: String(d.sanchez_votos) })) }, 1e-9);
 cerca('sin % de actas por departamento', { ...c0, dept_breakdown: c0.dept_breakdown.map(d => ({ ...d, pct_actas: null })) }, 0.6);
+{ // La mitad de los distritos llega atrasada y su provincia no: esos votos se cuentan, pero no le cambian su % a ningún distrito (examen AE)
+  const con = q => { const c = foto(() => q, 0.1), P = new Map(); for (const d of c.district_breakdown) { const k = d.ubigeo.slice(0, 4) + '00', z = P.get(k) || { ubigeo: k, keiko_votos: 0, sanchez_votos: 0 }; z.keiko_votos += d.keiko_votos; z.sanchez_votos += d.sanchez_votos; P.set(k, z); } return { ...c, province_breakdown: [...P.values()] }; };
+  const M = [con(0.1), con(0.2), con(0.3), con(0.4)], va = L => { const e = {}; return L.map(c => modelo.proyectar(c, e)).pop(); }, vivo = M.map((c, k) => (k ? { ...c, district_breakdown: c.district_breakdown.map((d, i) => ((i * 7 + k) % 2 ? M[k - 1].district_breakdown[i] : d)) } : c)), a = va(M), b = va(vivo);
+  check('la mitad de los distritos llega atrasada: la proyección casi no se mueve', Math.abs(a.m - b.m) < 0.05 && Math.abs(a.contado - b.contado) < 0.005, `${a.m.toFixed(2)} y ${b.m.toFixed(2)}`); }
 cerca('sin distritos de 6 departamentos (falla del bookmarklet)', { ...c0, district_breakdown: c0.district_breakdown.filter(d => d.ubigeo < '190000') }, 0.6);
 { const z = modelo.proyectar({ ...c0, district_breakdown: [] }, {}); check('sin ningún distrito, solo provincias: el margen cubre el resultado y no llama', sano(z) && z.lo <= T && T <= z.hi && !z.llamable, `${z.m.toFixed(2)} ±${(1.96 * z.sd).toFixed(2)}`); }
 { // Sin detalle distrital el modelo pierde precisión: lo exigible es que lo admita y no llame

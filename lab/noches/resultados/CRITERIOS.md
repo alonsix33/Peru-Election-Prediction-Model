@@ -561,3 +561,29 @@ El cruce real se anota cada 0.05% de actas, así que el margen se mide con esa h
 | AE2. Margen de error | Contiene el resultado en 95% o más de los cortes, y en 95% o más también en cada una de las tres fallas |
 | AE3. El cruce | Ocurre en 95% o más de los reportes que la página mostraría |
 | AE4. Primera vuelta (Y4) | Ni un anuncio equivocado más que antes, y el margen no baja más de 0.2 |
+
+### Resultado de AE. Aprobado, con las justas, y con una falla que no se podía dejar
+
+| | Resultado | |
+|---|---|---|
+| AE1 | 4 de 800 (el límite) | Aprobado |
+| AE2 | 99.2%. Pierde departamentos, 99.6%; distritos y países, 99.7%; va atrasado, 98.2% | Aprobado |
+| AE3 | Ocurre en 96.0% de 1,102 reportes | Aprobado |
+
+**Los cuatro errores fueron con el lector que va atrasado, anunciando con 20% a 45% de actas.** Repitiendo esas mismas noches sin atraso, Quipu no anunciaba: el atraso movía la proyección 3 o 4 puntos con casi 100% de seguridad. La causa es un supuesto equivocado del motor. Cuando los distritos llegan atrasados y su provincia no, repartía la diferencia entre los distritos como si fuera de ellos. Eso les cambiaba su %, y de ese cambio aprendía una tendencia que no existe.
+
+**Lo que se corrigió** (`quipu.js` y `v32.py`). Cada distrito conserva su propia foto, y de ahí se aprende. Los votos que la provincia ya contó y no se sabe de qué distrito son quedan "sueltos": se cuentan, y se descuentan de lo que falta en esa provincia. Con las mismas noches, ya vistas: anuncios equivocados de 4 a 0, error medio de 0.430 a 0.271 (igual que sin atraso) y margen de 98.2% a 99.4%. Con los 127 cortes reales de junio, que venían 2 a 10 minutos atrasados, el error medio baja de 0.054 a 0.047. Sin atrasos no cambia nada: las noches salen idénticas.
+
+## Examen AF: el lector que falla, con el motor corregido. Anotado antes de correrlo
+
+Otras 800 finales, semilla 8501: `node lab/noches/extrema.js 0-800 8501 examen_AF.json.gz lector`. Y las 250 primeras vueltas de Y4 en que el lector va atrasado, otra vez.
+
+| | Se aprueba si |
+|---|---|
+| AF1. Anuncios equivocados | 3 o menos de 800, y no más de 2 en ninguna de las tres fallas |
+| AF2. Margen de error | Contiene el resultado en 97% o más, en cada una de las tres |
+| AF3. Error medio con el lector atrasado | No más de 15% sobre el promedio de las otras dos fallas |
+| AF4. El cruce | Ocurre en 95% o más de los reportes que la página mostraría |
+| AF5. Primera vuelta (Y4) | Ni un anuncio equivocado más que antes, y el margen no baja más de 0.2 |
+| AF6. La noche real de 2026, completa | El anuncio no se atrasa y el margen contiene el resultado en 100% |
+
