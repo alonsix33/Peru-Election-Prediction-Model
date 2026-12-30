@@ -11,7 +11,12 @@ const lima = t => new Date(t - 18e6).toISOString().slice(5, 16).replace('T', ' '
 /** Cortes de la segunda vuelta: en cada hora, las actas que ya se veían en la web, más las observadas de ese momento */
 function segunda() {
   const X = W.leerMesas('r2_2026'), arm = W.armador(X, '8', '10'), hora = abre('orden_7j.csv.gz').map(x => Date.parse(x[1])), ix = new Map(X.mesa.map((m, i) => [m, i])), O = abre('observadas_7j.csv.gz').map(x => ({ u: X.u[ix.get(x[0])], e: Date.parse(x[1]), c: Date.parse(x[2]), a: +x[3], b: +x[4] })), C = nacionales('cortes_nacionales_7j.csv');
-  return { X, arm, T: arm.final(), C, corte: t => ({ ...arm.corte(Uint8Array.from(hora, h => +(h <= t))), observadas: O.filter(o => o.e <= t && o.c > t).map(o => ({ ubigeo: o.u, keiko_votos: o.a, sanchez_votos: o.b, actas: 1 })) }) };
+  return { X, arm, T: arm.final(), C, hora, corte: t => ({ ...arm.corte(Uint8Array.from(hora, h => +(h <= t))), observadas: O.filter(o => o.e <= t && o.c > t).map(o => ({ ubigeo: o.u, keiko_votos: o.a, sanchez_votos: o.b, actas: 1 })) }) };
+}
+/** Donde el registro nacional salta más de un punto de actas, se agregan momentos intermedios: la hora de cada acta permite saber cómo iba. */
+function sinSaltos(C, hora) {
+  const H = Float64Array.from(hora).sort(), van = t => { let a = 0, b = H.length; while (a < b) { const m = (a + b) >> 1; if (H[m] <= t) a = m + 1; else b = m; } return 100 * a / H.length; };
+  return C.flatMap((c, i) => { const d = C[i + 1]; if (!d || d.p - c.p <= 1) return [c]; const n = Math.ceil(d.p - c.p); return [c, ...Array.from({ length: n - 1 }, (_, k) => { const t = Math.round(c.t + (d.t - c.t) * (k + 1) / n); return { t, p: +Math.min(d.p, Math.max(c.p, van(t))).toFixed(3) }; })]; });
 }
 function examenL() {
   const Q = require(R + '/backend/model/quipu'), base = require(R + '/backend/data/linea_base/r2_2026.json'), S = segunda(), out = {};
@@ -51,5 +56,5 @@ function ceros(hora = '21:42') {
     console.log(`${hora}, ${p}% de actas: ${e.length} distritos sin votos | a menos de 2 puntos ${menos(2)}%, a menos de 5 ${menos(5)}% | error mediano ${med('e').toFixed(1)}, repitiendo 2021 ${med('a').toFixed(1)}`); e.sort((a, b) => b.v - a.v).slice(0, 6).forEach(x => console.log(`  ${(N.distritos || N)[x.u] || x.u}: calculó ${x.y.toFixed(1)}, terminó en ${x.r.toFixed(1)}`)); return;
   }
 }
-module.exports = { segunda, primera, abre, nacionales, lima };
+module.exports = { segunda, primera, sinSaltos, abre, nacionales, lima };
 if (require.main === module) { if (process.argv[2] === 'segunda') examenL(); else if (process.argv[2] === 'primera') examenM(); else if (process.argv[2] === 'ceros') ceros(process.argv[3]); else console.log('node completa.js segunda | primera | ceros'); }

@@ -51,7 +51,7 @@ function crear(base, opts = {}) {
     const T = [...tot.values()].reduce((s, x) => s + x, 0); if (!(T > 0)) return { status: 'sin_datos', candidatos: [], pasan: [], motivo: 'sin votos' };
     // Se examina a todos, sin importar su puesto ni cuántos votos lleven: el orden de llegada puede esconder a un finalista.
     // El 12 de abril de 2026, con 20% de actas, Sánchez iba noveno con 3% y terminó pasando (examen M en CRITERIOS.md).
-    const cods = [...tot].filter(x => x[1] > 0).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(x => x[0]);
+    const con = [...tot].filter(x => x[1] > 0), cods = (con.length > 2 ? con : [...tot]).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1)).map(x => x[0]);
     const ind = cods.map(k => {
       const s = carrera(z, v => num(v[k])), e = est.i[k] = est.i[k] || {}; let y = est.y[k], r;
       if (!y) y = MI.proyectar(s, JSON.parse(JSON.stringify(e)), { sd: sdMesa(new Array(n).fill(100 * tot.get(k) / T)) }).domestico.y;   // primera vez: una pasada para conocer su geografía

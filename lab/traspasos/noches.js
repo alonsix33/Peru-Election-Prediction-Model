@@ -10,7 +10,7 @@
  *   pista      el de hoy, con la hipótesis como pista: esa noche se aprende cuánto creerle
  *   pistamas   pista, y además aprende el reparto esa noche
  */
-const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork } = require('child_process'), R = path.join(__dirname, '../..'), W = require('../noches/mundo'), LB = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada'), { cdf } = require(R + '/backend/model/quipu'), QS = Array.from({ length: 47 }, (_, i) => +(0.02 + i * 0.02).toFixed(2)).concat([0.96, 0.97, 0.98, 0.99, 1]).filter((x, i, L) => L.indexOf(x) === i).sort((a, b) => a - b); let E;   // examen.js escucha mensajes al cargarse: se carga después del primero
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork } = require('child_process'), R = path.join(__dirname, '../..'), W = require('../noches/mundo'), LB = require(R + '/backend/model/lineaBase'), { conHipotesis } = require('./hipotesis'), { decidir } = require(R + '/backend/model/llamada'), { cdf } = require(R + '/backend/model/quipu'), QS = Array.from({ length: 47 }, (_, i) => +(0.02 + i * 0.02).toFixed(2)).concat([0.96, 0.97, 0.98, 0.99, 1]).filter((x, i, L) => L.indexOf(x) === i).sort((a, b) => a - b); let E;   // examen.js escucha mensajes al cargarse: se carga después del primero
 const ELE = { 2016: { x: 'r2_2016', a: 'fp', b: 'ppk', mapa: ['r2_2011', 'fp', 'gp'], de: 2021 }, 2021: { x: 'r2_2021', a: 'fp', b: 'perulibre', mapa: ['r2_2011', 'fp', 'gp'], de: 2026 }, 2026: { x: 'r2_2026', a: '8', b: '10', mapa: ['r2_2021', 'fp', 'perulibre'], de: 2021 } }, VAR = process.env.VAR ? process.env.VAR.split(',') : ['hoy', 'traspaso', 'aprende', 'ambas'], TIPOS = ['7J', 'abril', 'sesgada', 'provincias', 'bastion', 'capitales'];
 /** Referencia por distrito según la hipótesis de traspaso aprendida en otra elección */
 function conTraspaso(y, base) {
@@ -19,11 +19,11 @@ function conTraspaso(y, base) {
   const t = Object.fromEntries(P.partidos.map(c => [c, c === e.a ? 1 : c === e.b ? 0 : tot[c] ? 1 / (1 + Math.exp(-(al + be * (inc[c] / tot[c] - mw / w)))) : 0.5])), ref = (u, r) => { const f = P.get(u); if (!f || !f.validos) return r; let a = 0, n = 0; for (const c of P.partidos) { a += f[c] * t[c]; n += f[c]; } return n ? 100 * a / n : r; };
   return { ...base, distritos: base.distritos.map(d => { const r = ref(d.u, d.ref); return { ...d, ref: r, ...(d.x ? { x: [r - 50, ...d.x.slice(1)] } : {}) }; }), paises: base.paises.map(d => ({ ...d, ref: ref(d.u, d.ref) })) };
 }
-/** Lo mismo con lo aprendido de todas las demás elecciones: la opción `traspaso` de lineaBase.js, con la curva que no vio a esta. */
+/** Lo mismo con lo aprendido de todas las demás elecciones (hipotesis.js), con la curva que no vio a esta. */
 const curvaSin = y => JSON.parse(fs.readFileSync(path.join(__dirname, 'juntas.json'))).curvas.propia[y];
 const listo = new Set();
 function mundo(y, v) {
-  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'juntas' || v === 'todo' ? { traspaso: curvaSin(y) } : v.startsWith('pista') ? { pista: curvaSin(y) } : {}), ...(v === 'aprende' || v === 'ambas' || v === 'todo' || v === 'pistamas' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); 
+  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'aprende' || v === 'ambas' || v === 'todo' || v === 'pistamas' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); if (v === 'juntas' || v === 'todo') base = conHipotesis(base, 'base', curvaSin(y)); if (v.startsWith('pista')) base = conHipotesis(base, 'pista', curvaSin(y)); 
   E.registrar(n, { X, arm: W.armador(X, e.a, e.b), real: W.ordenReal(X), base }); listo.add(n); return n;
 }
 if (process.send) process.on('message', L => { if (E) return; E = require('../noches/examen'); for (const [y, v, s] of L) { const x = E.noche(mundo(y, v), s, {}, QS, { tipos: TIPOS }); process.send({ y, v, s, tipo: x.tipo, alt: x.alt, T: x.T, out: x.out.map(o => o.map(z => +z.toFixed(4))) }); } process.send('fin'); });

@@ -7,6 +7,8 @@ Entre la primera y la segunda vuelta de un mismo año las mesas son las mismas: 
 | `traspaso.py` | Estima el reparto por elección y por departamento → `traspasos.json`, y lo esperado contra lo que pasó en cada mesa → `mesas_<año>.csv.gz` |
 | `inclinacion.py` | ¿Dónde saca sus votos un candidato dice a quién se irán? → `inclinacion.json` |
 | `juntas.py` | Lo mismo aprendiendo de todas las elecciones menos una, y probando en esa → `juntas.json` |
+| `hipotesis.js` | La hipótesis aplicada a una línea base. Descartada: solo la usan los exámenes |
+| `sin_keiko.py` | ¿Y en finales sin Keiko? 1990, 2001 y 2006 → `sin_keiko.json` |
 | `noches.js` | ¿Mejora la proyección cuando el rival es nuevo? (exámenes Q y S) |
 
 `mesas_<año>.csv.gz`: `mesa, ubigeo, keiko_1a, rival_1a, esperado_2a, keiko_2a, votos_2a` (porcentajes; `esperado_2a` es lo que habría sacado Keiko si esa mesa se movía como el resto de su departamento).
@@ -33,9 +35,20 @@ A cada candidato se lo cataloga por su **cercanía**: si saca sus votos donde es
 | Lo aprendido de las otras tres | 3.90 | 2.65 | 4.38 | 3.26 |
 | Con el traspaso verdadero (tope) | 2.54 | 2.19 | 3.30 | 2.39 |
 
-La curva sale casi igual sin importar cuál se deje fuera (-1.2 a -1.5 y 9.0 a 9.5): el patrón es estable desde 2011. En la noche, partiendo de ahí y corrigiendo con las actas que llegan, el error baja 40% con 10% de actas y 50% con 20% (examen S, 360 noches, 0 llamadas equivocadas).
+La curva sale casi igual sin importar cuál se deje fuera (-1.2 a -1.5 y 9.0 a 9.5): el patrón es estable desde 2011. En la noche, partiendo de ahí, el error baja 40% con 10% de actas y 50% con 20% (examen S, 360 noches, 0 llamadas equivocadas).
 
-Está en `backend/model/lineaBase.js` (`traspasos`) y se prende al armar el punto de partida: `node scripts/armar_linea_base.js r2_2031 ... --traspaso si --componentes 5`. Solo actúa sin `--anterior`.
+## Y por qué no se usa
+En las cuatro estuvo Keiko. Se probó con tres finales sin ella que nadie había usado (`sin_keiko.py`, por departamento, examen U):
+
+| Error del mapa por departamento | Hoy | Con la curva |
+|---|---|---|
+| 1990, Vargas Llosa y Fujimori | 9.94 | **11.45** |
+| 2001, Toledo y García | 2.53 | 2.51 |
+| 2006, García y Humala | 5.31 | 2.86 |
+
+En 1990 los apristas se fueron con Fujimori aunque sacaban sus votos donde ganaba Vargas Llosa. En 600 países inventados donde el patrón no se cumple, suponerlo sube el error 12 a 14% (examen T). El patrón es, en buena parte, cómo se mueve el voto a favor o en contra del fujimorismo, y en 2031 Keiko no podría postular (artículo 112 de la Constitución: sin reelección inmediata).
+
+Quedó en `hipotesis.js`, fuera de producción, para poder repetir los exámenes.
 
 ## Límites
 - **Es inferencia ecológica.** El voto es secreto: se ve cómo cambió cada mesa, no cada persona. Los extremos (0 y 100) exageran: lo cierto es "casi todos".
