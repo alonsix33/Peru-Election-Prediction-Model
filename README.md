@@ -32,6 +32,8 @@ backend/                    API en Node (Railway)
   model/quipu.js            motor de Quipu, carrera entre dos
   model/quipuPrimera.js     primera vuelta: quiénes pasan
   model/llamada.js          decide cuándo llamar; hasta entonces, "Sin favorito claro"
+  model/cruce.js            con qué % de actas pasaría adelante, en el conteo de ONPE, quien va a ganar
+  model/completar.js        si una lectura no trae un departamento, vale lo último que se vio
   model/lineaBase.js        convierte el historial en punto de partida
   model/historico/          proyector que corrió el 7 de junio de 2026
   model/{aggregator,bayesian,montecarlo,...}.js   modelo de encuestas
