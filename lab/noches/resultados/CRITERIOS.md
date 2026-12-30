@@ -210,3 +210,77 @@ Con esa corrección, las 120 noches de 2021 del examen E se repitieron: 0 llamad
 
 **Resultado de K5:** 0 de 100 y 0 de 100. Aprobado.
 
+## Exámenes L y M: las dos noches reales de 2026, completas. Anotado antes de correrlos
+
+**Qué cambió.** Hasta ahora la segunda vuelta de 2026 se probaba con 127 cortes propios que se detuvieron de 1:02 a 5:56 a.m., y la primera vuelta con un orden de llegada prestado de la segunda. Juntando registros de otras personas se reconstruyeron las dos noches acta por acta (`lab/historico/README.md`).
+
+**L. Segunda vuelta, 7 de junio.** 932 cortes, uno cada 6 minutos. No es a ciegas: Quipu ya conocía esta elección. Sirve para ver las horas que faltaban.
+
+| Examen | Se aprueba si |
+|---|---|
+| L1 | El resultado queda dentro del margen en 95% o más de los cortes |
+| L2 | Nunca llama a Sánchez, y la llamada a Keiko se sostiene hasta el final |
+| L3 | Entre 1 y 6 a.m. el error medio no supera en más de 0.1 puntos al de la hora anterior y la hora siguiente |
+| L4 | La llamada sale con menos de 24 horas de diferencia respecto de la que se conocía |
+
+**M. Primera vuelta, 12 de abril. Este sí es a ciegas.** Quipu conoce los votos de esa elección, pero nunca vio este orden de llegada, y es el más engañoso que tenemos: ONPE publicó Lima casi al instante y las provincias con muchas horas de atraso. Con 67% de actas, Sánchez (que pasó) iba sexto en la web y López Aliaga (que no pasó), segundo. Se corre una vez, con los parámetros de hoy.
+
+| Examen | Se aprueba si |
+|---|---|
+| M1 | Nunca llama a un candidato que no pasó |
+| M2 | Las llamadas a Keiko y a Sánchez, cuando salgan, se sostienen hasta el final |
+| M3 | Desde 20% de actas nunca da menos de 5% de probabilidad de pasar a Sánchez |
+| M4 | El resultado de Sánchez, López Aliaga y Nieto queda dentro del margen en 90% o más de los cortes |
+
+**Resultado de L.** L1: 926 de 926 cortes dentro del margen (100%). L2: nunca llama a Sánchez y no se retracta. L3: 0.009 puntos de error entre 1 y 6 a.m., contra 0.036 en las horas vecinas. L4: llama 22 horas antes que en los cortes propios sin observadas, y 5 horas antes con ellas. **Aprobado.**
+
+**Resultado de M.** M1: ninguna llamada equivocada. M2: Keiko con 54.6% de actas y Sánchez con 99.7%, sin retractarse. M3: **no aprobado**, entre 20% y 30% de actas Sánchez ni siquiera figuraba. M4: López Aliaga 100% y Nieto 99.7%, pero Sánchez 73.9%, **no aprobado** por la misma causa.
+
+**Causa.** Quipu solo examinaba a los 8 candidatos con más votos en ese momento, y Sánchez iba noveno en la web: elegía a quién mirar con el mismo conteo sesgado que intenta corregir. **Cambio:** se examina a todos los candidatos, siempre, sin importar su puesto ni sus votos. No se toca nada más.
+
+La primera idea fue poner un mínimo de 1% de los votos. Se descartó antes de ver ningún resultado de N: en un caso de práctica (Sánchez con la quinta parte de sus votos en Lima, llegada real de abril) la web le daba menos de 1% hasta contar el 18% de las actas y la regla no lo miraba, aunque terminaba con 11%. Mirando a todos, Quipu le daba 7.6% cuando la web decía 0.59%.
+
+## Exámenes N, O y P. Anotados antes de correrlos
+
+M ya está vista, así que no sirve para juzgar el cambio. Se usan noches nuevas. "Abril" es el orden en que ONPE publicó el 12 de abril de 2026, trasladado zona por zona a otras elecciones, con adelantos y atrasos al azar por departamento y distrito.
+
+**N. Primera vuelta, con el cambio.** En vivo: se empieza a mirar entre 5% y 45% de actas, con un corte por punto.
+
+| Examen | Noches | Se aprueba con |
+|---|---|---|
+| N1. Llegada de abril en 2016, 2021 y 2026 (semilla 3008) | 240 | 2 o menos noches con alguna llamada equivocada (1%) |
+| N2. Llegadas difíciles, como J3 (semilla 3009) | 240 | 2 o menos (1%) |
+| N3. Elecciones inventadas, de 6 a 38 candidatos (semilla 7007) | 750 | 7 o menos (1%), y ningún tipo de llegada sobre 3% |
+| N5. Un candidato chico que se dispara: en N3, desde 10% de actas, quien termina pasando con menos de 2% en la web | | Quipu le da más votos que la web en 95% o más de esos cortes |
+| N4. En N1, desde 10% de actas | | Los dos que de verdad pasan figuran entre los examinados en 99% o más de los cortes |
+
+**O. Segunda vuelta con la llegada de abril.** Nunca se probó, y puede repetirse en 2031: Lima transmitiendo al instante y las provincias con un día de atraso.
+
+| Examen | Noches | Se aprueba con |
+|---|---|---|
+| O1. 2016, 2021 y 2026 siguiendo la guía de referencia, 6 de cada 10 con el resultado alterado (semilla 3010) | 360 | 3 o menos llamadas equivocadas (1%) |
+| O2. Las mismas | | El margen contiene el resultado en 90% o más de los cortes |
+
+**P. ¿Habría sido más preciso leer acta por acta?** Las 92,766 mesas son las mismas en las dos vueltas de 2026: votan las mismas personas. Leyendo acta por acta se sabe exactamente cuáles faltan y cómo votaron en abril. Se compara contra Quipu (por distrito) en la noche real del 7 de junio, con un método simple: aprender de las actas ya contadas cómo pasó cada voto de abril a junio, y aplicarlo a las que faltan.
+
+| Examen | Vale la pena leer acta por acta si |
+|---|---|
+| P1 | El error medio entre 10% y 95% de actas baja a la mitad o menos |
+| P2 | Y en las noches de O con resultado de 2026 (elección real, llegada de abril) también gana |
+
+## Examen Q: ¿sirve partir de una hipótesis de traspaso de votos? Anotado antes de correrlo
+
+**La idea.** Cuando el rival es nuevo, Quipu parte solo de los votos de los dos finalistas en primera vuelta. No usa a quién apoyaron los demás. Mirando las mismas mesas en las dos vueltas se estimó a dónde fue el voto de cada candidato en 2016, 2021 y 2026 (`lab/traspasos/`). La pregunta es si eso ayuda en una elección que no se ha visto.
+
+**Cómo se cataloga a un candidato nuevo.** Sin decidir a dedo quién es de derecha o de izquierda: se mira si saca sus votos donde ganó Keiko o donde ganó su rival en la última final entre izquierda y derecha (2011 para 2016 y 2021; 2021 para 2026). Eso es su **inclinación**. Con otra elección se aprende cuántos votos pasan según la inclinación, y se aplica a esta.
+
+**Tres puntos de partida** para el mismo motor, siempre sin usar la final anterior como referencia: (a) el de hoy; (b) la hipótesis de traspaso, aprendida en otra elección; (c) el de hoy, pero dejando que Quipu aprenda esa misma noche cómo se reparte el voto de primera vuelta (sus componentes principales), sin suponer nada.
+
+| Examen | Se adopta si |
+|---|---|
+| Q1. El mapa antes de contar un voto: diferencia media por distrito, quitando el nivel nacional | (b) baja el error al menos 25% en 2021 (aprendiendo de 2026) y en 2026 (aprendiendo de 2021) |
+| Q2. En noches en vivo de 2016, 2021 y 2026, llegadas de junio, abril y difíciles (semilla 3011, 360 noches), error con 10% y 20% de actas | Baja al menos 20% en 2021 y en 2026, y no sube más de 5% en 2016 |
+| Q3. Las mismas noches | No hay más llamadas equivocadas que con (a), y el margen contiene el resultado en 90% o más de los cortes |
+
+Si (b) y (c) pasan, se prefiere (c): no supone nada que pueda salir mal con candidatos nuevos.
+

@@ -8,7 +8,7 @@ import NOCHES from './noches.json';
 import Quipu, { conQuipu } from '../Quipu';
 
 /* Cuatro segundas vueltas, contadas con la aguja. Al bajar, la noche avanza.
- * 2026: los 127 cortes reales de ONPE. 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
+ * 2026: la noche completa, reconstruida acta por acta (lab/historico). 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
  * (exámenes I3 y E). La de 2011 es la prueba a ciegas: no se usó para construir nada.
  * confirma y anuncio: % de actas desde el que la página habría dicho "Falta confirmar quién gana" (80% de probabilidad, sin alerta) y "Gana".
  * noches.json: [% de actas, conteo, proyección, margen de error, hora], en puntos de diferencia a favor de Keiko. */
@@ -33,14 +33,14 @@ const ANOS = [
     cifra: '0.3 puntos', sig: 'es lo que se equivocaba Quipu, en promedio, con apenas 42% de las actas contadas. El conteo de ONPE se equivocaba por 6.1.', det: <><table className="trio"><thead><tr><th>Con 42% de las actas</th><th>Quién ganaba</th><th>Por cuánto se equivocaba</th></tr></thead><tbody><tr><th scope="row">Conteo de ONPE</th><td>Keiko, con 5.8 puntos de ventaja</td><td>6.1 puntos</td></tr><tr className="q"><th scope="row">Proyección de <Quipu /></th><td>Casi un empate, con Castillo apenas adelante</td><td>0.3 puntos</td></tr></tbody></table><p>El promedio sale de 120 noches posibles de esta elección, armadas igual que las de 2016. En las 120, <Quipu /> terminó anunciando al ganador correcto.</p></> },
   { a: '2026', rival: 'Sánchez', col: '#0f6b45', titulo: 'El año en que se adelantó', gano: 'Keiko', confirma: 92.13, anuncio: 95.69, pasos: [
     [4.52, '7 de junio, 7:33 p. m.', 'Con 4.5% de las actas contadas, en el conteo de ONPE va ganando Keiko: 53.4% de los votos contra 46.6% de Sánchez. Quipu calcula que van a quedar casi empatados.'],
-    [93.92, '8 de junio, 1:02 p. m.', 'Con 94% de las actas contadas, Sánchez pasa adelante en el conteo de ONPE. Quipu sigue viendo ganadora a Keiko: calcula que al final tendría 0.5 puntos de ventaja.'],
+    [93.92, '8 de junio, 12:58 p. m.', 'Con 94% de las actas contadas, Sánchez pasa adelante en el conteo de ONPE. Quipu sigue viendo ganadora a Keiko: calcula que al final tendría 0.5 puntos de ventaja.'],
     [95.69, '9 de junio, 7:06 a. m.', 'Con 96% de las actas contadas, Quipu ya está seguro: habría anunciado que gana Keiko. A esa hora, el conteo de ONPE todavía mostraba ganando a Sánchez.'],
     [98.26, '12 de junio, 9:38 a. m.', 'Con 98% de las actas contadas, Keiko pasa adelante en el conteo de ONPE. Quipu lo habría dicho tres días antes.'],
     [100, '28 de junio: todas las actas contadas', 'Ganó Keiko, con 0.27 puntos de ventaja: unos 50 mil votos.']],
-    cifra: '3 días antes', sig: 'que el conteo de ONPE, Quipu habría dicho que ganaba Keiko.', det: <><p>De esta elección guardamos las 127 actualizaciones de ONPE. En todas, el resultado oficial estuvo dentro del margen de error de <Quipu />.</p><p>Para adelantarse, <Quipu /> también lee las actas observadas: las que tenían algo por revisar. ONPE ya mostraba sus votos, pero todavía no los sumaba.</p></> },
+    cifra: '3 días antes', sig: 'que el conteo de ONPE, Quipu habría dicho que ganaba Keiko.', det: <><p>De esta elección tenemos la noche completa: 926 actualizaciones de ONPE. En todas, el resultado oficial estuvo dentro del margen de error de <Quipu />.</p><p>Para adelantarse, <Quipu /> también lee las actas observadas: las que tenían algo por revisar. ONPE ya mostraba sus votos, pero todavía no los sumaba.</p></> },
 ];
-/* 7 de junio de 2026, 9:42 p. m., 50.08% de actas: distritos del Perú sin un solo voto contado, los seis con más votos */
-const LUGARES = [['Callao', 66.8, 67.5], ['Ventanilla, Callao', 57.0, 57.8], ['Callería, Ucayali', 58.4, 58.8], ['Tacna', 40.5, 40.6], ['Gregorio Albarracín, Tacna', 25.2, 25.4], ['Tumbes', 62.4, 63.0]];
+/* 7 de junio de 2026, 9:42 p. m., 51.2% de actas: distritos del Perú sin un solo voto contado, los seis con más votos (lab/noches/completa.js ceros) */
+const LUGARES = [['Pariñas, Piura', 52.0, 50.4], ['Virú, La Libertad', 46.1, 45.5], ['San Antonio, Huarochirí', 47.4, 46.9], ['Pangoa, Junín', 43.1, 39.4], ['Pichanaqui, Junín', 44.7, 42.8], ['Sechura, Piura', 59.7, 52.5]];
 
 function Mil() {
   const F = 20, D = 7, MEDIO = [489, 490], en = i => [(Math.floor(i / F) + 0.5) * D, (i % F + 0.5) * D]; let pierde = '', gana = '', n = 0;
@@ -86,7 +86,7 @@ export default function Pruebas() {
         <h3>Cuándo se equivoca en primera vuelta</h3><p>Falló {veces(PRACTICAS.primera.fallas)} de {num(PRACTICAS.primera.noches, 0)}. Lo más difícil es un candidato con toda su fuerza en lugares que se cuentan al final: casi no aparece durante la noche y sube de golpe. Por eso ahí <Quipu /> se toma más tiempo para decir quién pasa.</p>
         <h3>¿Se cumple la probabilidad que muestra?</h3><p>Sí, y suele quedarse corta. Cuando <Quipu /> le daba a alguien entre {PRACTICAS.probabilidad.de}% y {PRACTICAS.probabilidad.a}% de probabilidad de ganar, terminó ganando {PRACTICAS.probabilidad.gano} de cada 100 veces.</p></section>
       <section className="cap"><h2>Cómo lo hace</h2><ol className="como"><li><b>Mira cada distrito por separado.</b> El promedio del país no sirve cuando faltan lugares enteros.</li><li><b>Lo compara con cómo votó ese distrito en la elección anterior.</b> Así sabe cuánto cambió y calcula los votos que faltan.</li><li><b>Dice qué tan seguro está.</b> Solo nombra a un ganador cuando está casi totalmente seguro: más de 99 de cada 100.</li></ol>
-        <div className="hito"><p className="cifra">1,269</p><p className="sig">distritos no tenían ni un voto contado el 7 de junio de 2026, a las 9:42 p. m.</p><p><Quipu /> ya calculaba cómo iban a votar. En la mitad de esos distritos quedó a menos de 2 puntos del resultado, y en casi 9 de cada 10, a menos de 5. Estos son los seis más grandes:</p>
+        <div className="hito"><p className="cifra">1,168</p><p className="sig">distritos no tenían ni un voto contado el 7 de junio de 2026, a las 9:42 p. m.</p><p><Quipu /> ya calculaba cómo iban a votar. En la mitad de esos distritos quedó a menos de 2 puntos del resultado, y en casi 9 de cada 10, a menos de 5. Estos son los seis más grandes:</p>
           <table className="dist"><thead><tr><th>% de votos para Keiko</th><th><Quipu /> calculó</th><th>Terminó en</th></tr></thead><tbody>{LUGARES.map(([n, q, f]) => <tr key={n}><th scope="row">{n}</th><td className="q">{num(q)}%</td><td>{num(f)}%</td></tr>)}</tbody></table></div></section>
       <section className="cap"><h2>Lo que todavía falta</h2><p>Todo esto lo calculamos después de cada elección. <Quipu /> todavía no ha trabajado en vivo: eso llega con la próxima.</p><p>Y si vuelven a quedar casi empatados, va a esperar casi hasta el final para decir quién gana. Preferimos demorar antes que equivocarnos.</p><a className="final" href="#">Ir a los resultados</a></section>
       <footer>Votos oficiales de ONPE y JNE. Página independiente, hecha por Alonso Ternero con Claude.</footer></>

@@ -6,13 +6,19 @@ const H = 230, PISO = H - 26;
 /** Ancho real disponible, para que los textos del gráfico no se deformen. */
 function useAncho() { const r = useRef(null), [w, poner] = useState(340); useLayoutEffect(() => { const o = new ResizeObserver(([x]) => poner(Math.round(Math.min(560, Math.max(260, x.contentRect.width))))); o.observe(r.current); return () => o.disconnect(); }, []); return [r, w]; }
 
+/** Cómo iba en cualquier % de actas, aunque caiga entre dos cortes: así el recorrido avanza parejo y no a saltos. */
+function enPunto(E, p) {
+  let j = E.findIndex(s => s.p >= p); if (j < 0) j = E.length - 1; if (j === 0 || E[j].p === p) return E[j];
+  const a = E[j - 1], b = E[j], w = (p - a.p) / (b.p - a.p), m = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x + (y - x) * w : y), une = (x, y) => Object.fromEntries(Object.keys(y).map(k => [k, m(x[k], y[k])]));
+  return { ...une(a, b), p, t: a.t && b.t ? new Date(+new Date(a.t) + (new Date(b.t) - new Date(a.t)) * w).toISOString() : b.t, ...(b.de ? { de: Object.fromEntries(Object.keys(b.de).map(k => [k, a.de[k] ? une(a.de[k], b.de[k]) : b.de[k]])) } : {}) };
+}
 /** Conteo contra proyección. El dedo recorre la noche; la lectura queda arriba, donde el dedo no la tapa. */
 export default function Evolucion({ e }) {
   const [caja, W] = useAncho(), [cur, mover] = useState(null), [elegido, elegir] = useState(null), tocando = useRef(false), ultimo = e.hist.length ? e.hist[e.hist.length - 1].p : 0;
   useEffect(() => mover(null), [ultimo, e.hist.length]);   // si llega un dato nuevo se suelta lo elegido y se muestra ese
   const L4 = e.v === 1 ? e.cands.slice(0, 4) : [], foco = e.v === 1 ? (L4.find(c => c.codigo === elegido) || (!e.listos && L4.find(c => !c.firme)) || L4[1] || L4[0]).codigo : null;
   const E = e.v === 1 ? e.hist.filter(h => h.de[foco]) : e.hist; if (E.length < 3) return <div ref={caja}><p className="pie">El recorrido aparece aquí con las próximas actualizaciones.</p></div>;
-  const c = cur == null ? E.length - 1 : Math.min(cur, E.length - 1), q = E[c], I = e.v === 2 ? 2 : 36, D = e.v === 2 ? 66 : 92, a = E[0].p, b = Math.max(E[E.length - 1].p, a + 0.01);
+  const I = e.v === 2 ? 2 : 36, D = e.v === 2 ? 66 : 92, a = E[0].p, b = Math.max(E[E.length - 1].p, a + 0.01), c = cur == null ? b : Math.min(b, Math.max(a, cur)), q = cur == null ? E[E.length - 1] : enPunto(E, c);   // cur: % de actas que se está mirando
   const x = p => I + (p - a) / (b - a) * (W - I - D), linea = (f, S = E) => S.map((s, j) => `${j ? 'L' : 'M'}${x(s.p).toFixed(1)} ${f(s).toFixed(1)}`).join(''), area = (ar, ab) => `${linea(ar)}${[...E].reverse().map(s => `L${x(s.p).toFixed(1)} ${ab(s).toFixed(1)}`).join('')}Z`;   // del primer dato hasta ahora: siempre llena el ancho
   const marca = (yc, yp) => <><path d={`M${x(q.p)} 4V${PISO}`} className="cur" /><circle cx={x(q.p)} cy={yc} r="5" className="p-cont" /><circle cx={x(q.p)} cy={yp} r="6" className="p-proy" /></>;
   let dibujo, lee;
@@ -28,14 +34,13 @@ export default function Evolucion({ e }) {
     dibujo = <>{G.map(m => <g key={m}><path d={`M${I} ${Y(m)}H${W - D}`} className="gu" /><text x="0" y={Y(m) + 4} className="ej su">{num(m, 0)}%</text></g>)}<path d={area(s => Y(de(s, foco).hi), s => Y(de(s, foco).lo))} className="banda" />{K.filter(k => k !== foco).map(k => <path key={k} d={linea(s => Y(de(s, k).proy), E.filter(s => de(s, k)))} className="l-otro" />)}<path d={linea(s => Y(de(s, foco).crudo))} className="l-cont" /><path d={linea(s => Y(de(s, foco).proy))} className="l-proy" />{marca(Y(g.crudo), Y(g.proy))}{fin.map(z => <text key={z.k} x={W - D + 10} y={z.y + 4} className={`ej${z.k === foco ? ' on' : ''}`}>{e.corto(z.k)}</text>)}</>;
     lee = <><div className="chips" role="group" aria-label="Candidato">{L4.map(s => <button type="button" key={s.codigo} aria-pressed={s.codigo === foco} onClick={() => elegir(s.codigo)}>{s.corto}</button>)}</div><dl className="lee"><div className="cont"><dt>Conteo de ONPE</dt><dd>{pct(g.crudo)}<small>de los votos para {e.corto(foco)}</small></dd></div><div className="proy"><dt>Proyección</dt><dd>{pct(g.proy)}<small>de los votos para {e.corto(foco)}</small></dd></div></dl></>;
   }
-  const cerca = p => { let m = 0; E.forEach((s, i) => { if (Math.abs(s.p - p) < Math.abs(E[m].p - p)) m = i; }); mover(m); }, dedo = ev => { const r = ev.currentTarget.getBoundingClientRect(); cerca(a + ((ev.clientX - r.left) / r.width * W - I) / (W - I - D) * (b - a)); };
+  const dedo = ev => { const r = ev.currentTarget.getBoundingClientRect(); mover(Math.min(b, Math.max(a, a + ((ev.clientX - r.left) / r.width * W - I) / (W - I - D) * (b - a)))); };
   return (
     <div className="evo" ref={caja}>{lee}
       <svg className="toca" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Conteo y proyección desde ${actas(a)} hasta ${actas(b)} de actas`} onPointerDown={ev => { tocando.current = true; dedo(ev); }} onPointerMove={ev => { if (tocando.current || ev.pointerType === 'mouse') dedo(ev); }} onPointerUp={() => { tocando.current = false; }} onPointerCancel={() => { tocando.current = false; }} onPointerLeave={() => { tocando.current = false; }}>
         {dibujo}<text x={I} y={H - 6} className="ej">{actas(a)} de actas</text><text x={W - D} y={H - 6} className="ej" textAnchor="end">{actas(b)}{W - I - D < 210 ? '' : ' de actas'}</text></svg>
-      <input type="range" min="0" max={E.length - 1} step="1" value={c} onChange={ev => mover(+ev.target.value)} style={{ width: W - I - D + 16, marginLeft: I - 8 }} aria-label="Recorrer la noche" aria-valuetext={`${actas(q.p)} de actas`} />
+      <input type="range" min={a} max={b} step="any" value={c} onKeyDown={ev => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[ev.key]; if (d) { ev.preventDefault(); mover(Math.min(b, Math.max(a, c + d))); } }} onChange={ev => mover(+ev.target.value)} style={{ width: W - I - D + 16, marginLeft: I - 8 }} aria-label="Recorrer la noche" aria-valuetext={`${actas(q.p)} de actas`} />
       <p className="pie">{cur == null ? 'La franja azul es el margen de error. Pasa el dedo por el gráfico para ver cómo iba en otro momento.' : <>Estás viendo <b>{actas(q.p)} de actas</b>{q.t ? `, ${cuando(q.t)}` : ''}</>}</p>
-      {e.v === 1 && !e.enVivo && e.fin && <p className="pie">Los votos son los reales. El orden en que llegaron las actas no se guardó: usamos el de la segunda vuelta.</p>}
     </div>
   );
 }

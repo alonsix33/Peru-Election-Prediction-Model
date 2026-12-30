@@ -5,16 +5,16 @@
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
 const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { ELECCIONES, eleccion } = require('../config/elecciones'), { decidir } = require('../model/llamada'), lectura = require('./lectura'), lugares = require('./lugares');
-const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO_FINAL = 0.2;   // desde 93% basta un corte cada 0.2 puntos para reconstruir el historial
+const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO = 0.2;   // basta un corte cada 0.2 puntos de actas: con 36 candidatos, reconstruir la noche tras un reinicio toma unos 0.3 s por corte
 const MOSTRAR = 6, FRESCO = 10e3;                                                          // candidatos en la tabla de primera vuelta; ms que se reutiliza una respuesta
 const PALETA = ['#ea6a14', '#0f6b45', '#7b3fa0', '#0e7c86'];                                // para candidatos sin color en la configuración
 // La página redondea una sola vez, al mostrar. Aquí se mandan decimales de sobra: con 3, un 50.1349 salía 50.14.
 const S = new Map(), red = (x, d = 5) => Math.round(x * 10 ** d) / 10 ** d, leerJson = f => JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
 
-/** Uno por % de actas distinto, más espaciados al final, y siempre el más reciente. */
+/** Uno cada 0.2 puntos de actas, y siempre el más reciente. */
 function elegir(filas) {
   const visto = new Set(), out = [];
-  filas.forEach((f, i) => { const p = parseFloat(f.pct_actas), k = p >= 93 ? 'f' + Math.round(p / PASO_FINAL) : 'p' + p; if (i === filas.length - 1 || !visto.has(k)) { visto.add(k); out.push(f); } });
+  filas.forEach((f, i) => { const p = parseFloat(f.pct_actas), k = Math.round(p / PASO); if (i === filas.length - 1 || !visto.has(k)) { visto.add(k); out.push(f); } });
   return out;
 }
 /** Corte guardado → formato de carrera entre dos (A contra B). */
@@ -44,8 +44,8 @@ async function avanzar(db, e) {
   }
   return s;
 }
-/** Una fila del recorrido de primera vuelta. La usa también scripts/generar_historia_quipu.js */
-const filaPrimera = (p, z) => ({ pct_actas: p, candidatos: z.candidatos.slice(0, MOSTRAR + 1).map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), lo: red(x.lo), hi: red(x.hi), p_pasa: red(x.p_pasa) })), pasan: z.pasan });
+/** Una fila del recorrido de primera vuelta, con todos los candidatos: quien hoy es chico puede estar mañana en la pelea. La usa también scripts/generar_historia_quipu.js */
+const filaPrimera = (p, z) => ({ pct_actas: p, candidatos: z.candidatos.map(x => ({ codigo: x.codigo, crudo: red(x.crudo), proy: red(x.m), lo: red(x.lo), hi: red(x.hi), p_pasa: red(x.p_pasa) })), pasan: z.pasan });
 const crudoDe = c => { let a = 0, b = 0; const L = c.dept_breakdown.length ? c.dept_breakdown : c.district_breakdown; for (const x of [...L, ...c.pais_breakdown]) { a += x.a; b += x.b; } return a + b ? 100 * a / (a + b) : 50; };
 
 /**
@@ -114,6 +114,7 @@ function armar(e, { h, corte, pct, z, esperados, termino, llamada, extra = {} })
     base.lectura = lectura.primera({ firmes: candidatos.filter(c => c.firme), pelea, casi, empate, pronto, termino }); q = { pronto }; base.segundo_vs_tercero = d || null;
   }
   candidatos.forEach(c => { nombres[c.codigo] = { corto: c.corto, color: c.color }; });
+  if (e.tipo === 'primera') { const ve = new Set(candidatos.map(c => c.codigo)); h = h.map(f => ({ ...f, candidatos: f.candidatos.filter(c => ve.has(c.codigo)) })); }   // a la página, el recorrido completo de los que se muestran
   return { ...base, ...q, llamable: termino || firmes.length === (e.tipo === 'primera' ? 2 : 1), motivo: termino || !u ? '' : u.alerta || '', candidatos, resto, regiones: R, nombres, history: h };
 }
 /** Las elecciones del mismo año que ya se pueden ver, para pasar de una vuelta a la otra. */

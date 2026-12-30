@@ -48,7 +48,8 @@ function armarSegunda(q) {
   const zona = new Map(), suma = (M, A, B, pre) => { for (const f of M.values()) for (const k of [f.ubigeo.slice(0, 4), f.ubigeo.slice(0, 2), esPais(f.ubigeo) ? '9' : 'P']) { const z = zona.get(pre + k) || [0, 0]; z[0] += f[A]; z[1] += f[A] + f[B]; zona.set(pre + k, z); } };
   suma(P, a, b, 'r'); if (Q) suma(Q, a_ant, b_ant, 'q');
   const cercano = (pre, u) => { for (const k of [u.slice(0, 4), u.slice(0, 2), esPais(u) ? '9' : 'P']) { const z = zona.get(pre + k); if (z && z[1] > 0) return 100 * z[0] / z[1]; } return 50; };
-  const distritos = [], paises = [];
+  // A dónde van los votos de quienes no pasaron se aprende esa noche, sobre el mapa de toda la primera vuelta (examen Q)
+  const distritos = [], paises = [], cols = q.componentes ? componentes(P, q.componentes) : [];
   for (const f of P.values()) {
     const u = f.ubigeo, g = Q && Q.get(u), hay = g && val2(g) > 0, r1 = f[a] + f[b] > 0 ? bilateral(f, a, b) : cercano('r', u);
     const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : 50 + 0.75 * (r1 - 50);
@@ -58,9 +59,17 @@ function armarSegunda(q) {
     }
     if (!REGION[u.slice(0, 2)]) throw new Error('Departamento desconocido: ' + u);
     const v = f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.peru : f.validos > 0 ? f.validos * VALIDOS_1A_2A : hay ? val2(g) : 0;
-    distritos.push({ u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 });
+    const d = { u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 };
+    if (cols.length) d.x = [d.ref - 50, d.r1 - 50, d.kf - 15, d.rsp - 15, r3(Math.log(Math.max(v, 1)) - 8), ...cols.map(z => (f.validos > 0 ? r3(z(f)) : 0))]; distritos.push(d);
   }
-  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, distritos, paises };
+  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
+}
+/** Geografía política: los componentes principales del voto por partido. Cada uno es una función de una fila, con varianza 1. */
+function componentes(P, nc) {
+  const T = [...P.values()].filter(f => !esPais(f.ubigeo) && f.validos > 0), W = T.reduce((s, f) => s + f.validos, 0), parts = P.partidos.filter(x => T.reduce((s, f) => s + f[x], 0) > 0.01 * W);
+  const vec = f => parts.map(x => 100 * f[x] / f.validos), mu = parts.map((x) => 100 * T.reduce((s, f) => s + f[x], 0) / W), K = parts.map(() => parts.map(() => 0));
+  for (const f of T) { const v = vec(f).map((x, i) => x - mu[i]); for (let i = 0; i < v.length; i++) for (let j = 0; j < v.length; j++) K[i][j] += f.validos / W * v[i] * v[j]; }
+  return propios(K).slice(0, nc).map(e => f => { let s = 0; vec(f).forEach((x, i) => { s += (x - mu[i]) * e.v[i]; }); return s / Math.sqrt(e.l); });
 }
 /**
  * Línea base de una PRIMERA vuelta. Nadie sabe a quién heredará cada candidato nuevo, así que no se asigna a mano:
@@ -71,13 +80,7 @@ function armarSegunda(q) {
 function armarPrimera(q) {
   const P = q.anterior ? leer(q.anterior) : null, S = q.segunda ? leer(q.segunda) : null, C = leer(q.catalogo || q.anterior), nc = P ? q.componentes || 5 : 0;
   const filas = [...C.values()].filter(f => !esPais(f.ubigeo)), hist = u => (P && P.get(u) && P.get(u).validos > 0 ? P.get(u) : null);
-  let cols = [];
-  if (P) {
-    const T = [...P.values()].filter(f => !esPais(f.ubigeo) && f.validos > 0), W = T.reduce((s, f) => s + f.validos, 0), parts = P.partidos.filter(x => T.reduce((s, f) => s + f[x], 0) > 0.01 * W);
-    const vec = f => parts.map(x => 100 * f[x] / f.validos), mu = parts.map((x) => 100 * T.reduce((s, f) => s + f[x], 0) / W), K = parts.map(() => parts.map(() => 0));
-    for (const f of T) { const v = vec(f).map((x, i) => x - mu[i]); for (let i = 0; i < v.length; i++) for (let j = 0; j < v.length; j++) K[i][j] += f.validos / W * v[i] * v[j]; }
-    const E = propios(K).slice(0, nc); cols = E.map(e => f => { let s = 0; vec(f).forEach((x, i) => { s += (x - mu[i]) * e.v[i]; }); return s / Math.sqrt(e.l); });
-  }
+  const cols = P ? componentes(P, nc) : [];
   // Un distrito nuevo toma el promedio de su provincia
   const media = (u, g) => { for (const k of [4, 2]) { const L = [...P.values()].filter(f => f.ubigeo.slice(0, k) === u.slice(0, k) && f.validos > 0 && !esPais(f.ubigeo)); if (L.length) { const W = L.reduce((s, f) => s + f.validos, 0); return L.reduce((s, f) => s + f.validos * g(f), 0) / W; } } return 0; };
   const seg = u => { const g = S && S.get(u), o = S && S.partidos.find(x => x !== q.a_seg), n = g ? g[q.a_seg] + g[o] : 0; return n > 0 ? (100 * g[q.a_seg] / n - 50) / 18 : null; };

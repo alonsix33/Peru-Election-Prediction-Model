@@ -30,6 +30,7 @@ function alterar(z, r) {
 }
 /**
  * Tipos de llegada. APRENDER son los que ve el calibrador; CIEGOS se guardan para juzgarlo y no se usan para nada más.
+ *   abril       como se publicó el 12 de abril de 2026: Lima al instante, provincias con un día de atraso (con variaciones al azar)
  *   sesgada     entra antes cierto tipo de distrito: mezcla al azar de tamaño, voto anterior y departamento
  *   provincias  bloques completos de provincias, en orden al azar          (ciego)
  *   bastion     las mesas más favorables a un candidato entran antes       (ciego)
@@ -43,6 +44,7 @@ function llegada(tipo, z, r, A, B) {
   for (let i = 0; i < X.n; i++) {
     const u = X.u[i], d = u.slice(0, 2), n = A[i] + B[i], s = n ? 100 * A[i] / n - 50 : 0; if (u[0] === '9') { p[i] = e0 + por(u, () => r.entre(0, 0.6)) + 0.2 * r.u(); continue; }
     if (tipo === 'sesgada') p[i] = z.real[i] + f * (w[0] * z.tam[i] + w[1] * z.voto[i] + w[2] * por('d' + d, () => r.n())) / nw + 0.05 * r.n();
+    else if (tipo === 'abril') p[i] = (z.abril = z.abril || W.ordenReal(X, '12a'))[i] + f * 0.4 * por('d' + d, () => r.n()) + f * 0.15 * por('q' + u, () => r.n()) + 0.05 * r.n();
     else if (tipo === 'provincias') p[i] = por('p' + u.slice(0, 4), () => r.u()) + f * 0.3 * r.u();
     else if (tipo === 'bastion') p[i] = z.real[i] - sg * f * s / 40 + 0.05 * r.n();
     else if (tipo === 'capitales') p[i] = z.real[i] + (u.slice(2, 4) === '01' ? 0 : f) + 0.05 * r.n();
