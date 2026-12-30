@@ -17,15 +17,11 @@ function conTraspaso(y, base) {
   const t = Object.fromEntries(P.partidos.map(c => [c, c === e.a ? 1 : c === e.b ? 0 : tot[c] ? 1 / (1 + Math.exp(-(al + be * (inc[c] / tot[c] - mw / w)))) : 0.5])), ref = (u, r) => { const f = P.get(u); if (!f || !f.validos) return r; let a = 0, n = 0; for (const c of P.partidos) { a += f[c] * t[c]; n += f[c]; } return n ? 100 * a / n : r; };
   return { ...base, distritos: base.distritos.map(d => { const r = ref(d.u, d.ref); return { ...d, ref: r, ...(d.x ? { x: [r - 50, ...d.x.slice(1)] } : {}) }; }), paises: base.paises.map(d => ({ ...d, ref: ref(d.u, d.ref) })) };
 }
-/** Lo mismo con lo aprendido de todas las demás elecciones. Cercanía: si un candidato saca sus votos donde es fuerte A o donde es fuerte B, en esa misma primera vuelta. */
-function conJuntas(y, base) {
-  const e = ELE[y], P = LB.leer('r1_' + y), [al, be] = JSON.parse(fs.readFileSync(path.join(__dirname, 'juntas.json'))).curvas.propia[y], F = [...P.values()].filter(f => f.ubigeo[0] !== '9').map(f => ({ f, w: P.partidos.reduce((s, c) => s + f[c], 0) })).filter(x => x.w > 0), W = F.reduce((s, x) => s + x.w, 0); for (const x of F) x.d = 100 * (x.f[e.a] - x.f[e.b]) / x.w; const m = F.reduce((s, x) => s + x.w * x.d, 0) / W, sd = Math.sqrt(F.reduce((s, x) => s + x.w * (x.d - m) ** 2, 0) / W);
-  const t = Object.fromEntries(P.partidos.map(c => { let v = 0, s = 0; for (const x of F) { v += x.f[c]; s += x.f[c] * (x.d - m) / sd; } return [c, c === e.a ? 1 : c === e.b ? 0 : v ? 1 / (1 + Math.exp(-(al + be * s / v))) : 0.5]; })), ref = (u, r) => { const f = P.get(u); let a = 0, n = 0; if (f) for (const c of P.partidos) { a += f[c] * t[c]; n += f[c]; } return n ? 100 * a / n : r; };
-  return { ...base, distritos: base.distritos.map(d => { const r = ref(d.u, d.ref); return { ...d, ref: r, ...(d.x ? { x: [r - 50, ...d.x.slice(1)] } : {}) }; }), paises: base.paises.map(d => ({ ...d, ref: ref(d.u, d.ref) })) };
-}
+/** Lo mismo con lo aprendido de todas las demás elecciones: la opción `traspaso` de lineaBase.js, con la curva que no vio a esta. */
+const curvaSin = y => JSON.parse(fs.readFileSync(path.join(__dirname, 'juntas.json'))).curvas.propia[y];
 const listo = new Set();
 function mundo(y, v) {
-  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'aprende' || v === 'ambas' || v === 'todo' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); if (v === 'juntas' || v === 'todo') base = conJuntas(y, base);
+  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'juntas' || v === 'todo' ? { traspaso: curvaSin(y) } : {}), ...(v === 'aprende' || v === 'ambas' || v === 'todo' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); 
   E.registrar(n, { X, arm: W.armador(X, e.a, e.b), real: W.ordenReal(X), base }); listo.add(n); return n;
 }
 if (process.send) process.on('message', L => { if (E) return; E = require('../noches/examen'); for (const [y, v, s] of L) { const x = E.noche(mundo(y, v), s, {}, QS, { tipos: TIPOS }); process.send({ y, v, s, tipo: x.tipo, alt: x.alt, T: x.T, out: x.out.map(o => o.map(z => +z.toFixed(4))) }); } process.send('fin'); });
@@ -35,4 +31,4 @@ else if (process.argv[2] === 'medir') {
   const llama = x => { const d = decidir(x.out.map(([q, , e, ic, , , , ok]) => ({ t: 0, p: 100 * q, prob: cdf((x.T + e - 50) / (ic / 1.96)), alerta: ok ? '' : 'x' }))); return d.estado === 'llamada' ? { q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) } : null; };
   for (const y of [...Object.keys(ELE), 'todas']) { console.log(`\n${y}\n              error 4%   10%   20%   40%   70% | margen al 10%  20% | dentro | equivocadas | actas al llamar (mediana)`); for (const v of VAR) { const L = S.filter(x => x.v === v && (y === 'todas' || x.y === y)), C = L.map(llama), D = L.flatMap(x => x.out.filter(o => o[0] < 1)), q = C.map(c => (c ? c.q : 1)).sort((a, b) => a - b); console.log(v.padEnd(12), [.04, .1, .2, .4, .7].map(p => me(L.map(x => Math.abs(en(x, p)[2]))).toFixed(2).padStart(6)).join(''), '|', [.1, .2].map(p => '±' + me(L.map(x => en(x, p)[3])).toFixed(1)).join('  '), '|', (100 * me(D.map(o => +(Math.abs(o[2]) < o[3])))).toFixed(1) + '%', '|', `${C.filter(c => c && c.mal).length} de ${L.length}`, '|', (100 * q[q.length >> 1]).toFixed(0) + '%'); } }
 }
-module.exports = { conTraspaso, conJuntas, ELE };
+module.exports = { conTraspaso, ELE };

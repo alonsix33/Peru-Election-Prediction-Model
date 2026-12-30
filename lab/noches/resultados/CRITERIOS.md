@@ -325,3 +325,19 @@ Q usó tres elecciones, todas con Keiko. Antes de decidir sobre (c) se prueba en
 | S3. Llamadas equivocadas | 3 o menos de 360 (1%), y no más que con el de hoy |
 | S4. El margen contiene el resultado | En 95% o más de los cortes |
 
+**Resultado de R.** 600 noches con cada versión. R1: el error baja 22% con 10% y con 20% de actas, **aprobado**. R2: **no aprobado**: 2 llamadas equivocadas contra 1 sin (c); están bajo el 1%, pero se pidió que no fueran más. Las dos terminaron con 0.20 y 0.06 puntos de diferencia. R3: 99.1%, **aprobado**. (c) sola no se adopta.
+
+**Resultado de S. Aprobado.** S1: el error baja 40% con 10% de actas (1.39 a 0.84) y 50% con 20% (1.04 a 0.52). S2: baja en las tres (2016: 0.91 a 0.71 y 0.51 a 0.40; 2021: 1.32 a 1.16 y 0.85 a 0.77; 2026: 1.95 a 0.65 y 1.76 a 0.39). S3: 0 de 360, igual que hoy. S4: 99.7%.
+
+**Por qué se le cree más que a Q.** La curva sale casi igual sin importar qué elección se deje fuera (-1.2 a -1.5 y 9.0 a 9.5). En Q, con una sola elección, cambiaba mucho.
+
+## Examen T: ¿y si el patrón no se cumple? Anotado antes de correrlo
+
+S usó elecciones peruanas con Keiko. Aquí, países inventados con al menos un rival nuevo, donde el traspaso no sigue la curva aprendida. Lo que se cuida es que una hipótesis falsa no haga llamar mal.
+
+| Examen (600 noches, semilla 7012) | Se recomienda para 2031 si |
+|---|---|
+| T1. Llamadas equivocadas | 6 o menos (1%, el mismo límite del examen F) |
+| T2. Error con 10% y con 20% de actas | No es mayor que el de hoy en ninguno de los dos |
+| T3. El margen contiene el resultado | En 95% o más de los cortes |
+

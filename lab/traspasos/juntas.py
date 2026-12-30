@@ -28,4 +28,5 @@ for y, d in D.items():
         L = [D[z] for z in D if z != y and k in D[z]['inc']]; _, a, b = curva(L, k); curvas.setdefault(k, {})[y] = [round(float(a), 3), round(float(b), 3)]; o[f'juntando las otras {len(L)}, {k}'] = err(d, mapa(d, 1 / (1 + np.exp(-(a + b * d['inc'][k])))))
     o['mitad y mitad entre los que quedaron fuera'] = err(d, mapa(d, np.full(len(d['C']), .5))); o['el traspaso real (tope)'] = err(d, mapa(d, d['tau'])); sale[y] = o; print(f'\n{y}'); [print(f'   {k:44s} {v[0]:5.2f}  ({v[1]:+.1f})') for k, v in o.items()]
 _, a, b = curva(list(D.values()), 'propia'); curvas['propia']['todas'] = [round(float(a), 3), round(float(b), 3)]; print('\ncurva con las cuatro, para la próxima elección:', curvas['propia']['todas'])
-json.dump({'mapa': sale, 'curvas': curvas}, open(A + '/juntas.json', 'w'), ensure_ascii=False)
+cand = {y: [{'codigo': d['C'][i], 'cercania': round(float(d['inc']['propia'][i]), 3), 'a_keiko': round(float(d['tau'][i]), 3), 'votos': int(d['tot'][i])} for i in np.argsort(-d['tot'])[:14] if i not in (d['ia'], d['ib'])] for y, d in D.items()}
+json.dump({'mapa': sale, 'curvas': curvas, 'candidatos': cand}, open(A + '/juntas.json', 'w'), ensure_ascii=False)
