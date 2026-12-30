@@ -369,3 +369,7 @@ R la dejó fuera por una sola noche (2 contra 1 en 600). Se repite con más noch
 | V3. 360 noches de 2016, 2021 y 2026 (semilla 3013) | 3 o menos llamadas equivocadas, y con 20% de actas el error no sube en ninguna de las tres |
 | V4. Todas | El margen contiene el resultado en 95% o más de los cortes |
 
+**Resultado de V. Aprobado en los cuatro.** V1: 0 de 1,500 llamadas equivocadas, igual que hoy. V2: el error baja 27% con 10% de actas (1.72 a 1.25) y 24% con 20% (1.28 a 0.97). V3: 0 de 360, y con 20% de actas el error baja en las tres: 2016 de 0.64 a 0.58, 2021 de 1.16 a 0.81 y 2026 de 2.25 a 1.20. V4: 99.3% y 99.5%.
+
+**Se adopta:** al armar el punto de partida de una segunda vuelta sin final anterior, `scripts/armar_linea_base.js` suma los 5 componentes principales de la primera vuelta. Los exámenes anteriores se corrieron sin ellos.
+

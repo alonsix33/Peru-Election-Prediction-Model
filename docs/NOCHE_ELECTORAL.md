@@ -69,7 +69,7 @@ node scripts/armar_linea_base.js r2_2031 --primera r1_2031 --a CODIGO_A --b CODI
 ```
 `a_ant` y `b_ant` son los de 2026 (8 Keiko, 10 Sánchez). 
 
-**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte solo de la primera vuelta y empieza con más duda. Usar una final con otro rival hace que el margen falle más y que se equivoque más seguido. Pasó en los tres años probados: 2016 con 2011, 2021 con 2016 y 2026 con 2016 suman 19 llamadas equivocadas en 1,120 noches; sin referencia fue 1 en 840.
+**Si alguno de los dos no se parece, genera la línea base sin `--anterior`**: parte de la primera vuelta, empieza con más duda, y esa noche aprende a dónde se van los votos de los que quedaron fuera. En 2031 lo más probable es este caso: Keiko no podría postular (sin reelección inmediata, artículo 112 de la Constitución). Usar una final con otro rival hace que el margen falle más y que se equivoque más seguido. Pasó en los tres años probados: 2016 con 2011, 2021 con 2016 y 2026 con 2016 suman 19 llamadas equivocadas en 1,120 noches; sin referencia fue 1 en 840.
 
 El programa imprime un **parecido** entre esa final y la primera vuelta (de -1 a 1) para ayudar a decidir. 2026 con 2021 da 0.95. Con otro rival dio -0.27, 0.23 y 0.39. Es una ayuda y no una regla: en elecciones inventadas también sale bajo en 13% de los casos en que la referencia sí servía. Ante la duda, sin `--anterior`.
 

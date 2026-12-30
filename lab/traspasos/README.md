@@ -9,7 +9,7 @@ Entre la primera y la segunda vuelta de un mismo año las mesas son las mismas: 
 | `juntas.py` | Lo mismo aprendiendo de todas las elecciones menos una, y probando en esa → `juntas.json` |
 | `hipotesis.js` | La hipótesis aplicada a una línea base. Descartada: solo la usan los exámenes |
 | `sin_keiko.py` | ¿Y en finales sin Keiko? 1990, 2001 y 2006 → `sin_keiko.json` |
-| `noches.js` | ¿Mejora la proyección cuando el rival es nuevo? (exámenes Q y S) |
+| `noches.js` | ¿Mejora la proyección cuando el rival es nuevo? (exámenes Q, S y V) |
 
 `mesas_<año>.csv.gz`: `mesa, ubigeo, keiko_1a, rival_1a, esperado_2a, keiko_2a, votos_2a` (porcentajes; `esperado_2a` es lo que habría sacado Keiko si esa mesa se movía como el resto de su departamento).
 
@@ -49,6 +49,8 @@ En las cuatro estuvo Keiko. Se probó con tres finales sin ella que nadie había
 En 1990 los apristas se fueron con Fujimori aunque sacaban sus votos donde ganaba Vargas Llosa. En 600 países inventados donde el patrón no se cumple, suponerlo sube el error 12 a 14% (examen T). El patrón es, en buena parte, cómo se mueve el voto a favor o en contra del fujimorismo, y en 2031 Keiko no podría postular (artículo 112 de la Constitución: sin reelección inmediata).
 
 Quedó en `hipotesis.js`, fuera de producción, para poder repetir los exámenes.
+
+**Lo que sí se adoptó** (examen V) es no suponer nada: Quipu mira toda la primera vuelta y aprende esa noche a dónde se van los votos. Baja el error 24% con 20% de actas en 1,500 países inventados, y mejora en 2016, 2021 y 2026 por separado.
 
 ## Límites
 - **Es inferencia ecológica.** El voto es secreto: se ve cómo cambió cada mesa, no cada persona. Los extremos (0 y 100) exageran: lo cierto es "casi todos".

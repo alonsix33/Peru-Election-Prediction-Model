@@ -147,6 +147,18 @@ En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empa
 - En el examen, 6 de cada 10 noches tienen el resultado alterado al azar, y el orden de llegada va de lo normal a lo absurdo. Las semillas del examen no se usaron para ajustar.
 - El modelo se ajustó con 2026 y algo de 2021. Al sumar 2016 y 2021 cambió un solo supuesto general: cuánto puede moverse el voto del exterior entre elecciones (de ±4 a ±10 puntos, y de ±4 a ±8 entre países).
 
+### Cuando el rival es nuevo
+Sin una final parecida como referencia, Quipu partía solo de los votos de los dos finalistas. Ahora mira toda la primera vuelta (sus componentes principales) y **aprende esa noche a dónde se van los votos de los que quedaron fuera**, sin suponer nada:
+
+| Examen V | Error con 20% de actas, antes | Ahora | Llamadas equivocadas |
+|---|---|---|---|
+| 1,500 países inventados | 1.28 | 0.97 | 0 |
+| 2016 | 0.64 | 0.58 | 0 |
+| 2021 | 1.16 | 0.81 | 0 |
+| 2026 | 2.25 | 1.20 | 0 |
+
+Se probó también partir de un patrón aprendido de las cuatro últimas elecciones. Funciona muy bien con Keiko y falla sin ella: `lab/traspasos/README.md`. Las recreaciones de 2011, 2016 y 2021 y los exámenes A a T se hicieron sin este cambio.
+
 ### Si la próxima elección llega como abril
 El 12 de abril ONPE publicó Lima y Callao casi al instante y las provincias con más de un día de atraso. Ese orden se trasladó a otras elecciones, con variaciones al azar:
 
