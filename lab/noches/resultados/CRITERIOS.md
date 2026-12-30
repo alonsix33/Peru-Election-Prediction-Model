@@ -352,3 +352,20 @@ Prueba a ciegas con tres segundas vueltas presidenciales que nadie usó en este 
 | U1. Error del mapa por departamento, quitando el nivel nacional, contra el punto de partida de hoy | Baja en promedio 15% o más |
 | U2. Una por una | Baja en al menos 2 de las 3, y en ninguna sube más de 10% |
 
+**Resultado de T. No se recomienda para 2031.** T1: 1 de 600, aprobado. T2: **no**: el error sube de 1.63 a 1.83 con 10% de actas y de 1.22 a 1.38 con 20%. T3: 98.6%, aprobado. Suponer el patrón cuesta cuando no se cumple.
+
+**Resultado de U. No aprobado.** U1: baja 5% en promedio y se pedía 15%. U2: 2006 baja 46% (5.31 a 2.86), 2001 queda igual (2.53 a 2.51) y **1990 empeora 15%** (9.94 a 11.45): los apristas se fueron con Fujimori aunque sacaban sus votos en los mismos lugares que Vargas Llosa.
+
+**Qué se concluye de Q, S, T y U.** El patrón de traspaso es real y estable desde 2011, pero en las cuatro elecciones estuvo Keiko: es en buena parte un patrón del fujimorismo. S aprobó porque se examinó con ella. Como quien ejerce la presidencia no puede reelegirse de inmediato (artículo 112 de la Constitución), en 2031 lo probable es que no esté. **No se usa como punto de partida.** Se probó también darla como pista, para que Quipu aprenda esa noche cuánto creerle: mejora en los dos mundos, pero no más que (c), que no supone nada. Gana lo simple.
+
+## Examen V, el definitivo para (c): aprender esa noche, sin suponer nada. Anotado antes de correrlo
+
+R la dejó fuera por una sola noche (2 contra 1 en 600). Se repite con más noches y semillas nuevas. Un margen de 3 noches en 1,500 es lo que cambia por puro azar.
+
+| Examen | Se adopta para rivales nuevos si |
+|---|---|
+| V1. 1,500 noches inventadas con rival nuevo (semilla 7013) | 15 o menos llamadas equivocadas (1%), y a lo más 3 más que hoy |
+| V2. Las mismas | El error baja 10% o más, con 10% y con 20% de actas |
+| V3. 360 noches de 2016, 2021 y 2026 (semilla 3013) | 3 o menos llamadas equivocadas, y con 20% de actas el error no sube en ninguna de las tres |
+| V4. Todas | El margen contiene el resultado en 95% o más de los cortes |
+

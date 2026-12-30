@@ -7,6 +7,8 @@
  *   ambas      parte de la hipótesis y además aprende esa noche
  *   juntas     hipótesis aprendida de todas las demás elecciones, con la cercanía de cada candidato a los finalistas (juntas.json)
  *   todo       juntas, y además aprende esa noche
+ *   pista      el de hoy, con la hipótesis como pista: esa noche se aprende cuánto creerle
+ *   pistamas   pista, y además aprende el reparto esa noche
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork } = require('child_process'), R = path.join(__dirname, '../..'), W = require('../noches/mundo'), LB = require(R + '/backend/model/lineaBase'), { decidir } = require(R + '/backend/model/llamada'), { cdf } = require(R + '/backend/model/quipu'), QS = Array.from({ length: 47 }, (_, i) => +(0.02 + i * 0.02).toFixed(2)).concat([0.96, 0.97, 0.98, 0.99, 1]).filter((x, i, L) => L.indexOf(x) === i).sort((a, b) => a - b); let E;   // examen.js escucha mensajes al cargarse: se carga después del primero
 const ELE = { 2016: { x: 'r2_2016', a: 'fp', b: 'ppk', mapa: ['r2_2011', 'fp', 'gp'], de: 2021 }, 2021: { x: 'r2_2021', a: 'fp', b: 'perulibre', mapa: ['r2_2011', 'fp', 'gp'], de: 2026 }, 2026: { x: 'r2_2026', a: '8', b: '10', mapa: ['r2_2021', 'fp', 'perulibre'], de: 2021 } }, VAR = process.env.VAR ? process.env.VAR.split(',') : ['hoy', 'traspaso', 'aprende', 'ambas'], TIPOS = ['7J', 'abril', 'sesgada', 'provincias', 'bastion', 'capitales'];
@@ -21,7 +23,7 @@ function conTraspaso(y, base) {
 const curvaSin = y => JSON.parse(fs.readFileSync(path.join(__dirname, 'juntas.json'))).curvas.propia[y];
 const listo = new Set();
 function mundo(y, v) {
-  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'juntas' || v === 'todo' ? { traspaso: curvaSin(y) } : {}), ...(v === 'aprende' || v === 'ambas' || v === 'todo' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); 
+  const n = y + ' ' + v; if (listo.has(n)) return n; const e = ELE[y], X = W.leerMesas(e.x), q = { primera: 'r1_' + y, a: e.a, b: e.b }; let base = LB.armarSegunda({ ...q, ...(v === 'juntas' || v === 'todo' ? { traspaso: curvaSin(y) } : v.startsWith('pista') ? { pista: curvaSin(y) } : {}), ...(v === 'aprende' || v === 'ambas' || v === 'todo' || v === 'pistamas' ? { componentes: 5 } : { componentes: 0 }) }); if (v === 'traspaso' || v === 'ambas') base = conTraspaso(y, base); 
   E.registrar(n, { X, arm: W.armador(X, e.a, e.b), real: W.ordenReal(X), base }); listo.add(n); return n;
 }
 if (process.send) process.on('message', L => { if (E) return; E = require('../noches/examen'); for (const [y, v, s] of L) { const x = E.noche(mundo(y, v), s, {}, QS, { tipos: TIPOS }); process.send({ y, v, s, tipo: x.tipo, alt: x.alt, T: x.T, out: x.out.map(o => o.map(z => +z.toFixed(4))) }); } process.send('fin'); });

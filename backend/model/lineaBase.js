@@ -60,11 +60,11 @@ function armarSegunda(q) {
   suma(P, a, b, 'r'); if (Q) suma(Q, a_ant, b_ant, 'q');
   const cercano = (pre, u) => { for (const k of [u.slice(0, 4), u.slice(0, 2), esPais(u) ? '9' : 'P']) { const z = zona.get(pre + k); if (z && z[1] > 0) return 100 * z[0] / z[1]; } return 50; };
   // A dónde van los votos de quienes no pasaron se aprende esa noche, sobre el mapa de toda la primera vuelta (examen Q)
-  const T = q.traspaso ? traspasos(P, a, b, Array.isArray(q.traspaso) ? q.traspaso : undefined) : null, conT = (f, r) => { let x = 0, n = 0; for (const c of P.partidos) { x += f[c] * T[c]; n += f[c]; } return n ? 100 * x / n : r; };
+  const cu = q.traspaso || q.pista, T = cu ? traspasos(P, a, b, Array.isArray(cu) ? cu : undefined) : null, conT = (f, r) => { let x = 0, n = 0; for (const c of P.partidos) { x += f[c] * T[c]; n += f[c]; } return n ? 100 * x / n : r; };
   const distritos = [], paises = [], cols = q.componentes ? componentes(P, q.componentes) : [];
   for (const f of P.values()) {
     const u = f.ubigeo, g = Q && Q.get(u), hay = g && val2(g) > 0, r1 = f[a] + f[b] > 0 ? bilateral(f, a, b) : cercano('r', u);
-    const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : T ? conT(f, 50 + 0.75 * (r1 - 50)) : 50 + 0.75 * (r1 - 50);
+    const ref = hay ? 100 * g[a_ant] / val2(g) : Q ? cercano('q', u) : q.traspaso ? conT(f, 50 + 0.75 * (r1 - 50)) : 50 + 0.75 * (r1 - 50);
     if (esPais(u)) {
       const v = hay ? 0.95 * val2(g) : incompleto(f) ? VOTOS_POR_MESA_EXT * f.mesas : f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.exterior : f.validos;
       if (v > 0) paises.push({ u, ref: r3(ref), v: Math.round(v * 10) / 10 }); continue;
@@ -72,9 +72,10 @@ function armarSegunda(q) {
     if (!REGION[u.slice(0, 2)]) throw new Error('Departamento desconocido: ' + u);
     const v = f.emitidos > 0 ? f.emitidos * EMITIDOS_A_VALIDOS.peru : f.validos > 0 ? f.validos * VALIDOS_1A_2A : hay ? val2(g) : 0;
     const d = { u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 };
-    if (cols.length) d.x = [d.ref - 50, d.r1 - 50, d.kf - 15, d.rsp - 15, r3(Math.log(Math.max(v, 1)) - 8), ...cols.map(z => (f.validos > 0 ? r3(z(f)) : 0))]; distritos.push(d);
+    // La pista: cuánto cambiaría este distrito si el voto se trasladara como en otras elecciones. Esa noche se aprende cuánto creerle
+    if (cols.length || q.pista) d.x = [d.ref - 50, d.r1 - 50, d.kf - 15, d.rsp - 15, r3(Math.log(Math.max(v, 1)) - 8), ...cols.map(z => (f.validos > 0 ? r3(z(f)) : 0)), ...(q.pista ? [r3(conT(f, d.ref) - d.ref)] : [])]; distritos.push(d);
   }
-  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
+  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(cols.length || q.pista ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5)), ...(q.pista ? [0.6] : [])] } : {}), distritos, paises };
 }
 /** Geografía política: los componentes principales del voto por partido. Cada uno es una función de una fila, con varianza 1. */
 function componentes(P, nc) {
