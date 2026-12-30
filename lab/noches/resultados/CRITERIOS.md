@@ -466,3 +466,5 @@ El margen tiene que contener el resultado en 95% o más de los cortes (90% en ZC
 La página suma las 7,000 de ZF y las 5,000 primeras vueltas de W, Y1 e Y4: **4 de 12,000**. Con votos reales, 6 de 3,400.
 
 **2011, 2016 y 2021 en la página.** En las mismas noches, el error medio de toda la noche (mediana de 120, en puntos de diferencia) pasa de 0.40 a 0.27 en 2016 y de 0.18 a 0.15 en 2021, y sube de 0.11 a 0.16 en 2011. Con 42% de actas, el de 2021 sube de 0.3 a 0.6. Se cambiaron los tres.
+
+**ZF contra F, en las mismas 7,000 noches** (semilla 7001, corridas otra vez con la versión actual; no se guardaron): las llamadas equivocadas pasan de **8 a 2**. De las 8 de antes, 6 ahora anuncian bien, 1 espera hasta el final y 1 sigue mal (diferencia de 0.06 puntos). Hay 1 nueva, por 0.10 puntos. Con rival nuevo, el error con 10% a 30% de actas baja 23% (2.70 a 2.09 si cambió uno y 2.63 a 1.98 si cambiaron los dos), y se anuncia igual de temprano. Con los mismos rivales no cambia nada.
