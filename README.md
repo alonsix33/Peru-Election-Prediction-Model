@@ -11,18 +11,17 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Segunda vuelta 2026, la noche completa (926 cortes) | Error medio 0.02 puntos (el modelo de junio, en sus 127 cortes: 0.77). El resultado cayó siempre dentro del margen |
 | Primera vuelta 2026, la noche real | Con 15% de actas la web le daba 2.7% a Sánchez y 21.4% a López Aliaga; Quipu, 10.6% y 12.4%. Terminaron en 12.0% y 11.9% |
 | Noches con la llegada de abril: Lima al instante, provincias un día después | 0 equivocadas de 600 |
-| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 49.9% ±1.8, sin favorito claro. Final: 49.9% |
-| Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.4% ±1.8, sin favorito claro. Final: 49.9% |
+| Segunda vuelta 2021, primer reporte (42% de actas) | ONPE: Keiko 52.9%. Quipu: 49.6% ±1.6, sin favorito claro. Final: 49.9% |
+| Segunda vuelta 2016, primer reporte (36% de actas) | ONPE: Keiko 49.4%. Quipu: 50.3% ±1.8, sin favorito claro. Final: 49.9% |
 | Primera vuelta 2026, con 90% de actas | Keiko asegurada. Segundo lugar en empate técnico entre Sánchez y López Aliaga: se definió por 0.13 puntos |
-| Llamar al ganador, noches nuevas (segunda vuelta) | 0 equivocadas de 1,200; con tipos de noche nunca vistos, 8 de 900 |
+| Llamar al ganador, noches nuevas (segunda vuelta) | 0 equivocadas de 1,200; con tipos de noche nunca vistos, 6 de 900 |
 | 2016 y 2021 en vivo, desde su primer reporte | 0 equivocadas de 240 |
-| **2011, una elección que nunca vio** | 0 equivocadas de 820. Con 75% de actas ONPE daba 50.1% a Humala; Quipu, 51.6%; terminó 51.4% |
-| 7,000 segundas vueltas inventadas | 8 equivocadas (0.11%), todas con rivales nuevos |
+| **2011, una elección que nunca vio** | 0 equivocadas de 820. Con 75% de actas ONPE daba 50.1% a Humala; Quipu, 51.7%; terminó 51.4% |
+| 7,000 segundas vueltas inventadas | 3 equivocadas (0.04%), todas con un rival nuevo |
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
-| Segundas vueltas con un rival nuevo | Con 20% de actas se equivoca 0.9 puntos en promedio. 0 equivocadas de 1,860 |
 | Un candidato que se dispara al final (primera vuelta) | 0 equivocadas de 3,000 países inventados. Con la mitad de las actas, el margen lo contiene 98.7% de las veces |
 | Finales reñidas, con un rival nuevo | 0 equivocadas de 4,000, sobre mesas reales |
-| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,160 noches con votos de 2016, 2021 y 2026; 1 de 4,750 en elecciones inventadas, con hasta 38 candidatos |
+| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,160 noches con votos de 2016, 2021 y 2026; 1 de 5,000 en elecciones inventadas, con hasta 38 candidatos |
 
 En 2016 y 2021 los votos son reales, pero el orden de llegada es estimado. El de las dos vueltas de 2026 se reconstruyó acta por acta. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
 

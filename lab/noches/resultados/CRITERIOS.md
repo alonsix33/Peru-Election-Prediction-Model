@@ -451,3 +451,18 @@ La página citaba exámenes hechos antes de V, W y Y (A, B, C, E, F, I y J1). Se
 | ZF. Segundas vueltas inventadas, las 2,160 combinaciones (semilla 7021) | 7,000 | 70 o menos |
 
 El margen tiene que contener el resultado en 95% o más de los cortes (90% en ZC, ZE y ZI). 2011 ya no es una prueba a ciegas: su voto del extranjero es uno de los cuatro casos con que se fijó `AFUERA`.
+
+**Resultado de Z. Aprobados todos.**
+
+| Examen | Límite | Equivocadas | Margen | La vez anterior |
+|---|---|---|---|---|
+| ZA | 6 de 1,200 | **0** | 99.6% | A: 0 |
+| ZB | 18 de 900 | **6** | 97.2% | B: 8. Las 6 parten de la final de 2016, con otro rival, en contra de la guía |
+| ZC | 2 de 240 | **0** | 100% | C: 0 |
+| ZE | 2 de 240 | **0** | 100% | E: 0, margen de 99.8% |
+| ZI1, ZI2 y ZI3 | 3, 7 y 1 | **0, 0 y 0** | 99.5%, 99.4% y 100% | I: 0 |
+| ZF | 70 de 7,000 | **3** | 99.6% | F: 8. Las 3 con un rival nuevo y diferencias de 0.06 a 0.18 puntos. Con los mismos rivales, 0 de 2,339 |
+
+La página suma las 7,000 de ZF y las 5,000 primeras vueltas de W, Y1 e Y4: **4 de 12,000**. Con votos reales, 6 de 3,400.
+
+**2011, 2016 y 2021 en la página.** En las mismas noches, el error medio de toda la noche (mediana de 120, en puntos de diferencia) pasa de 0.40 a 0.27 en 2016 y de 0.18 a 0.15 en 2021, y sube de 0.11 a 0.16 en 2011. Con 42% de actas, el de 2021 sube de 0.3 a 0.6. Se cambiaron los tres.

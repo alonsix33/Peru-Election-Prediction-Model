@@ -67,15 +67,15 @@ Una llamada pública no se deshace, así que se mide la **primera** vez que Quip
 
 **Hasta entonces no se nombra a nadie en el titular.** Dice "Sin favorito claro" y, desde 80% de probabilidad, "Falta confirmar quién gana". No hay un "favorito" intermedio: al probarlo con 95% de probabilidad, se arrepentía en más de 1 de cada 10 noches.
 
-**La probabilidad que se muestra se cumple, y suele quedarse corta.** En las 7,000 segundas vueltas inventadas del examen F (sin contar los reportes con alerta, donde no se muestra):
+**La probabilidad que se muestra se cumple, y suele quedarse corta.** En las 7,000 segundas vueltas inventadas del examen ZF (sin contar los reportes con alerta, donde no se muestra):
 
 | Quipu decía | Ganó |
 |---|---|
 | 55% | 65% de las veces |
 | 65% | 85% |
 | 75% | 94% |
-| 85% | 97% |
-| 93% | 98% |
+| 85% | 98% |
+| 93% | 99% |
 
 En las combinaciones más raras (examen H, siguiendo la guía) se cumple con menos holgura: con 75% ganó 82%, y con 96%, 94%. En primera vuelta, 112 noches de comprobación: con 75% de probabilidad de pasar, pasó 89%.
 
@@ -99,6 +99,14 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 
 | Examen | Noches | Límite | Llamadas equivocadas |
 |---|---|---|---|
+| **Con la versión actual (diciembre de 2026)** | | | |
+| ZA. Votos reales, tipos de llegada conocidos | 1,200 | 6 | 0 |
+| ZB. Votos reales, tipos nunca usados para ajustar | 900 | 18 | 6, todas partiendo de una final con otro rival |
+| ZC y ZE. 2016 y 2021 en vivo | 480 | 2 y 2 | 0 |
+| ZI. 2011, repetida | 820 | 3, 7 y 1 | 0 |
+| ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 3, por menos de 0.2 puntos y con rival nuevo |
+| W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 1 |
+| **Con versiones anteriores** | | | |
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
 | B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
 | C. 2016 y 2021 desde su primer reporte, con órdenes posibles | 240 | 2 | 0 |
@@ -115,7 +123,7 @@ El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: 
 
 **C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
 
-**Segundas vueltas en total:** A, B, C y E suman 2,580 noches con 8 llamadas equivocadas, todas en B.
+**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 6 llamadas equivocadas, todas en ZB.
 
 **Las dos noches reales de 2026, completas** (exámenes L y M). En la segunda vuelta, 926 cortes: el resultado queda dentro del margen en todos, con error medio de 0.02 puntos (0.03 sin observadas). En la primera, con la llegada más engañosa que se conoce, ninguna llamada equivocada.
 
@@ -133,7 +141,7 @@ Keiko contra Humala. Nadie usó esa elección para ajustar nada, y los límites 
 | 5 de junio de 2011, 10:07 p. m., 75.3% de actas | Humala | Keiko |
 |---|---|---|
 | Conteo de ONPE | 50.09% | 49.91% |
-| Quipu | 51.61% ±0.74 | 48.39% |
+| Quipu | 51.67% ±0.72 | 48.33% |
 | Final | 51.45% | 48.55% |
 
 Habría llamado a Humala con 82% de actas, a esa medianoche. En 820 noches armadas con esa elección, 0 llamadas equivocadas. **Lo que no es real:** no se consiguió el archivo por mesa, así que dentro de cada distrito las mesas se reparten como en 2021. Con 2016, donde sí hay mesas, ese método da casi lo mismo que las mesas propias (error mediano 0.27 contra 0.21).
@@ -148,8 +156,8 @@ En F, **con los mismos rivales de la final anterior hubo 0 errores en 2,339 noch
 
 | Año | Actas | ONPE (Keiko) | Quipu, mediana de 120 órdenes | Final | Dentro del margen |
 |---|---|---|---|---|---|
-| 2016 | 36.1% | 49.4% | 50.4% ±1.8 | 49.88% | 86% de los órdenes |
-| 2021 | 42.0% | 52.9% | 49.9% ±1.8 | 49.88% | 100% |
+| 2016 | 36.1% | 49.4% | 50.3% ±1.8 | 49.88% | 100% de los órdenes |
+| 2021 | 42.0% | 52.9% | 49.6% ±1.6 | 49.88% | 100% |
 | 2026 (noche real) | 4.5% | 53.3% | 50.1% ±2.4 | 50.13% | sí |
 
 2016 y 2021 parten solo de la primera vuelta de ese año, porque el rival de Keiko cambió las dos veces (ver "Qué elección anterior usar"). En ese primer corte el número central de 2016 caía apenas del lado equivocado, y el de 2021 se mueve alrededor del empate hasta el 80% de actas. **Quipu no promete tener siempre adelante al ganador**: con finales de un cuarto de punto, eso solo lo hace un modelo cargado hacia un lado. El de junio de 2026 nunca mostró a Sánchez arriba, pero en 85 noches simuladas donde Sánchez ganaba, también mostró a Keiko arriba en todas.
@@ -159,10 +167,10 @@ En F, **con los mismos rivales de la final anterior hubo 0 errores en 2,339 noch
 | Año | 25% de actas: conteo / Quipu | 50% | 90% | 98% | Llamadas equivocadas |
 |---|---|---|---|---|---|
 | 2016 | 95% / 100% | 98% / 100% | 100% / 100% | 100% / 100% | 0 |
-| 2021 | 45% / 100% | 68% / 100% | 100% / 100% | 100% / 100% | 0 |
-| 2026 | 18% / 10% | 23% / 18% | 23% / 25% | 45% / 100% | 0 |
+| 2021 | 43% / 100% | 68% / 100% | 100% / 100% | 100% / 100% | 0 |
+| 2026 | 18% / 30% | 23% / 50% | 23% / 57% | 50% / 100% | 0 |
 
-En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 46% a Sánchez y 55% a López Aliaga; con 98%, 74% y 26% (medianas de 40 órdenes). No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
+En 2026 Quipu asegura a Keiko desde el inicio y trata el segundo lugar como empate: con 90% de actas le da 52% a Sánchez y 48% a López Aliaga; con 98%, 80% y 20% (medianas de 40 órdenes). No nombra a los dos hasta el final. En el ensayo general, sumando actas observadas con 97.5% contado, dio Sánchez 12.02% y López Aliaga 11.91%; terminaron en 12.03% y 11.90%.
 
 **Exámenes anteriores, corte por corte** (regla de 97.5%, sin exigir que se sostenga): 2 equivocadas en 1,500 noches de segunda vuelta (semilla 1003) y 0 en 900 de primera (semilla 1002). En ellas el conteo de ONPE señalaba al perdedor en 3 de cada 10 cortes.
 
@@ -181,7 +189,7 @@ Sin una final parecida como referencia, Quipu partía solo de los votos de los d
 | 2021 | 1.16 | 0.81 | 0 |
 | 2026 | 2.25 | 1.20 | 0 |
 
-Se probó también partir de un patrón aprendido de las cuatro últimas elecciones. Funciona muy bien con Keiko y falla sin ella: `lab/traspasos/README.md`. Las recreaciones de 2011, 2016 y 2021 y los exámenes A a T se hicieron sin este cambio.
+Se probó también partir de un patrón aprendido de las cuatro últimas elecciones. Funciona muy bien con Keiko y falla sin ella: `lab/traspasos/README.md`. `armarSegunda` lo hace siempre que no se le da una final anterior. Los exámenes A a T se hicieron sin este cambio.
 
 ### Si la próxima elección llega como abril
 El 12 de abril ONPE publicó Lima y Callao casi al instante y las provincias con más de un día de atraso. Ese orden se trasladó a otras elecciones, con variaciones al azar:
