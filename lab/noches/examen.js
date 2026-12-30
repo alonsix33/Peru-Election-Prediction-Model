@@ -66,7 +66,7 @@ function noche(n, semilla, params, qs = QS, op = {}) {
   return jugar(z, p, A, B, qs, { n, semilla, alt, tipo, T });
 }
 function jugar(z, p, A, B, qs, x) {
-  const { arm } = z, { T } = x, est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === '')]); });
+  const { arm } = z, { T } = x, est = {}, out = []; W.porOrden(p, qs).forEach((sel, j) => { const c = arm.corte(sel, A, B), y = z.mod.proyectar(c, est); out.push([qs[j], c.crudo - T, y.m - T, 1.96 * y.sd, +y.llamable, +(y.llamable && (y.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(y.alerta === '' && !y.espera)]); });
   return { ...x, out };
 }
 if (process.send) process.on('message', ({ L, params }) => { for (const [n, s] of L) process.send(noche(n, s, params)); process.send('fin'); });

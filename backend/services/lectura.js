@@ -24,21 +24,30 @@ function porque(w, r, quedan) {
   return `Para ganar, ${r.corto} necesitaría ${num(pide, k)}% de los votos que quedan. Quipu calcula que sacaría ${num(saca, k)}%.`;
 }
 /**
+ * Con qué % de actas pasaría adelante en el conteo de ONPE quien Quipu calcula que gana. Antes del 90% el rango es demasiado ancho para servir.
+ * `x` viene de cruce.js: { p, de, a }. Con decimal solo al final, cuando un punto de actas ya es mucho.
+ */
+function cuandoPasa(w, r, x, pct) {
+  if (!x || w.crudo >= r.crudo || pct < 90) return undefined; const k = pct >= 98 ? 1 : 0, f = v => num(v, k), a = Math.min(x.a, k ? 99.9 : 99), de = Math.min(x.de, a);
+  if (x.p >= 99.7) return `En el conteo de ONPE, ${w.corto} recién pasaría adelante al final, con casi todas las actas contadas.`;
+  return `En el conteo de ONPE, ${w.corto} pasaría adelante ${f(de) === f(a) || a - de <= (k ? 0.4 : 1) ? `con cerca de ${f(x.p)}%` : `entre el ${f(de)}% y el ${f(a)}%`} de las actas.`;
+}
+/**
  * @param {Object} q { cands: los dos, del que va adelante en la proyección al otro, con { nombre, corto, votos, crudo, proy, lo },
  *                     firme: el que ya se anunció (o null), alerta, pct, termino: se contó todo,
- *                     quedan: { votos, para: [[codigo, votos]] }, lo que falta contar según porContar.js }
+ *                     quedan: { votos, para: [[codigo, votos]] }, lo que falta contar según porContar.js, paso: cruce.js }
  * titulo_corto es el mismo titular con apellidos, para la franja que queda arriba al bajar.
  */
-function segunda({ cands: [g, o], firme, alerta = '', pct = 0, termino, quedan }) {
+function segunda({ cands: [g, o], firme, alerta = '', pct = 0, termino, quedan, paso }) {
   if (termino) { const [a, b] = [g, o].sort((p, q) => q.votos - p.votos); return { estado: 'final', titulo: `Ganó ${a.nombre}`, titulo_corto: `Ganó ${a.corto}`, detalle: `Por ${num(a.votos - b.votos, 0)} votos, con todas las actas contadas.` }; }
   if (firme) {
     const w = firme.codigo === g.codigo ? g : o, r = w === g ? o : g;
-    return { estado: 'llamada', titulo: `Gana ${w.nombre}`, titulo_corto: `Gana ${w.corto}`, detalle: w.crudo > 50 ? 'Faltan votos por contar, pero calculamos que ya no cambian quién gana.' : `ONPE todavía muestra adelante a ${r.nombre}. Pero calculamos que la mayoría de los votos que faltan son para ${w.corto}, y que con ellos gana.`, porque: porque(w, r, quedan) };
+    return { estado: 'llamada', titulo: `Gana ${w.nombre}`, titulo_corto: `Gana ${w.corto}`, detalle: w.crudo > 50 ? 'Faltan votos por contar, pero calculamos que ya no cambian quién gana.' : `ONPE todavía muestra adelante a ${r.nombre}. Pero calculamos que la mayoría de los votos que faltan son para ${w.corto}, y que con ellos gana.`, porque: porque(w, r, quedan), cruce: cuandoPasa(w, r, paso, pct) };
   }
   const cerca = !alerta && g.prob >= 0.8;   // con 80% ya no se puede decir que no hay favorito, pero tampoco se nombra a nadie en el titular
   const detalle = alerta ? EN_CLARO[alerta] || 'Todavía faltan datos para saberlo.' : cerca || g.lo > 50 ? `${g.nombre} va adelante en la proyección, pero falta confirmarlo con más votos.`
     : 2 * g.proy - 100 < 1 ? 'Van tan parejos que todavía puede ganar cualquiera de los dos.' : pct < 20 ? 'Es muy pronto: con lo contado hasta ahora puede ganar cualquiera de los dos.' : 'Con lo contado hasta ahora, todavía puede ganar cualquiera de los dos.';
-  return { estado: 'sin_favorito', titulo: cerca ? 'Falta confirmar quién gana' : 'Sin favorito claro', detalle };
+  return { estado: 'sin_favorito', titulo: cerca ? 'Falta confirmar quién gana' : 'Sin favorito claro', detalle, cruce: cerca ? cuandoPasa(g, o, paso, pct) : undefined };
 }
 /**
  * @param {Object} q { cands, firmes: los que ya se anunciaron, pelea: los que siguen peleando un pase, casi: uno muy cerca de asegurarlo,
