@@ -66,7 +66,9 @@ function armarSegunda(q) {
     const d = { u, reg: REGION[u.slice(0, 2)], ref: r3(ref), r1: r3(r1), kf: r3(100 * f[a] / Math.max(f.validos, 1)), rsp: r3(100 * f[b] / Math.max(f.validos, 1)), v: Math.round(v), sd: hay && g.sd > 0 ? g.sd : 5 };
     if (cols.length) d.x = [d.ref - 50, d.r1 - 50, d.kf - 15, d.rsp - 15, r3(Math.log(Math.max(v, 1)) - 8), ...cols.map(z => (f.validos > 0 ? r3(z(f)) : 0))]; distritos.push(d);
   }
-  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(Q ? {} : { params: { ext_sd: AFUERA.ext_sd } }), ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
+  // Si la primera vuelta no distingue un distrito de otro, no se sabe nada del país: cada zona puede votar muy distinto de las demás (examen AA)
+  const ciego = !Q && Math.max(...distritos.map(d => d.r1)) - Math.min(...distritos.map(d => d.r1)) < 0.01, SIN_DATOS = { t_reg: 12, t_dep: 9, t_prov: 6, grilla: [2, 4, 7, 11] };
+  return { descripcion: `Línea base de segunda vuelta. A = ${a}, B = ${b} (${q.primera})${Q ? `; referencia ${a_ant} contra ${b_ant} (${q.anterior})` : '; sin segunda vuelta anterior: se parte de la primera'}.`, consulta: q, ...(Q ? {} : { params: { ext_sd: AFUERA.ext_sd, ...(ciego ? SIN_DATOS : {}) } }), ...(cols.length ? { xs: [0.15, 0.1, 0.1, 0.1, 0.7, ...cols.map((_, i) => (i ? 3 : 5))] } : {}), distritos, paises };
 }
 /** Geografía política: los componentes principales del voto por partido. Cada uno es una función de una fila, con varianza 1. */
 function componentes(P, nc) {

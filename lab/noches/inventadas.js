@@ -85,22 +85,56 @@ function orden(g, r, tipo, sA) {
 }
 function reportes(ritmo, r) {
   const de = (a, paso) => { const o = []; for (let q = a; q < 0.985; q += paso) o.push(q); return [...o, 0.99, 1]; };
+  if (ritmo === 'fino') { const s = r.u() < 0.6 ? 0 : r.entre(0, 0.45), o = []; for (let q = 5; q < 60; q += 5) o.push(q); for (let q = 60; q < 90; q += 2.5) o.push(q); for (let q = 90; q < 97; q++) o.push(q); return [...o, 97, 97.5, 98, 98.5, 99, 99.25, 99.5, 99.75, 100].map(q => +(q / 100).toFixed(4)).filter(q => q >= s); }   // examen AA: un corte por punto al final, y cuatro de cada diez noches se empieza a mirar tarde
   if (ritmo === 'quince') return [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 1];
   return (ritmo === 'desde el inicio' ? de(0.03, 0.025) : ritmo === 'desde 10%' ? de(r.entre(0.06, 0.16), 0.025) : ritmo === 'desde 40%' ? de(r.entre(0.3, 0.48), 0.02) : [r.entre(0.05, 0.45), r.entre(0.46, 0.6), r.entre(0.62, 0.8), 0.86, 0.9, 0.93, 0.95, 0.97, 0.98, 0.99, 1]).map(x => +x.toFixed(4));
+}
+
+/* ---------- Lo menos probable, que en el Perú igual puede pasar (examen AA). Cada rareza usa su propio azar: sin RARO, las noches de antes salen idénticas ---------- */
+const RARO = {
+  // El voto: nada de esto se veía venir en las elecciones anteriores
+  'un departamento se voltea': (c, r) => { const d = r.elegir(['14', '12', '19', '07', '20', '06', '04', '13', '11', '02', '10', '05']), k = r.elegir([-1, 1]) * r.entre(0.6, 1.5); c.voto = j => (c.g.dep[j] === d ? k : 0); },
+  'extranjero volcado y al final': (c, r) => { const k = r.elegir([-1, 1]) * r.entre(1, 2.5); c.voto = j => (c.g.ext[j] ? k : 0); c.llega = i => (c.g.ext[c.g.ui[i]] ? 5 + r.u() : 0); },
+  'provincias casi unánimes': (c, r) => { const P = [...new Set(c.g.prov)].filter(p => p[0] !== '9'), M = new Map(Array.from({ length: 25 }, () => [r.elegir(P), r.elegir([-1, 1]) * r.entre(2, 4)])); c.voto = j => M.get(c.g.prov[j]) || 0; },
+  'el campo contra la ciudad': (c, r) => { const k = r.elegir([-1, 1]) * r.entre(0.3, 0.8); c.voto = j => (c.g.ext[j] ? 0 : k * c.g.tam[j]); },
+  // Cuántos votan o cuántas actas valen
+  'una región casi no va a votar': (c, r) => { const z = r.elegir([...new Set(c.g.reg)].filter(x => x !== 'X')), k = r.entre(0.35, 0.7); c.pesa = i => (c.g.reg[c.g.ui[i]] === z ? k : 1); },
+  'mesas que no se instalaron': (c, r) => { const P = [...new Set(c.g.prov)].filter(p => p[0] !== '9'), M = new Set(Array.from({ length: Math.round(r.entre(3, 15)) }, () => r.elegir(P))); c.pesa = i => +!M.has(c.g.prov[c.g.ui[i]]); },
+  'queman ánforas y al final cierran de golpe, sin votos': (c, r) => { const P = [...new Set(c.g.prov)].filter(p => p[0] !== '9'), M = new Set(Array.from({ length: Math.round(r.entre(2, 8)) }, () => r.elegir(P))), si = i => M.has(c.g.prov[c.g.ui[i]]); c.pesa = i => +!si(i); c.llega = i => (si(i) ? 4 + r.u() : 0); },
+  'anulan actas en el bastión de uno': (c, r) => { const f = r.entre(0.01, 0.04), h = bastion(c, r), n = new Set(h.slice(0, Math.round(3 * f * c.g.X.n)).filter(() => r.u() < 1 / 3)); c.pesa = i => +!n.has(i); c.llega = i => (n.has(i) ? 4 + r.u() : 0); },
+  // En qué orden se cuenta
+  'la cola es del bastión de uno': (c, r) => { const f = r.entre(0.02, 0.08), h = bastion(c, r), n = new Set(h.slice(0, Math.round(3 * f * c.g.X.n)).filter(() => r.u() < 1 / 3)); c.llega = i => (n.has(i) ? 3 + r.u() : 0); },
+  'primero todo lo de uno': (c, r) => { const h = bastion(c, r), k = new Float64Array(c.g.X.n), s = r.entre(0.05, 0.3); h.forEach((i, x) => { k[i] = x / h.length; }); c.orden = i => k[i] + s * r.n(); },
+  'dos departamentos no entregan nada hasta el final': (c, r) => { const D = [r.elegir(['14', '12', '19', '07', '20', '06', '04']), r.elegir(['13', '11', '02', '10', '05', '15', '21'])]; c.llega = i => (D.includes(c.g.dep[c.g.ui[i]]) ? 2 + r.u() : 0); },
+  // Lo que se lee
+  'actas al revés que después corrigen': (c, r) => { const d = r.elegir(['12', '19', '07', '20', '06', '04', '13', '11']), a = r.entre(0.3, 0.8), b = a + r.entre(0.05, 0.19); c.lee = (k, q) => { if (q < a || q > b) return k; const z = L => L.map(x => (x.ubigeo.slice(0, 2) === d ? { ...x, keiko_votos: x.sanchez_votos, sanchez_votos: x.keiko_votos } : x)); return { ...k, district_breakdown: z(k.district_breakdown), dept_breakdown: z(k.dept_breakdown), province_breakdown: z(k.province_breakdown) }; }; },
+  'el lector pierde departamentos': (c, r) => { c.lee = k => { const D = k.dept_breakdown.map(x => x.ubigeo.slice(0, 2)), f = new Set(Array.from({ length: Math.floor(r.entre(0, 7)) }, () => r.elegir(D))), z = L => L.filter(x => !f.has(x.ubigeo.slice(0, 2))); return { ...k, district_breakdown: z(k.district_breakdown), dept_breakdown: z(k.dept_breakdown), province_breakdown: z(k.province_breakdown) }; }; },
+  'el lector pierde distritos y países': (c, r) => { c.lee = k => ({ ...k, district_breakdown: k.district_breakdown.filter(() => r.u() > 0.2), pais_breakdown: k.pais_breakdown.filter(() => r.u() > 0.2) }); },
+  'el lector va atrasado': (c, r) => { let antes = new Map(); c.lee = k => { const d = k.district_breakdown.map(x => (antes.has(x.ubigeo) && r.u() < 0.5 ? antes.get(x.ubigeo) : x)); antes = new Map(k.district_breakdown.map(x => [x.ubigeo, x])); return { ...k, district_breakdown: d }; }; },
+  'apagón: no hay dato en medio de la noche': (c, r) => { const a = r.entre(0.35, 0.6), b = r.entre(0.88, 0.95); c.mira = q => q < a || q > b; },
+};
+/** Las mesas ordenadas de más a menos fuertes de uno de los dos */
+function bastion(c, r) { const s = r.elegir([-1, 1]), { ui, X } = c.g; return Array.from({ length: X.n }, (_, i) => i).sort((a, b) => s * (c.L[ui[b]] - c.L[ui[a]]) || a - b); }
+/** Junta las rarezas pedidas. Lo que se aplica: { voto, pesa, llega, orden, lee, mira } */
+function rarezas(nombres, g, L, semilla) {
+  const V = nombres.map((n, k) => { const c = { g, L }; RARO[n](c, W.azar(semilla + 7e8 + 1e8 * k)); return c; }), de = k => V.filter(c => c[k]).map(c => c[k]), F = { voto: de('voto'), pesa: de('pesa'), llega: de('llega'), orden: de('orden'), lee: de('lee'), mira: de('mira') };
+  return { voto: j => F.voto.reduce((s, f) => s + f(j), 0), pesa: i => F.pesa.reduce((s, f) => s * f(i), 1), llega: (i, p) => (F.orden.length ? F.orden[0](i) : p) + F.llega.reduce((s, f) => s + f(i), 0), lee: (k, q) => F.lee.reduce((z, f) => f(z, q), k), mira: q => q >= 0.995 || F.mira.every(f => f(q)) };
 }
 
 /* ---------- Una noche. ver(x) recibe cada corte (lo usa scripts/noche/noche_inventada.js) ---------- */
 const combinacion = (vuelta, r, fija) => { const q = { MARGEN: r.elegir(MARGEN), LLEGADA: r.elegir(LLEGADA), MAPA: r.elegir(MAPA), RITMO: r.elegir(RITMO), ...(vuelta === 'segunda' ? { HISTORIA: r.elegir(HISTORIA) } : { CANDIDATOS: r.elegir(CANDIDATOS) }) }; return { ...q, ...(fija || {}) }; };
 function segunda(semilla, fija, ver) {
   const g = tierra(), r = W.azar(semilla), q = combinacion('segunda', r, fija), P = pais(g, r, q), { X, ui } = g, sd = r.entre(4, 7.5), orden1 = P.cod.map((c, p) => [p, nacional(g, P.S[p])]).sort((a, b) => b[1] - a[1]), [a, b] = r.u() < 0.5 ? [orden1[0][0], orden1[1][0]] : [orden1[1][0], orden1[0][0]];
-  const L = final(g, r, P, a, b, P.fuerza), meta = 50 + r.elegir([-1, 1]) * r.entre(...q.MARGEN) / 2, sA = centrar(g, L, meta);
+  const L = final(g, r, P, a, b, P.fuerza), meta = 50 + r.elegir([-1, 1]) * r.entre(...q.MARGEN) / 2; let sA = centrar(g, L, meta);
   // La final de hace cinco años. Mismos rivales: casi el mismo mapa (en la realidad, 0.99 de 2021 a 2026). Otro rival: 0.28 de 2016 a 2021.
   const rho = { 'mismos rivales': r.entre(0.95, 0.995), 'cambió un rival': r.entre(0.1, 0.8), 'cambiaron los dos': r.entre(-0.4, 0.5) }[q.HISTORIA], otro = campo(g, r), LA = Float64Array.from(sA, logit); let m = 0, t = 0, v = 0; for (let j = 0; j < g.nu; j++) { m += g.V[j] * LA[j]; t += g.V[j]; } m /= t; for (let j = 0; j < g.nu; j++) v += g.V[j] * (LA[j] - m) ** 2; v = Math.sqrt(v / t);
   const sV = Float64Array.from(LA, (x, j) => inv(rho * (x - m) + Math.sqrt(1 - rho * rho) * v * otro[j] + 0.25 * r.n() * 0.2)), corr = r.n() * 0.12, sV2 = sV.map(x => inv(logit(clip(x, 0.004, 0.996)) + corr));
   // Como indica la guía: con otro rival no se usa la final anterior, se parte solo de la primera vuelta
-  const usa = q.USA ?? q.HISTORIA === 'mismos rivales', hip = process.env.TRASPASO ? 'base' : process.env.PISTA ? 'pista' : null, base = (b => (hip ? require('../traspasos/hipotesis').conHipotesis(b, hip) : b))(LB.armarSegunda({ primera: tabla(g, P.cod, P.S), a: P.cod[a], b: P.cod[b], ...(process.env.COMPONENTES ? { componentes: +process.env.COMPONENTES } : {}), ...(usa ? { anterior: tabla(g, ['x', 'y'], [sV2, sV2.map(x => 1 - x)], sd), a_ant: 'x', b_ant: 'y' } : {}) })), mod = Q.crear(base);
-  const A = new Float64Array(X.n), B = new Float64Array(X.n), vuelta = r.entre(0.85, 1.12); for (let i = 0; i < X.n; i++) { const n = Math.round(X.validos[i] * vuelta); if (!n) continue; A[i] = Math.round(n * clip(sA[ui[i]] + sd / 100 * r.n(), 0, 1)); B[i] = n - A[i]; }
-  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r), out = W.porOrden(orden(g, r, q.LLEGADA, sA), qs).map((s, k) => { const c = arm.corte(s), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '')].map(x => +x.toFixed(6)); });
+  const usa = q.USA ?? q.HISTORIA === 'mismos rivales', hip = process.env.TRASPASO ? 'base' : process.env.PISTA ? 'pista' : null, base = (b => (hip ? require('../traspasos/hipotesis').conHipotesis(b, hip) : b))(LB.armarSegunda({ primera: tabla(g, P.cod, q.BASE === 'ninguna' ? P.S.map(s => s.map(() => nacional(g, s) / 100)) : P.S), ...(q.BASE === 'ninguna' ? { componentes: 0 } : {}), a: P.cod[a], b: P.cod[b], ...(process.env.COMPONENTES ? { componentes: +process.env.COMPONENTES } : {}), ...(usa ? { anterior: tabla(g, ['x', 'y'], [sV2, sV2.map(x => 1 - x)], sd), a_ant: 'x', b_ant: 'y' } : {}) })), mod = Q.crear(base);
+  const Z = q.RARO && q.RARO.length ? rarezas(q.RARO, g, Float64Array.from(sA, logit), semilla) : null, pesa = Z ? Float64Array.from({ length: X.n }, (_, i) => Z.pesa(i)) : null;
+  if (Z) { const V = new Float64Array(g.nu); for (let i = 0; i < X.n; i++) V[ui[i]] += X.validos[i] * pesa[i]; sA = centrar({ ...g, V }, Float64Array.from(sA, (x, j) => logit(clip(x, 1e-6, 1 - 1e-6)) + Z.voto(j)), meta); }   // la sorpresa no está en la base, y el resultado final sigue siendo el pedido
+  const A = new Float64Array(X.n), B = new Float64Array(X.n), vuelta = r.entre(0.85, 1.12); for (let i = 0; i < X.n; i++) { const n = Math.round(X.validos[i] * vuelta * (Z ? pesa[i] : 1)); if (!n) continue; A[i] = Math.round(n * clip(sA[ui[i]] + sd / 100 * r.n(), 0, 1)); B[i] = n - A[i]; }
+  const Y = { ...X, votos: { a: A, b: B } }, arm = W.armador(Y, 'a', 'b'), T = arm.final(), est = {}, qs = reportes(q.RITMO, r).filter(q_ => !Z || Z.mira(q_)), ord = Z ? orden(g, r, q.LLEGADA, sA).map((p, i) => Z.llega(i, p)) : orden(g, r, q.LLEGADA, sA), out = W.porOrden(ord, qs).map((s, k) => { const c = Z ? Z.lee(arm.corte(s), qs[k]) : arm.corte(s), y = mod.proyectar(c, est); if (ver) ver({ corte: c, base, a: P.cod[a], b: P.cod[b], mesas: g.mesas, us: g.us, y, q: qs[k], ord, A, B }); return [qs[k], c.crudo - T, y.m - T, 1.96 * y.sd, +y.pw.toFixed(6), +(y.alerta === '' && !y.espera)].map(x => +x.toFixed(6)); });
   return { vuelta: 'segunda', semilla, q, usa, T, out };
 }
 /** Un recolector con fallas, como el del 7 de junio. Devuelve el corte tal como lo habría leído. */
@@ -137,7 +171,7 @@ function primera(semilla, fija, ver) {
 
 /* ---------- La llamada firme de cada noche ---------- */
 function llamada(x) {
-  if (x.vuelta === 'segunda') { const d = decidir(x.out.map(o => ({ t: 0, p: 100 * o[0], prob: o[4], alerta: o[5] ? '' : 'x' }))); return d.estado === 'llamada' ? [{ q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) }] : []; }
+  if (x.vuelta === 'segunda') { const d = decidir(x.out.map(o => ({ t: 0, p: 100 * o[0], prob: o[4], alerta: o[5] ? '' : 'x', m: o[2], margen: o[3] }))); return d.estado === 'llamada' ? [{ q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) }] : []; }
   return [...new Set(x.out.flatMap(o => o[1].split('|').filter(Boolean)))].map(c => [c, decidir(x.out.map(o => ({ t: 0, p: 100 * o[0], prob: o[1].split('|').includes(c) ? 1 : 0.5, alerta: '' })))]).filter(z => z[1].estado === 'llamada').map(([c, d]) => ({ q: x.out[d.i][0], mal: !x.real.slice(0, 2).includes(c), c }));
 }
 const dif = x => (x.vuelta === 'segunda' ? 2 * Math.abs(x.T - 50) : x.dif), claseDe = x => MARGEN.findIndex(([a, b]) => dif(x) >= a && dif(x) < b), med = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
@@ -160,9 +194,9 @@ const RARAS = {
   primera: ['bastiones primero', 'provincias en bloque'].flatMap(LLEGADA => [
     { LLEGADA, MARGEN: [0, 0.5], MAPA: 'partido en dos', RITMO: 'desde 40%', CANDIDATOS: 38 }, { LLEGADA, MARGEN: [1, 2], MAPA: 'partido en dos', RITMO: 'pocos reportes', CANDIDATOS: 6 }]),
 };
-module.exports = { FALLAS, todas, RARAS, segunda, primera, llamada, medir, COMB, MARGEN, LLEGADA, HISTORIA, MAPA, RITMO, CANDIDATOS };
+module.exports = { tierra, RARO: Object.keys(RARO), FALLAS, todas, RARAS, segunda, primera, llamada, medir, COMB, MARGEN, LLEGADA, HISTORIA, MAPA, RITMO, CANDIDATOS };
 
-if (process.send) process.on('message', ({ vuelta, L }) => { for (const [s, f] of L) { try { process.send({ segunda, primera }[vuelta](s, f)); } catch (e) { process.send({ error: String(e.stack).slice(0, 400), semilla: s }); } } process.send('fin'); });
+if (process.send && require.main === module) process.on('message', ({ vuelta, L }) => { for (const [s, f] of L) { try { process.send({ segunda, primera }[vuelta](s, f)); } catch (e) { process.send({ error: String(e.stack).slice(0, 400), semilla: s }); } } process.send('fin'); });
 else if (require.main === module) {
   const [, , que, n, s0, f, fija] = process.argv, lee = a => JSON.parse(zlib.gunzipSync(fs.readFileSync(a)));
   if (que === 'medir') { const todo = process.argv.slice(3).flatMap(lee); for (const a of ['segunda', 'primera']) {

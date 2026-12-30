@@ -37,6 +37,9 @@ class Modelo:
                 ck=t[0]-sum(v[0] for u,v in cur.items() if u[:4]==q);cr=t[1]-sum(v[1] for u,v in cur.items() if u[:4]==q);fk=max(ck,lk)/max(lk,1);fr=max(cr,lr)/max(lr,1)
             for u in us:d[u]=(last[u][0]*fk,last[u][1]*fr)
         # votos que la provincia tiene y sus distritos no: falla de lectura (se reparten) o distrito fuera de catálogo (van a 'extra')
+        fuera={}
+        for u,v in rd(snap.get('district_breakdown')).items():
+            if u not in s.ix:a=fuera.setdefault(u[:4],[0.,0.]);a[0]+=v[0];a[1]+=v[1]
         extra={};rell=0.  # votos sin detalle distrital, repartidos por supuesto
         sm={}
         for u,v in d.items():a=sm.setdefault(u[:4],[0.,0.]);a[0]+=v[0];a[1]+=v[1]
@@ -50,7 +53,10 @@ class Modelo:
                 j=[s.ix[u] for u in libres];w=s.V0[j]/s.V0[j].sum();c=100*xk/x;sh=np.clip(s.ref[j]+c-(w*s.ref[j]).sum(),1,99)/100
                 rell+=.5*x
                 for u,wi,si in zip(libres,w,sh):d[u]=(x*wi*si,x*wi*(1-si))
-            else:e=extra.setdefault(q[:2],[0.,0.]);e[0]+=xk;e[1]+=xr
+            else:  # los de un distrito fuera de catálogo van aparte; los demás son de distritos que el corte trajo atrasados
+                nv=fuera.get(q,[0.,0.]);vi=[u for u in d if u[:4]==q];T=a[0]+a[1];ek=min(xk,nv[0]) if vi else xk;er=min(xr,nv[1]) if vi else xr
+                if ek+er>0:e=extra.setdefault(q[:2],[0.,0.]);e[0]+=ek;e[1]+=er
+                for u in vi:z=d[u];w=(z[0]+z[1])/T;d[u]=(z[0]+(xk-ek)*w,z[1]+(xr-er)*w)
         est['last']=dict(d);k=np.zeros(len(s.U));r=k.copy()
         for u,(a,b) in d.items():k[s.ix[u]],r[s.ix[u]]=a,b
         dp={}
@@ -67,11 +73,18 @@ class Modelo:
                     w=s.V0[q]/s.V0[q].sum();t=100*a/(a+b);sh=np.clip(s.ref[q]+t-(w*s.ref[q]).sum(),1,99)/100;k[q]=(a+b)*w*sh;r[q]=(a+b)*w*(1-sh);rell+=a+b
         s.relleno=rell/max((k+r).sum(),1.)
         return k,r,dp,extra
+    def sostiene(s,est,d,f,x):
+        """¿la relación entre votos y % de actas de un depto sigue igual mientras avanza? Un dato corrupto no se sostiene"""
+        M=est.setdefault('actas',{});a=M.get(d)
+        if a is None or abs(x-a[1])>.1 or f<a[0]-.02:M[d]=[f,x,0];return False
+        if f-a[0]>=.05 or (f>=.999 and a[0]>=.999):a[2]=1
+        return a[2]==1
     def domestico(s,k,r,dp,est=None,tray=True,extra=None):
         p=s.p;est={} if est is None else est;v=k+r;V=s.V0.copy();nd=len(s.dl)
         for i,d in enumerate(s.dl):
             q=s.di==i;f=dp.get(d,np.nan);vd=v[q].sum();t0=V[q].sum();t=t0
-            if np.isfinite(f) and f>.02 and vd>0 and abs(log(vd/f/t0))<p['max_incoh']:s1=.10*(1-f)+.004;w=(1/s1**2)/(1/s1**2+1/p['crec']**2);t=np.exp(w*np.log(vd/f/(1+.05*(1-f)))+(1-w)*np.log(t0))
+            hay=np.isfinite(f) and f>.02;cuadra=hay and vd>0 and abs(log(vd/f/t0))<p['max_incoh'];cree=hay and not cuadra and s.sostiene(est,d,f,vd/f/t0)
+            if cuadra or cree:s1=.10*(1-f)+.004;w=1. if cree else (1/s1**2)/(1/s1**2+1/p['crec']**2);t=np.exp(w*np.log(vd/f/(1+.05*(1-f)))+(1-w)*np.log(t0)) if vd>0 else 0.
             t=max(t,vd);ff=f if np.isfinite(f) else 0.;rem=np.maximum(V[q]*t/t0-v[q],.02*V[q]*(1-ff));S=rem.sum();V[q]=v[q]+(rem*(t-vd)/S if S>0 else 0)
         V=np.maximum(V,np.maximum(v,1.));f=np.clip(v/V,1e-3,1);ob=v>30;G=s.sw*g(np.clip(f,1e-3,.9995));o=np.where(v>0,100*k/np.maximum(v,1),50.);nm=np.maximum(v/200,1)
         R=s.sw**2*p['deff']/nm*(1-f)+(p['eps']*G*(f<.995))**2+(.03*s.sw)**2+.01+2500*4/np.maximum(v,1)*(1-f)

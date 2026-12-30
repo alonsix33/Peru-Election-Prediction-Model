@@ -38,7 +38,7 @@ async function avanzar(db, e) {
     const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, actas_total, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue;
     const p = parseFloat(c.pct_actas), k = e.candidatos.map(x => x.codigo), corte = e.tipo === 'primera' ? { ...c.corte, observadas: c.observadas } : aDos(c.corte, c.observadas, k[0], k[1]), z = s.mod.proyectar(corte, s.est), t = c.captured_at;
     if (z.status !== 'ok') continue;
-    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, ...filaPrimera(p, z) } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta });
+    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, ...filaPrimera(p, z) } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta, ...(z.espera ? { espera: z.espera } : {}) });
     s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte: c.corte, actas: c.actas_total ? { faltan: Math.round(c.actas_total * (1 - p / 100)), observadas: (c.observadas || []).reduce((n, x) => n + (x.actas || 0), 0) } : null }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
   }
   return s;
@@ -53,7 +53,7 @@ const crudoDe = c => { let a = 0, b = 0; const L = c.dept_breakdown.length ? c.d
  */
 function llamadaDe(e, h) {
   const paso = (d, cod) => (d.estado === 'sin_llamar' ? null : { codigo: cod, firme: d.estado === 'llamada', desde: h[d.desde].time, ...(d.estado === 'llamada' ? { captured_at: h[d.i].time, pct_actas: h[d.i].pct_actas, en_duda: d.en_duda } : {}) });
-  if (e.tipo === 'segunda') { const d = decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.prob, alerta: x.alerta }))); return [paso(d, e.candidatos[d.lado === 'A' ? 0 : 1].codigo)].filter(Boolean); }
+  if (e.tipo === 'segunda') { const d = decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.prob, alerta: x.alerta || x.espera, m: x.proy, margen: x.hi - x.proy }))); return [paso(d, e.candidatos[d.lado === 'A' ? 0 : 1].codigo)].filter(Boolean); }
   return [...new Set(h.flatMap(x => x.pasan))].map(k => paso(decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.pasan.includes(k) ? 1 : 0.5, alerta: '' }))), k)).filter(Boolean);
 }
 

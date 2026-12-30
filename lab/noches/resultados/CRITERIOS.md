@@ -468,3 +468,27 @@ La página suma las 7,000 de ZF y las 5,000 primeras vueltas de W, Y1 e Y4: **4 
 **2011, 2016 y 2021 en la página.** En las mismas noches, el error medio de toda la noche (mediana de 120, en puntos de diferencia) pasa de 0.40 a 0.27 en 2016 y de 0.18 a 0.15 en 2021, y sube de 0.11 a 0.16 en 2011. Con 42% de actas, el de 2021 sube de 0.3 a 0.6. Se cambiaron los tres.
 
 **ZF contra F, en las mismas 7,000 noches** (semilla 7001, corridas otra vez con la versión actual; no se guardaron): las llamadas equivocadas pasan de **8 a 2**. De las 8 de antes, 6 ahora anuncian bien, 1 espera hasta el final y 1 sigue mal (diferencia de 0.06 puntos). Hay 1 nueva, por 0.10 puntos. Con rival nuevo, el error con 10% a 30% de actas baja 23% (2.70 a 2.09 si cambió uno y 2.63 a 1.98 si cambiaron los dos), y se anuncia igual de temprano. Con los mismos rivales no cambia nada.
+
+## Examen AA: la prueba extrema. Anotado antes de correrlo
+
+Pedido del usuario: 5,000 finales inventadas que terminan con 0.01 a 0.5 puntos de diferencia, con candidatos nuevos, sin base o con una base equivocada, y con lo menos probable encima ("es el Perú, puede pasar todo"). En cada noche corren los dos modelos: Quipu y el cruce (`backend/model/cruce.js`, con qué % de actas uno pasa al otro en el conteo de ONPE). Código: `lab/noches/extrema.js`; las 16 rarezas, en `RARO` de `inventadas.js`.
+
+**Reparto.** 1,000 noches por cada décima (0.01 a 0.1, ..., 0.4 a 0.5) y 1,000 por cada base (los mismos rivales, un candidato nuevo, dos, base equivocada, sin base). Cuatro de cada diez sin rarezas, cuatro con una y dos con dos o tres. Se mira un corte por punto al final, y cuatro de cada diez noches se empieza a mirar tarde. Semillas 8201 a 8205.
+
+**Lo que se cambió antes, con 1,100 noches de práctica (semillas 8102 y 8103).** Las rarezas encontraron tres supuestos equivocados; ninguno se arregla por caso:
+1. Un % de actas que no cuadra con los votos se ignoraba siempre. Si se sostiene mientras el conteo avanza, ahora manda (una región que casi no va a votar, mesas que no se instalan).
+2. Los votos de distritos atrasados se contaban aparte y se proyectaban dos veces.
+3. Se anunciaba aunque la proyección se hubiera salido del margen que ella misma dio hace un rato, o sin haber visto casi nada del extranjero cuando puede cambiar quién gana.
+
+| | Qué | Se aprueba si |
+|---|---|---|
+| AA1 | Noches sin rarezas | 0.5% o menos de anuncios equivocados y margen de 95% o más |
+| AA2 | Con rarezas, sin contar las de AA3 | 2.5% o menos y margen de 88% o más |
+| AA3 | Actas anuladas en el bastión de uno, o ánforas quemadas que cierran al final sin votos | Sin límite: nadie puede saberlo antes de que pase. Se informa aparte |
+| AA4 | Sin rarezas, diferencia de 0.3 a 0.5, con 98% de actas | Quipu tiene adelante al que gana en 97% o más |
+| AB1 | El cruce, cuando Quipu está 99% seguro y van 90% de actas o más (sin AA3) | Ocurre en 90% o más, y el rango lo contiene en 85% o más |
+| AB2 | Error típico del cruce | 1 punto de actas o menos entre 90% y 95%, y 0.3 o menos entre 95% y 98% |
+| AC | **No bajar la guardia:** las mismas noches de los exámenes que cita la página (ZF, ZA, ZB, ZC, ZE, ZI, W, Y1, Y4), otra vez con la versión nueva | Ni un anuncio equivocado más que antes en el total, y el margen no baja más de 0.2 |
+| AD | La noche real de 2026, completa | El anuncio no se atrasa, y el margen contiene el resultado en 100% |
+
+Si AC o AD fallan, el cambio que lo cause no entra, aunque mejore la prueba extrema.

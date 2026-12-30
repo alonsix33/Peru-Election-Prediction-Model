@@ -30,7 +30,7 @@
     grilla: [1, 2, 4, 7],                                                      // dispersión propia de cada distrito que se prueba
     vmesa: 200, binom: 10000, chico: 15000,                                    // votos por acta y ruido de muestreo (4 × varianza máxima)
     obs_acta: 21, obs_anula: 0.02,                                             // actas observadas
-    umbral: 0.975, max_vacio: 0.15, max_sel: 8, max_eta: 0.2,                  // reglas para llamar
+    umbral: 0.975, max_vacio: 0.15, max_sel: 8, max_eta: 0.2, vuelco: 40,       // reglas para llamar
   };
   const NUDOS = Array.from({ length: 10 }, (_, i) => 5 + 10 * i);
 
@@ -156,7 +156,9 @@
         for (const u of us) { const v = [last[u][0] * fk, last[u][1] * fr]; d.set(u, v); }
       }
       for (const us of faltan.values()) for (const u of us) acum(u.slice(0, 4), d.get(u));
-      // Votos que la provincia tiene y sus distritos no: falla de lectura (se reparten) o distrito fuera de catálogo (van aparte)
+      // Votos que la provincia tiene y sus distritos no. Falta un distrito: se reparten entre los que no vinieron. Distrito fuera de catálogo: van
+      // aparte. Distritos que el corte trajo atrasados: son de ellos, según lo que ya llevan. Contarlos aparte los proyectaba dos veces
+      const fuera = new Map(); for (const [u, v] of leer(snap.district_breakdown)) if (!ix.has(u)) { const a = fuera.get(u.slice(0, 4)) || [0, 0]; a[0] += v[0]; a[1] += v[1]; fuera.set(u.slice(0, 4), a); }
       const extra = new Map(); let rell = 0; // rell: votos sin detalle distrital, repartidos por supuesto
       for (const [q6, t] of pv) {
         const q = q6.slice(0, 4), dep = q.slice(0, 2);
@@ -167,7 +169,11 @@
         if (x > 0.15 * (t[0] + t[1]) && libres.length) {
           const W = libres.reduce((s, i) => s + V0[i], 0), rm = libres.reduce((s, i) => s + V0[i] * ref[i], 0) / W, c = 100 * xk / x; rell += 0.5 * x;
           for (const i of libres) { const w = V0[i] / W, sh = clip(ref[i] + c - rm, 1, 99) / 100; d.set(U[i], [x * w * sh, x * w * (1 - sh)]); }
-        } else { const e = extra.get(dep) || [0, 0]; e[0] += xk; e[1] += xr; extra.set(dep, e); }
+        } else {
+          const nv = fuera.get(q) || [0, 0], vi = (porProv.get(q) || []).filter(i => d.has(U[i])), T = a[0] + a[1], ek = vi.length ? Math.min(xk, nv[0]) : xk, er = vi.length ? Math.min(xr, nv[1]) : xr;
+          if (ek + er > 0) { const e = extra.get(dep) || [0, 0]; e[0] += ek; e[1] += er; extra.set(dep, e); }
+          for (const i of vi) { const z = d.get(U[i]), w = (z[0] + z[1]) / T; d.set(U[i], [z[0] + (xk - ek) * w, z[1] + (xr - er) * w]); }
+        }
       }
       est.last = Object.fromEntries(d);
       const k = new Float64Array(n), r = new Float64Array(n), pct = new Map();
@@ -187,6 +193,11 @@
       return { k, r, pct, extra, relleno: rell / Math.max(tot, 1) };
     }
 
+    /** ¿La relación entre votos y % de actas de un departamento sigue igual mientras su conteo avanza? Un dato corrupto no se sostiene. */
+    function sostiene(est, d, f, x) {
+      const M = est.actas = est.actas || {}, a = M[d]; if (!a || Math.abs(x - a[1]) > 0.1 || f < a[0] - 0.02) { M[d] = [f, x, 0]; return false; }
+      if (f - a[0] >= 0.05 || (f >= 0.999 && a[0] >= 0.999)) a[2] = 1; return a[2] === 1;
+    }
     function domestico({ k, r, pct, extra, relleno }, est) {
       const v = new Float64Array(n), V = Float64Array.from(V0);
       for (let i = 0; i < n; i++) v[i] = k[i] + r[i];
@@ -195,10 +206,12 @@
         const J = porDep[i], f = pct.has(dl[i]) ? pct.get(dl[i]) : NaN;
         let vd = 0, t0 = 0; for (const j of J) { vd += v[j]; t0 += V[j]; }
         let t = t0;
-        // Un % de actas incompatible con los votos (±40%) se ignora: es un dato corrupto, no información
-        if (Number.isFinite(f) && f > 0.02 && vd > 0 && Math.abs(Math.log(vd / f / t0)) < p.max_incoh) {
-          const s1 = 0.10 * (1 - f) + 0.004, w = (1 / s1 ** 2) / (1 / s1 ** 2 + 1 / p.crec ** 2);
-          t = Math.exp(w * Math.log(vd / f / (1 + 0.05 * (1 - f))) + (1 - w) * Math.log(t0));
+        // Un % de actas incompatible con los votos (±40%) puede ser un dato corrupto, o que ahí votó mucha menos gente. Al principio se ignora;
+        // si se sostiene mientras el conteo avanza, manda sobre lo esperado (examen AA: una región que casi no fue a votar)
+        const hay = Number.isFinite(f) && f > 0.02, cuadra = hay && vd > 0 && Math.abs(Math.log(vd / f / t0)) < p.max_incoh, cree = hay && !cuadra && sostiene(est, dl[i], f, vd / f / t0);
+        if (cuadra || cree) {
+          const s1 = 0.10 * (1 - f) + 0.004, w = cree ? 1 : (1 / s1 ** 2) / (1 / s1 ** 2 + 1 / p.crec ** 2);
+          t = vd > 0 ? Math.exp(w * Math.log(vd / f / (1 + 0.05 * (1 - f))) + (1 - w) * Math.log(t0)) : 0;
         }
         t = Math.max(t, vd); if (votos) { for (const j of J) V[j] = Math.max(votos[j], v[j]); continue; }
         const ff = Number.isFinite(f) ? f : 0, rem = J.map(j => Math.max(V[j] * t / t0 - v[j], 0.02 * V[j] * (1 - ff))), S = rem.reduce((a, b) => a + b, 0);
@@ -364,6 +377,12 @@
     }
 
     /**
+     * Lo que impide anunciar, aunque la proyección esté bien: del extranjero no se ha visto casi nada y puede cambiar quién gana. Es el voto que
+     * más se mueve de una elección a otra, y nadie sabe cómo vota hasta que llega (examen AA: el extranjero volcado y contado al final).
+     */
+    const espera = (media, E, T) => (E.contado < 0.03 * E.N && Math.abs(media - 50) < p.vuelco * E.N / T ? 'falta ver el extranjero, y puede cambiar quién gana' : '');
+
+    /**
      * Proyecta un corte.
      * @param {Object} snap  mismo formato que project() del proyector v2
      * @param {Object} [est] memoria entre cortes; se modifica. Pasar SIEMPRE el mismo objeto, en orden cronológico.
@@ -378,7 +397,7 @@
       const vOb = (100 / T) ** 2 * (ob.actas * (p.obs_acta / 2) ** 2 + (p.obs_anula * ob.votos / 2) ** 2);
       const sd = Math.sqrt((D.N / T) ** 2 * D.var + (E.N / T) ** 2 * E.var + ((100 * E.K / Math.max(E.N, 1) - media) / T) ** 2 * E.varVol + vOb);
       const pw = cdf((media - 50) / sd), mot = motivo(pw, D);
-      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, alerta: mot === 'diferencia dentro del margen' ? '' : mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
+      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, espera: espera(media, E, T), alerta: mot === 'diferencia dentro del margen' ? '' : mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
     }
     { const D0 = domestico(limpiar({}, {}), {}); previo = { m: D0.m, v: D0.varInfo }; }
     return { proyectar, limpiar, U, ref, params: p };
