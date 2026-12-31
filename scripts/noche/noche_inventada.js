@@ -11,7 +11,7 @@
  */
 const path = require('path'), R = path.join(__dirname, '..', '..'), I = require(R + '/lab/noches/inventadas'), W = require(R + '/lab/noches/mundo'), { ELECCIONES } = require(R + '/backend/config/elecciones'), cortes = require(R + '/backend/services/cortes'), express = require(R + '/backend/node_modules/express');
 /* Nada de esto puede sonar a alguien real ni a una indirecta: ningún apellido de candidato o de presidente, ninguno que hable de una región o de un grupo
- * (el usuario pidió sacar "Serrano"), y partidos que son objetos. "Camino Claro" se fue por parecerse a Sendero Luminoso y a Un Camino Diferente.
+ * (el usuario pidió sacar "Serrano"), y partidos que son objetos: un nombre con verbo, camino, pueblo o causa siempre termina pareciéndose a uno real.
  * Los colores salen de PALETA (backend/services/quipu.js), lejos de los de los partidos peruanos. scripts/pruebas/servicio.js lo revisa. */
 const NOMBRES = ['Ana', 'Bruno', 'Carla', 'Darío', 'Elsa', 'Fabio', 'Gala', 'Héctor', 'Irma', 'Joel', 'Karen', 'Lalo', 'Mara', 'Nilo', 'Olga', 'Paco', 'Rita', 'Saúl', 'Tina'], APELLIDOS = ['Marín', 'Robles', 'Ibarra', 'Lozano', 'Bernal', 'Ferrer', 'Lara', 'Varela', 'Ayala', 'Beltrán', 'Sandoval', 'Mena', 'Esteves', 'Lira', 'Quintana', 'Arroyo', 'Nogales', 'Vidal', 'Solano'];
 const PARTIDOS = ['Partido del Faro', 'Partido de la Brújula', 'Partido del Puente', 'Partido del Reloj', 'Partido de la Cometa', 'Partido del Molino', 'Partido del Ancla', 'Partido de la Linterna', 'Partido del Trompo', 'Partido del Muelle'];
