@@ -598,3 +598,7 @@ Otras 800 finales, semilla 8501: `node lab/noches/extrema.js 0-800 8501 examen_A
 | AF5 | 0 anuncios equivocados, igual que antes. Margen de 98.43% a 98.92% | Aprobado |
 | AF6 | Anuncio el 9 de junio a la 1:38 a. m. con 95.408% de actas, igual que antes. Margen en 926 de 926 | Aprobado |
 
+## Todo otra vez, con la versión final
+
+**AA, las mismas 5,000 noches.** Los archivos `examen_AA_*` guardan estas. Sin rarezas, idénticas (12 de 1,965: AA1 sigue sin aprobarse). Con rarezas, de 58 a 53 anuncios equivocados (2.1%) y margen de 92.1% a 92.7%. Con actas anuladas o ánforas quemadas, de 120 a 121. En total, de 190 a 186.
+

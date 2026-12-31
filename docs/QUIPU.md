@@ -133,10 +133,10 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 |---|---|---|---|
 | **Con la versión actual (diciembre de 2026)** | | | |
 | ZA. Votos reales, tipos de llegada conocidos | 1,200 | 6 | 0 |
-| ZB. Votos reales, tipos nunca usados para ajustar | 900 | 18 | 6, todas partiendo de una final con otro rival |
+| ZB. Votos reales, tipos nunca usados para ajustar | 900 | 18 | 3, todas partiendo de una final con otro rival |
 | ZC y ZE. 2016 y 2021 en vivo | 480 | 2 y 2 | 0 |
 | ZI. 2011, repetida | 820 | 3, 7 y 1 | 0 |
-| ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 3, por menos de 0.2 puntos y con rival nuevo |
+| ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 1, por 0.06 puntos y con rival nuevo |
 | W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 1 |
 | **Con versiones anteriores** | | | |
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
@@ -155,7 +155,7 @@ El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: 
 
 **C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
 
-**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 6 llamadas equivocadas, todas en ZB.
+**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 3 llamadas equivocadas, todas en ZB. Son las mismas noches de antes, repetidas con las reglas de fines de diciembre: eran 6 en ZB y 3 en ZF, y no apareció ninguna nueva (`lab/noches/repetir.js`).
 
 **Las dos noches reales de 2026, completas** (exámenes L y M). En la segunda vuelta, 926 cortes: el resultado queda dentro del margen en todos, con error medio de 0.02 puntos (0.03 sin observadas). En la primera, con la llegada más engañosa que se conoce, ninguna llamada equivocada.
 
@@ -197,8 +197,8 @@ Sin rarezas, cuántas veces iba adelante quien terminó ganando. Entre paréntes
 | 0.4 a 0.5 | 98% (71%) | 100% (81%) | 100% (92%) |
 
 - **Sin rarezas anunció mal en 0.61% de las noches, y el límite era 0.5%: no aprobó.** Nueve de los 12 errores parten de una base equivocada, en contra de la guía. Siguiéndola son 3 de 1,585.
-- **Con rarezas,** 58 de 2,521 (2.3%).
-- **Si al final se anulan actas o se cierra sin contar ánforas quemadas,** 120 de 514. Nadie puede saberlo antes de que pase.
+- **Con rarezas,** 53 de 2,521 (2.1%).
+- **Si al final se anulan actas o se cierra sin contar ánforas quemadas,** 121 de 514. Nadie puede saberlo antes de que pase.
 - **Anunciar con 95% de actas o más casi no falla** (1 de cada 200). En finales de menos de medio punto, los pocos anuncios anteriores al 85% salen mal entre un tercio y la mitad de las veces.
 
 ## Lo que se probó
@@ -295,7 +295,7 @@ Es 2% de los votos y la mayor duda que queda al final. De la ventaja de Keiko en
 - Un segundo lugar decidido por 0.13 puntos, como el de 2026, no se puede llamar temprano. Ningún modelo honesto puede.
 - Si se anulan actas en bloque, Quipu no lo anticipa: solo reserva 2% de los votos observados como duda.
 - **En una final que termina con menos de 0.1 puntos (unos 18 mil votos), con 98% de las actas Quipu tiene adelante al que gana en 3 de cada 4 noches.** El conteo de ONPE, en 6 de cada 10. Ahí nadie debería anunciar, y Quipu casi nunca lo hace.
-- Si una lectura falla y no trae un departamento, vale lo último que se vio de él (`backend/model/completar.js`). Si el lector nunca lo vio, no hay cómo saberlo: sale la alerta de que falta representación.
+- **Lecturas que fallan** (examen AF: 800 noches, 0 anuncios equivocados). Si no llega un departamento, vale lo último que se vio de él (`backend/model/completar.js`). Si un distrito llega atrasado y su provincia no, esos votos se cuentan, pero no le cambian su % a ningún distrito: sumárselos hacía que Quipu aprendiera una tendencia que no existe y anunciara mal. Si el lector nunca lo vio, no hay cómo saberlo: sale la alerta de que falta representación.
 - Los datos entran por un navegador abierto en la página de ONPE. Si ONPE cambia su página, hay que ajustar el recolector.
 
 ## Si se cambia el modelo
