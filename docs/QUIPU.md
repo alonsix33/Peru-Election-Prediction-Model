@@ -45,7 +45,7 @@ La base ayuda al comienzo, a los 40% de actas ya da lo mismo, y si está equivoc
 |---|---|---|---|
 | Un candidato que se dispara (W) | 3,000 | 0 | 98.9%; al que se dispara, 98.7% con la mitad de las actas |
 | Primeras vueltas comunes (Y1) | 1,000 | 0 | 99.8% |
-| Dos sorpresas a la vez y el recolector fallando (Y4) | 1,000 | 1 | 98.4% a 99.0% |
+| Dos sorpresas a la vez y el recolector fallando (Y4) | 1,000 | 0 | 98.8% a 99.0% |
 
 ## Actas observadas
 Las actas que van al JEE no se suman al conteo por días, pero **ONPE ya muestra sus votos por mesa**. En la segunda vuelta de 2026 fueron 1,694: sumaban +48,514 votos netos para Keiko y al resolverse contaron +49,239. Quipu las usa si el recolector las manda.
@@ -137,7 +137,7 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 | ZC y ZE. 2016 y 2021 en vivo | 480 | 2 y 2 | 0 |
 | ZI. 2011, repetida | 820 | 3, 7 y 1 | 0 |
 | ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 1, por 0.06 puntos y con rival nuevo |
-| W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 1 |
+| W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 0 |
 | **Con versiones anteriores** | | | |
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
 | B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
@@ -155,7 +155,7 @@ El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: 
 
 **C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
 
-**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 3 llamadas equivocadas, todas en ZB. Son las mismas noches de antes, repetidas con las reglas de fines de diciembre: eran 6 en ZB y 3 en ZF, y no apareció ninguna nueva (`lab/noches/repetir.js`).
+**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 3 llamadas equivocadas, todas en ZB. Son las mismas noches de antes, repetidas con las reglas de fines de diciembre: eran 6 en ZB, 3 en ZF y 1 en Y4, y no apareció ninguna nueva (`lab/noches/repetir.js`).
 
 **Las dos noches reales de 2026, completas** (exámenes L y M). En la segunda vuelta, 926 cortes: el resultado queda dentro del margen en todos, con error medio de 0.02 puntos (0.03 sin observadas). En la primera, con la llegada más engañosa que se conoce, ninguna llamada equivocada.
 

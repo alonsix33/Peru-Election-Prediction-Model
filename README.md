@@ -23,7 +23,7 @@ Proyecta elecciones presidenciales peruanas. Tiene dos partes independientes:
 | Cuándo puede llamar (mediana) | Con más de 4 puntos de diferencia, entre 40% y 48% de actas; con 2 a 4, al 74%; con menos de medio punto, recién al final |
 | Un candidato que se dispara al final (primera vuelta) | 0 equivocadas de 3,000 países inventados. Con la mitad de las actas, el margen lo contiene 98.7% de las veces |
 | Finales reñidas, con un rival nuevo | 0 equivocadas de 4,000, sobre mesas reales |
-| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,160 noches con votos de 2016, 2021 y 2026; 1 de 5,000 en elecciones inventadas, con hasta 38 candidatos |
+| Llamar a los que pasan (primera vuelta) | 0 equivocadas de 1,160 noches con votos de 2016, 2021 y 2026; 0 de 5,000 en elecciones inventadas, con hasta 38 candidatos |
 
 En 2016 y 2021 los votos son reales, pero el orden de llegada es estimado. El de las dos vueltas de 2026 se reconstruyó acta por acta. Detalle y límites en [docs/QUIPU.md](docs/QUIPU.md).
 

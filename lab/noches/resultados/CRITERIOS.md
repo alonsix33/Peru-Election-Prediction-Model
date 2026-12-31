@@ -602,3 +602,15 @@ Otras 800 finales, semilla 8501: `node lab/noches/extrema.js 0-800 8501 examen_A
 
 **AA, las mismas 5,000 noches.** Los archivos `examen_AA_*` guardan estas. Sin rarezas, idénticas (12 de 1,965: AA1 sigue sin aprobarse). Con rarezas, de 58 a 53 anuncios equivocados (2.1%) y margen de 92.1% a 92.7%. Con actas anuladas o ánforas quemadas, de 120 a 121. En total, de 190 a 186.
 
+**AC, no bajar la guardia. Aprobado.** Las 15,400 noches de los exámenes que cita la página, repetidas con la versión final (`lab/noches/repetir.js`). Ningún anuncio equivocado nuevo:
+
+| | Noches | Equivocadas antes | Ahora | Margen antes | Ahora |
+|---|---|---|---|---|---|
+| Votos reales (ZA, ZB, ZC, E, ZI, I3) | 3,400 | 6 | 3 | 97.2% a 100% | igual (la mayor baja, 0.01) |
+| Segundas vueltas inventadas (ZF) | 7,000 | 3 | 1 | 99.4% a 99.7% | igual |
+| Primeras vueltas inventadas (W, Y1, Y4) | 5,000 | 1 | 0 | 98.4% a 99.8% | igual o mejor (Y4, de 98.4% a 98.9%) |
+
+Los archivos de cada examen guardan estas noches. Las de Y4 con el lector que falla se corrieron otra vez después de corregir el atraso; en el resto nada llega atrasado y salen idénticas (230 comprobadas).
+
+**AD. Aprobado.** La noche real de 2026: mismo anuncio, a la misma hora, y el margen contiene el resultado en 926 de 926.
+

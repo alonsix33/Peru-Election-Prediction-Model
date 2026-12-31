@@ -9,6 +9,6 @@ export default function Puntos({ de, que }) {
   return (
     <figure className="puntos"><Errores de={de} />
       <svg viewBox={`0 0 ${COL * D} ${FILAS * D}`} role="img" aria-label={`${num(N, 0)} puntos, ${fallas} de ellos resaltados`}><path d={Array.from({ length: FILAS }, (_, y) => `M2 ${y * D + 2}H${Math.min(COL, N - y * COL) * D}`).join('')} />{malas.map(([x, y]) => <circle key={`${x} ${y}`} cx={dentro(x * D + 2, COL * D)} cy={dentro(y * D + 2, FILAS * D)} r="8" />)}</svg>
-      <figcaption>Cada bolita es {que}. Las rojas son los errores.</figcaption></figure>
+      <figcaption>Cada bolita es {que}. {fallas === 1 ? 'La roja es el error.' : 'Las rojas son los errores.'}</figcaption></figure>
   );
 }
