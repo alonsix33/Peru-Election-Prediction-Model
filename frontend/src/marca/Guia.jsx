@@ -12,7 +12,7 @@ import Quipu from '../Quipu';
 import Aguja from '../resultados/Aguja';
 import Cedula from '../resultados/Cedula';
 import { Cabeza, Franja } from '../resultados/Resultados';
-import { leer } from '../resultados/estado';
+import { leer, sobre } from '../resultados/estado';
 import r1 from '../en_vivo/r1.json';
 import r2 from '../en_vivo/r2.json';
 
@@ -30,7 +30,6 @@ const COLORES = [
     ['Papel', 'papel', 'El fondo.'], ['Arena', 'arena', 'Fondo de la historia de cada año.'], ['Pista', 'pista', 'Lo que falta llenar de una barra, y el mapa.'], ['Línea', 'linea', 'Separa filas.'], ['Apagado en barras', 'apagado-barra', 'Lo mismo que Apagado, en barras y bolitas.']]],
 ];
 const CANDIDATOS = [['Café', '#6b4220'], ['Rosado', '#d066b1'], ['Oliva', '#8c8438'], ['Petróleo', '#4a7278']];
-const luz = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, sobre = h => (luz(h) > 0.4 ? '#111111' : '#ffffff');
 function Color({ nombre, v, uso, hex }) {
   const [h, poner] = useState(hex || '#000000'); useEffect(() => { if (hex) return; const x = getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim(); poner(x.length === 4 ? '#' + [...x.slice(1)].map(c => c + c).join('') : x); }, [v, hex]);
   return <li><span className="muestra" style={{ background: h, color: sobre(h) }}>{h}</span><b>{nombre}</b>{v && <code>var(--{v})</code>}{uso && <p>{uso}</p>}</li>;
@@ -67,7 +66,7 @@ function Guia() {
         <section id="logo"><h1>Una Q, una aguja y una cuerda con nudos</h1><p className="g-intro">El logo junta las tres cosas que es <Quipu />: la letra de su nombre, la aguja que dice quién va adelante y el quipu, la cuerda donde los incas llevaban las cuentas.</p>
           <div className="g-logos"><figure className="papel"><Marca t="var(--tinta)" /><figcaption><b>Suelto</b>Junto al nombre, sobre blanco.</figcaption></figure><figure className="azul"><Marca t="var(--papel)" a="var(--amarillo)" /><figcaption><b>Sobre azul</b>Iconos y la imagen al compartir.</figcaption></figure><figure className="papel"><Marca t="var(--tinta)" a="var(--tinta)" /><figcaption><b>Una tinta</b>Si solo hay un color.</figcaption></figure></div>
           <h3>Tamaño y espacio</h3><p>Alrededor va libre, como mínimo, el ancho del nudo de la punta. Suelto, no baja de 20 píxeles; como icono, llega a 16.</p><p className="g-tam">{[64, 40, 28, 20].map(n => <span key={n} style={{ width: n, height: n }}><Marca t="var(--tinta)" /></span>)}{[48, 32, 16].map(n => <span key={n} className="g-app" style={{ width: n, height: n }}><Marca t="var(--papel)" a="var(--amarillo)" /></span>)}</p>
-          <h3>Así no</h3><ul className="g-no"><li><Marca t="var(--tinta)" a="#ea6a14" /><span>Otros colores. El naranja es de un candidato.</span></li><li><Marca t="var(--tinta)" anillo="M32 9A23 23 0 1 1 31.99 9" /><span>El anillo cerrado. Parece una lupa.</span></li><li><Marca t="var(--tinta)" giro={-90} /><span>Girado. Deja de ser una Q.</span></li><li className="azul"><Marca t="var(--tinta)" a="var(--tinta)" /><span>Negro sobre azul. No se ve.</span></li></ul></section>
+          <h3>Así no</h3><ul className="g-no"><li><Marca t="var(--tinta)" a="#dc4a0d" /><span>Otros colores. El naranja es de un candidato.</span></li><li><Marca t="var(--tinta)" anillo="M32 9A23 23 0 1 1 31.99 9" /><span>El anillo cerrado. Parece una lupa.</span></li><li><Marca t="var(--tinta)" giro={-90} /><span>Girado. Deja de ser una Q.</span></li><li className="azul"><Marca t="var(--tinta)" a="var(--tinta)" /><span>Negro sobre azul. No se ve.</span></li></ul></section>
         <section id="reglas"><h2>Las siete reglas</h2><p>Si una decisión de diseño no está escrita en ningún lado, se resuelve con estas.</p><ol className="g-reglas">{REGLAS.map(([a, x]) => <li key={a}><b>{a}</b><p>{x}</p></li>)}</ol></section>
         <section id="colores"><h2>Colores</h2>{COLORES.map(([t, x, C]) => <div key={t}><h3>{t}</h3><p>{x}</p><ul className="g-colores">{C.map(([n, v, u]) => <Color key={v} nombre={n} v={v} uso={u} />)}</ul></div>)}
           <h3>Candidatos</h3><p>Cada quien toma uno, en este orden, y lo conserva en las dos vueltas. Nunca azul ni amarillo: esos ya significan otra cosa.</p><ul className="g-colores">{CANDIDATOS.map(([n, h]) => <Color key={h} nombre={n} hex={h} />)}</ul></section>

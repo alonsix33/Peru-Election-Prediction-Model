@@ -2,6 +2,9 @@ import { probabilidad } from '../textos';
 
 /* De la respuesta del servidor a lo que dibuja la página. Aquí no hay nombres de candidatos: todo llega con los datos. */
 export const GRIS = '#6d6d6d';
+const luz = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** Texto sobre el color de un candidato: blanco, o tinta si es claro. Hay partidos de verde claro y de amarillo */
+export const sobre = h => (luz(h) > 0.3 ? '#111111' : '#ffffff');
 
 /** Segunda vuelta: el primer candidato va a la derecha de la aguja (ventaja positiva) y el segundo a la izquierda. */
 export function leer(j) {

@@ -13,27 +13,29 @@ import Quipu, { conQuipu } from '../Quipu';
  * 2026: la noche completa, reconstruida acta por acta (lab/historico). 2011, 2016 y 2021: mediana de 120 repeticiones que pasan por cada cifra publicada
  * (exámenes I3 y E). La de 2011 es la prueba a ciegas: no se usó para construir nada.
  * confirma y anuncio: % de actas desde el que la página habría dicho "Falta confirmar quién gana" (80% de probabilidad, sin alerta) y "Gana".
+ * col: el color del partido. Juntos por el Perú, verde; Perú Libre y Gana Perú, rojo (más oscuro que el oficial, para separarlo del naranja de Keiko);
+ * Peruanos por el Kambio, magenta. Cómo se verificaron: backend/config/elecciones.js y brandbook/README.md.
  * noches.json: [% de actas, conteo, proyección, margen de error, hora], en puntos de diferencia a favor de Keiko. */
 const ANOS = [
-  { a: '2026', rival: 'Sánchez', col: '#0f6b45', titulo: 'El año en que se adelantó', gano: 'Keiko', confirma: 91.37, anuncio: 95.41, pasos: [
+  { a: '2026', rival: 'Sánchez', col: '#5cbe12', titulo: 'El año en que se adelantó', gano: 'Keiko', confirma: 91.37, anuncio: 95.41, pasos: [
     [4.52, '7 de junio, 7:22 p. m.', 'ONPE muestra ganando a Keiko por 6.6 puntos. Quipu calcula que van a quedar casi empatados.'],
     [93.92, '8 de junio, 12:58 p. m.', 'Sánchez pasa adelante en el conteo de ONPE. Quipu sigue viendo ganadora a Keiko.'],
     [95.41, '9 de junio, 1:38 a. m.', 'Quipu ya está seguro: habría anunciado a Keiko. ONPE todavía mostraba ganando a Sánchez.'],
     [100, '29 de junio: ganó por unos 50 mil votos']],
     cifra: '3 días antes', sig: 'que el conteo de ONPE, Quipu habría dicho que ganaba Keiko.' },
-  { a: '2021', rival: 'Castillo', col: '#a3243b', titulo: 'El año en que el conteo dio la vuelta', gano: 'Castillo', confirma: 92.6, pasos: [
+  { a: '2021', rival: 'Castillo', col: '#a30101', titulo: 'El año en que el conteo dio la vuelta', gano: 'Castillo', confirma: 92.6, pasos: [
     [42, 'Primer reporte', 'ONPE muestra ganando a Keiko por 5.8 puntos. Parece decidido, pero Quipu calcula que Castillo va a pasar adelante.'],
     [78, 'Más tarde', 'La ventaja de Keiko en el conteo de ONPE se achica: llegan las actas de donde Castillo es más fuerte.'],
     [93, 'Casi al final', 'Castillo pasa adelante en el conteo de ONPE. Quipu lo calculaba desde el primer reporte.'],
     [100, 'Todo contado: ganó por unos 44 mil votos']],
     cifra: '0.6 puntos', sig: 'de error tenía Quipu, en promedio, con apenas 42% de las actas contadas. El conteo de ONPE tenía 6.1.' },
-  { a: '2016', rival: 'Kuczynski', col: '#a8327d', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', confirma: 94.6, pasos: [
+  { a: '2016', rival: 'Kuczynski', col: '#e2007a', titulo: 'El año en que tocaba esperar', gano: 'Kuczynski', confirma: 94.6, pasos: [
     [36.1, 'Primer reporte', 'ONPE muestra ganando a Kuczynski. Quipu se inclina un poco por Keiko, pero su margen de error es enorme. No nombra a nadie.'],
     [69.6, 'Más tarde', 'Quipu ya los ve casi empatados, y su margen de error bajó a la mitad.'],
     [94.6, 'Casi al final', 'Quipu calcula que ganaría Kuczynski, por 0.24 puntos. Es justo lo que pasó, pero con tan poca diferencia prefiere esperar.'],
     [100, 'Todo contado: ganó por unos 41 mil votos']],
     cifra: '120 de 120', sig: 'veces acertó quién ganó, al volver a contar esta elección con las actas en otro orden.' },
-  { a: '2011', rival: 'Humala', col: '#0e7c86', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', confirma: 80, anuncio: 82, pasos: [
+  { a: '2011', rival: 'Humala', col: '#a30101', titulo: 'La elección que Quipu nunca había visto', gano: 'Humala', confirma: 80, anuncio: 82, pasos: [
     [75.3, '5 de junio, 10:07 p. m.', 'ONPE los muestra casi iguales. Quipu calcula que Humala ganaría por 3.4 puntos.'],
     [82, 'Cerca de la medianoche', 'Quipu ya está seguro: habría anunciado que gana Humala.'],
     [95.2, '7 de junio, 11:38 a. m.', 'La ventaja de Humala en el conteo de ONPE llega a 3.2 puntos: casi lo mismo que Quipu calculaba la primera noche.'],
@@ -66,7 +68,7 @@ function Noche({ y, k, ir, sigue }) {
   const di = v => (Math.abs(v) < 0.005 ? 'Empate' : <>{v > 0 ? 'Keiko' : y.rival}<em>{puntos(v)} de ventaja</em></>);
   return (
     <>
-      <div className="n-aguja"><div className="aguja"><Dial z={z} izq={{ nombre: y.rival, color: y.col }} der={{ nombre: 'Keiko', color: '#ea6a14' }} etiqueta={`Aguja de ${y.a}: Keiko contra ${y.rival}`} /></div>
+      <div className="n-aguja"><div className="aguja"><Dial z={z} izq={{ nombre: y.rival, color: y.col }} der={{ nombre: 'Keiko', color: '#dc4a0d' }} etiqueta={`Aguja de ${y.a}: Keiko contra ${y.rival}`} /></div>
         <p className="dicho"><b className={fin || anuncia ? 'si' : undefined}>{fin ? `Ganó ${y.gano}` : anuncia ? `Gana ${y.gano}` : p >= y.confirma ? 'Falta confirmar quién gana' : 'Sin favorito claro'}</b><span>{actas(p)} de actas</span><span className="o"><small><i />Conteo de ONPE</small>{di(c)}</span><span className="q"><small>Proyección de <Quipu /></small>{di(g)}</span></p></div>
       <div className="n-texto"><h2>{conQuipu(y.titulo)}</h2>
         <ol className="n-tramos">{y.pasos.map(([q, t], i) => <li key={q}><button type="button" aria-label={`Momento ${i + 1} de ${y.pasos.length}: ${t}`} aria-current={i === k ? 'step' : undefined} className={i <= k ? 'ya' : undefined} onClick={() => ir(i)} /></li>)}</ol>

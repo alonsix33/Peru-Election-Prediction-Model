@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { actas, pct, votosDe } from '../textos';
-import { GRIS } from './estado';
+import { GRIS, sobre } from './estado';
 import Quipu from '../Quipu';
 import Distritos from './Distritos';
 import mapa from './mapa.json';
@@ -26,7 +26,7 @@ function Mapa({ e, reg, elegir }) {
 function Partida({ e, q }) {
   const caja = useRef(null), [chica, poner] = useState(null), a = (q.top.find(t => t[0] === e.A.codigo) || [0, 100 - q.top[0][1]])[1], d = Math.abs(a - 50) < 1 ? 1 : 0, A = +a.toFixed(d), P = [[e.B, 100 - a, 100 - A], [e.A, a, A]];   // a la vista suman 100
   useLayoutEffect(() => { const S = [...caja.current.children], ver = () => { const i = S.findIndex(s => s.firstChild.offsetWidth > s.clientWidth); poner(i < 0 ? null : i); }, o = new ResizeObserver(ver); S.forEach(s => { o.observe(s); o.observe(s.firstChild); }); ver(); return () => o.disconnect(); }, []);
-  return <><div className="par" ref={caja}>{P.map(([c, s, t], i) => <div key={c.codigo} style={{ width: `${s}%`, background: c.color }}><span style={i === chica ? { visibility: 'hidden' } : undefined}>{c.corto} {pct(t, d)}</span></div>)}</div>{chica !== null && <p className="pie">{P[chica][0].corto} {e.fin ? 'sacó' : q.proyectado ? 'sacaría' : 'tiene'} {pct(P[chica][2], d)}.</p>}</>;
+  return <><div className="par" ref={caja}>{P.map(([c, s, t], i) => <div key={c.codigo} style={{ width: `${s}%`, background: c.color, color: sobre(c.color) }}><span style={i === chica ? { visibility: 'hidden' } : undefined}>{c.corto} {pct(t, d)}</span></div>)}</div>{chica !== null && <p className="pie">{P[chica][0].corto} {e.fin ? 'sacó' : q.proyectado ? 'sacaría' : 'tiene'} {pct(P[chica][2], d)}.</p>}</>;
 }
 /** Primera vuelta: los tres primeros, con la barra comparada con la del primero */
 function Primeros({ e, q }) {

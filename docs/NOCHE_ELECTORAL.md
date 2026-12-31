@@ -81,7 +81,7 @@ El programa imprime un **parecido** entre esa final y la primera vuelta (de -1 a
 
 **3. Probarla antes de usarla:** `node lab/noches/examen.js 240 1` corre noches al azar en un minuto.
 
-**4.** Completar `r2_2031` en `backend/config/elecciones.js` (dos candidatos; el primero es el que se proyecta) y poner `ELECCION_ACTIVA=r2_2031`.
+**4.** Completar `r2_2031` en `backend/config/elecciones.js` (dos candidatos, cada uno con el `color` de su partido; el primero es el que se proyecta) y poner `ELECCION_ACTIVA=r2_2031`.
 
 ## Si algo sale mal
 | Problema | Qué hacer |
