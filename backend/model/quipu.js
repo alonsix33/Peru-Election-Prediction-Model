@@ -30,7 +30,7 @@
     grilla: [1, 2, 4, 7],                                                      // dispersión propia de cada distrito que se prueba
     vmesa: 200, binom: 10000, chico: 15000,                                    // votos por acta y ruido de muestreo (4 × varianza máxima)
     obs_acta: 21, obs_anula: 0.02,                                             // actas observadas
-    umbral: 0.975, max_vacio: 0.15, max_sel: 8, max_eta: 0.2,                  // reglas para llamar
+    umbral: 0.975, max_vacio: 0.15, max_sel: 8, max_eta: 0.2, vuelco: 40,       // reglas para llamar
   };
   const NUDOS = Array.from({ length: 10 }, (_, i) => 5 + 10 * i);
 
@@ -156,20 +156,27 @@
         for (const u of us) { const v = [last[u][0] * fk, last[u][1] * fr]; d.set(u, v); }
       }
       for (const us of faltan.values()) for (const u of us) acum(u.slice(0, 4), d.get(u));
-      // Votos que la provincia tiene y sus distritos no: falla de lectura (se reparten) o distrito fuera de catálogo (van aparte)
-      const extra = new Map(); let rell = 0; // rell: votos sin detalle distrital, repartidos por supuesto
+      // Votos que la provincia tiene y sus distritos no. De un distrito fuera de catálogo: van aparte. De una provincia sin ningún distrito: se
+      // reparten según lo esperado. El resto queda suelto: la provincia los contó y todavía no se sabe en qué distrito, porque el corte lo trajo
+      // atrasado. No se le suman a ninguno: le cambiarían su %, y de ese cambio el modelo aprendía una tendencia que no existe (examen AE)
+      const fuera = new Map(); for (const [u, v] of leer(snap.district_breakdown)) if (!ix.has(u)) { const a = fuera.get(u.slice(0, 4)) || [0, 0]; a[0] += v[0]; a[1] += v[1]; fuera.set(u.slice(0, 4), a); }
+      const extra = new Map(), suelto = new Map(), supuesto = new Set(); let rell = 0; // rell: votos sin detalle distrital, repartidos por supuesto
       for (const [q6, t] of pv) {
         const q = q6.slice(0, 4), dep = q.slice(0, 2);
         if (!dIx.has(dep)) continue;
         const a = suma.get(q) || [0, 0], xk = Math.max(t[0] - a[0], 0), xr = Math.max(t[1] - a[1], 0), x = xk + xr;
         if (x <= 0 || t[0] + t[1] <= a[0] + a[1]) continue;
-        const libres = (porProv.get(q) || []).filter(i => !d.has(U[i]));
-        if (x > 0.15 * (t[0] + t[1]) && libres.length) {
+        const L = porProv.get(q) || [], libres = L.filter(i => !d.has(U[i]));
+        if (L.length && libres.length === L.length) {
           const W = libres.reduce((s, i) => s + V0[i], 0), rm = libres.reduce((s, i) => s + V0[i] * ref[i], 0) / W, c = 100 * xk / x; rell += 0.5 * x;
-          for (const i of libres) { const w = V0[i] / W, sh = clip(ref[i] + c - rm, 1, 99) / 100; d.set(U[i], [x * w * sh, x * w * (1 - sh)]); }
-        } else { const e = extra.get(dep) || [0, 0]; e[0] += xk; e[1] += xr; extra.set(dep, e); }
+          for (const i of libres) { const w = V0[i] / W, sh = clip(ref[i] + c - rm, 1, 99) / 100; d.set(U[i], [x * w * sh, x * w * (1 - sh)]); supuesto.add(U[i]); }
+        } else {
+          const nv = fuera.get(q) || [0, 0], ek = L.length ? Math.min(xk, nv[0]) : xk, er = L.length ? Math.min(xr, nv[1]) : xr;
+          if (ek + er > 0) { const e = extra.get(dep) || [0, 0]; e[0] += ek; e[1] += er; extra.set(dep, e); }
+          if (x - ek - er > 0) { suelto.set(q, [xk - ek, xr - er]); if (libres.length && x > 0.15 * (t[0] + t[1])) rell += 0.5 * x; }
+        }
       }
-      est.last = Object.fromEntries(d);
+      est.last = Object.fromEntries([...d].filter(x => !supuesto.has(x[0])));
       const k = new Float64Array(n), r = new Float64Array(n), pct = new Map();
       for (const [u, v] of d) { k[ix.get(u)] = v[0]; r[ix.get(u)] = v[1]; }
       const deps = (Array.isArray(snap.dept_breakdown) ? snap.dept_breakdown : []).filter(x => x && typeof x === 'object');
@@ -183,30 +190,41 @@
           for (const j of porDep[i]) { const w = V0[j] / W, sh = clip(ref[j] + t - rm, 1, 99) / 100; k[j] = (a + b) * w * sh; r[j] = (a + b) * w * (1 - sh); }
         }
       }
-      let tot = 0; for (let i = 0; i < n; i++) tot += k[i] + r[i];
-      return { k, r, pct, extra, relleno: rell / Math.max(tot, 1) };
+      let tot = 0; for (let i = 0; i < n; i++) tot += k[i] + r[i]; for (const [a, b] of suelto.values()) tot += a + b;
+      return { k, r, pct, extra, suelto, supuesto, relleno: rell / Math.max(tot, 1) };
     }
 
-    function domestico({ k, r, pct, extra, relleno }, est) {
-      const v = new Float64Array(n), V = Float64Array.from(V0);
-      for (let i = 0; i < n; i++) v[i] = k[i] + r[i];
+    /** ¿La relación entre votos y % de actas de un departamento sigue igual mientras su conteo avanza? Un dato corrupto no se sostiene. */
+    function sostiene(est, d, f, x) {
+      const M = est.actas = est.actas || {}, a = M[d]; if (!a || Math.abs(x - a[1]) > 0.1 || f < a[0] - 0.02) { M[d] = [f, x, 0]; return false; }
+      if (f - a[0] >= 0.05 || (f >= 0.999 && a[0] >= 0.999)) a[2] = 1; return a[2] === 1;
+    }
+    function domestico({ k, r, pct, extra, suelto, supuesto, relleno }, est) {
+      // v: los votos de la foto de cada distrito, de donde se aprende. ya, yaA: todo lo ya contado ahí, con su parte de los sueltos de la provincia
+      const v = new Float64Array(n), V = Float64Array.from(V0), ya = new Float64Array(n), yaA = Float64Array.from(k), sueltos = Array.from({ length: nd }, () => []);
+      for (let i = 0; i < n; i++) ya[i] = v[i] = k[i] + r[i];
+      for (const [q, x] of suelto) sueltos[dIx.get(q.slice(0, 2))].push([porProv.get(q), x[0], x[0] + x[1]]);
       // Votos finales esperados: mezcla (por precisión) de lo esperado y de votos / % de actas
       for (let i = 0; i < nd; i++) {
         const J = porDep[i], f = pct.has(dl[i]) ? pct.get(dl[i]) : NaN;
-        let vd = 0, t0 = 0; for (const j of J) { vd += v[j]; t0 += V[j]; }
+        let vd = 0, t0 = 0; for (const j of J) { vd += v[j]; t0 += V[j]; } for (const x of sueltos[i]) vd += x[2];
         let t = t0;
-        // Un % de actas incompatible con los votos (±40%) se ignora: es un dato corrupto, no información
-        if (Number.isFinite(f) && f > 0.02 && vd > 0 && Math.abs(Math.log(vd / f / t0)) < p.max_incoh) {
-          const s1 = 0.10 * (1 - f) + 0.004, w = (1 / s1 ** 2) / (1 / s1 ** 2 + 1 / p.crec ** 2);
-          t = Math.exp(w * Math.log(vd / f / (1 + 0.05 * (1 - f))) + (1 - w) * Math.log(t0));
+        // Un % de actas incompatible con los votos (±40%) puede ser un dato corrupto, o que ahí votó mucha menos gente. Al principio se ignora;
+        // si se sostiene mientras el conteo avanza, manda sobre lo esperado (examen AA: una región que casi no fue a votar)
+        const hay = Number.isFinite(f) && f > 0.02, cuadra = hay && vd > 0 && Math.abs(Math.log(vd / f / t0)) < p.max_incoh, cree = hay && !cuadra && sostiene(est, dl[i], f, vd / f / t0);
+        if (cuadra || cree) {
+          const s1 = 0.10 * (1 - f) + 0.004, w = cree ? 1 : (1 / s1 ** 2) / (1 / s1 ** 2 + 1 / p.crec ** 2);
+          t = vd > 0 ? Math.exp(w * Math.log(vd / f / (1 + 0.05 * (1 - f))) + (1 - w) * Math.log(t0)) : 0;
         }
-        t = Math.max(t, vd); if (votos) { for (const j of J) V[j] = Math.max(votos[j], v[j]); continue; }
-        const ff = Number.isFinite(f) ? f : 0, rem = J.map(j => Math.max(V[j] * t / t0 - v[j], 0.02 * V[j] * (1 - ff))), S = rem.reduce((a, b) => a + b, 0);
-        J.forEach((j, a) => { V[j] = v[j] + (S > 0 ? rem[a] * (t - vd) / S : 0); });
+        t = Math.max(t, vd); const meta = j => (votos ? votos[j] : V[j] * t / t0);
+        for (const [L, a, x] of sueltos[i]) { const w = L.map(j => Math.max(meta(j) - v[j], 0.02 * V0[j])), W = w.reduce((p, q) => p + q, 0); L.forEach((j, h) => { ya[j] += x * w[h] / W; yaA[j] += a * w[h] / W; }); }   // caen donde falta más por contar
+        if (votos) { for (const j of J) V[j] = Math.max(votos[j], ya[j]); continue; }
+        const ff = Number.isFinite(f) ? f : 0, rem = J.map(j => Math.max(V[j] * t / t0 - ya[j], 0.02 * V[j] * (1 - ff))), S = rem.reduce((a, b) => a + b, 0);
+        J.forEach((j, a) => { V[j] = ya[j] + (S > 0 ? rem[a] * (t - vd) / S : 0); });
       }
       const f = new Float64Array(n), G = new Float64Array(n), o = new Float64Array(n), R = new Float64Array(n), ob = new Uint8Array(n);
       for (let i = 0; i < n; i++) {
-        V[i] = Math.max(V[i], v[i], 1); f[i] = clip(v[i] / V[i], 1e-3, 1); ob[i] = v[i] > 30 ? 1 : 0;
+        V[i] = Math.max(V[i], ya[i], 1); f[i] = clip(v[i] / V[i], 1e-3, 1); ob[i] = v[i] > 30 ? 1 : 0;
         G[i] = sw[i] * g(clip(f[i], 1e-3, 0.9995)); o[i] = v[i] > 0 ? 100 * k[i] / Math.max(v[i], 1) : 50;
         R[i] = sw[i] ** 2 * p.deff / Math.max(v[i] / p.vmesa, 1) * (1 - f[i]) + (f[i] < 0.995 ? (p.eps * G[i]) ** 2 : 0) + (0.03 * sw[i]) ** 2 + 0.01 + p.binom / Math.max(v[i], 1) * (1 - f[i]);
       }
@@ -214,7 +232,7 @@
       // Sesgo de llegada OBSERVADO entre distritos de cada departamento
       const rb = new Float64Array(nd);
       for (let i = 0; i < nd; i++) {
-        let sV = 0, sv = 0, a = 0, b = 0; for (const j of porDep[i]) { sV += V[j]; sv += v[j]; a += V[j] * guia[j]; b += v[j] * guia[j]; }
+        let sV = 0, sv = 0, a = 0, b = 0; for (const j of porDep[i]) { sV += V[j]; sv += ya[j]; a += V[j] * guia[j]; b += ya[j] * guia[j]; }
         if (sv <= 0) continue;
         const mr = a / sV; let q = 0; for (const j of porDep[i]) q += V[j] * (guia[j] - mr) ** 2;
         rb[i] = clip((b / sv - mr) / (Math.max(Math.sqrt(q / sV), 3) * g(clip(sv / sV, 0.005, 0.97))), -1, 1);
@@ -224,7 +242,7 @@
       Pr[0] = 1 / p.s_rho ** 2; Pr[nr + 1] = 1 / p.s_eta ** 2; for (let i = 0; i < nd; i++) Pr[(i + 2) * nr + i + 2] = 1 / p.s_rho_d ** 2;
       if (!est.v0) { est.v0 = new Array(n).fill(0); est.o0 = new Array(n).fill(0); }
       for (let i = 0; i < n; i++) {
-        const v0 = est.v0[i], r0 = p.eta * rb[di[i]];
+        if (supuesto.has(U[i])) continue; const v0 = est.v0[i], r0 = p.eta * rb[di[i]];
         if (v0 > 0 && v[i] > v0 * 1.15) {
           const dg = sw[i] * (g(clip(f[i], 1e-3, 0.9995)) - g(clip(v0 / V[i], 1e-3, 0.99))), dz = o[i] - est.o0[i] - dg * r0;
           const Rp = 4 * p.vmesa * sw[i] ** 2 * (1 / Math.max(v0, 100) - 1 / Math.max(v[i], 100)) + (p.eps * dg) ** 2 + 0.05;
@@ -260,9 +278,9 @@
       let KK = 0, ve = 0;
       for (let i = 0; i < n; i++) {
         const { c, v: x } = filas[i], te = td * td + p.chico / V0[i], Dg = te + R[i], kap = ob[i] ? te / Dg : 0; let h = 0; for (let a = 0; a < c.length; a++) h += x[a] * mu[c[a]];
-        y[i] = ref[i] + h + (ob[i] ? kap * (z[i] - h) : 0); rem[i] = V[i] - v[i];
-        sr[i] = clip(ob[i] ? (f[i] < 0.98 ? (y[i] - f[i] * o[i]) / Math.max(1 - f[i], 0.02) : o[i]) : y[i], 1, 99); KK += k[i] + rem[i] * sr[i] / 100;
-        const w = (f[i] < 0.98 ? V[i] : rem[i]) / N; ve += w * w * te * (1 - kap);
+        y[i] = ref[i] + h + (ob[i] ? kap * (z[i] - h) : 0); rem[i] = V[i] - ya[i];
+        sr[i] = clip(ob[i] ? (f[i] < 0.98 ? (y[i] - f[i] * o[i]) / Math.max(1 - f[i], 0.02) : o[i]) : y[i], 1, 99); KK += yaA[i] + rem[i] * sr[i] / 100;
+        const w = (f[i] < 0.98 ? V[i] * (ya[i] > v[i] ? rem[i] / (V[i] - v[i]) : 1) : rem[i]) / N; ve += w * w * te * (1 - kap);
         for (let a = 0; a < c.length; a++) q[c[a]] += w * (1 - kap) * x[a];
         if (ob[i]) {
           const W = [[0, 1], [1, rb[di[i]]], [di[i] + 2, 1]];
@@ -276,7 +294,7 @@
       let contado = 0, remT = 0, sel_d = 0, vacio = 0, cr = 0, rr = 0; const deptos = [];
       for (let i = 0; i < nd; i++) {
         let sv = 0, sV = 0, sR = 0, lev = 0, l2 = 0, a = 0, b = 0, ks = 0;
-        for (const j of porDep[i]) { sv += v[j]; sV += V[j]; sR += rem[j]; lev += rem[j] * (sr[j] - media); l2 += (rem[j] / N) ** 2 * (sr[j] - media) ** 2 * 0.0225; a += v[j] * guia[j]; b += rem[j] * guia[j]; ks += k[j] + rem[j] * sr[j] / 100; }
+        for (const j of porDep[i]) { sv += ya[j]; sV += V[j]; sR += rem[j]; lev += rem[j] * (sr[j] - media); l2 += (rem[j] / N) ** 2 * (sr[j] - media) ** 2 * 0.0225; a += ya[j] * guia[j]; b += rem[j] * guia[j]; ks += yaA[j] + rem[j] * sr[j] / 100; }
         varz += (lev / N * 0.03) ** 2 + l2 + ((p.dd + p.dd3 * (sv / sV) ** 3) * sR / N) ** 2;
         if (sv > 0 && sR > 0) sel_d += sR * (a / sv - b / sR) / N;
         contado += sv; remT += sR; cr += a; rr += b; if (sv < 0.03 * sV) vacio += sV / N;
@@ -343,7 +361,7 @@
     }
     /** Las suma al corte ya limpio: así no se confunden con los distritos que ese corte no trajo. */
     function sumarObservadas(L, S) {
-      const antes = new Map(); for (let i = 0; i < n; i++) antes.set(di[i], (antes.get(di[i]) || 0) + L.k[i] + L.r[i]);
+      const antes = new Map(); for (let i = 0; i < n; i++) antes.set(di[i], (antes.get(di[i]) || 0) + L.k[i] + L.r[i]); for (const [q, x] of L.suelto) { const d = dIx.get(q.slice(0, 2)); antes.set(d, (antes.get(d) || 0) + x[0] + x[1]); }
       for (const [u, z] of S.lugar) { if (u[0] === '9') continue; if (ix.has(u)) { L.k[ix.get(u)] += z[0]; L.r[ix.get(u)] += z[1]; } else if (dIx.has(u.slice(0, 2))) { const e = L.extra.get(u.slice(0, 2)) || [0, 0]; L.extra.set(u.slice(0, 2), [e[0] + z[0], e[1] + z[1]]); } }
       for (const [d, z] of S.dep) { const q = L.pct.get(d), v = antes.get(dIx.get(d)) || 0; if (Number.isFinite(q)) L.pct.set(d, Math.min(1, S.total.has(d) ? q + z[2] / S.total.get(d) : v > 0 ? q * (1 + (z[0] + z[1]) / v) : q)); }
       return L;
@@ -364,6 +382,12 @@
     }
 
     /**
+     * Lo que impide anunciar, aunque la proyección esté bien: del extranjero no se ha visto casi nada y puede cambiar quién gana. Es el voto que
+     * más se mueve de una elección a otra, y nadie sabe cómo vota hasta que llega (examen AA: el extranjero volcado y contado al final).
+     */
+    const espera = (media, E, T) => (E.contado < 0.03 * E.N && Math.abs(media - 50) < p.vuelco * E.N / T ? 'falta ver el extranjero, y puede cambiar quién gana' : '');
+
+    /**
      * Proyecta un corte.
      * @param {Object} snap  mismo formato que project() del proyector v2
      * @param {Object} [est] memoria entre cortes; se modifica. Pasar SIEMPRE el mismo objeto, en orden cronológico.
@@ -378,7 +402,7 @@
       const vOb = (100 / T) ** 2 * (ob.actas * (p.obs_acta / 2) ** 2 + (p.obs_anula * ob.votos / 2) ** 2);
       const sd = Math.sqrt((D.N / T) ** 2 * D.var + (E.N / T) ** 2 * E.var + ((100 * E.K / Math.max(E.N, 1) - media) / T) ** 2 * E.varVol + vOb);
       const pw = cdf((media - 50) / sd), mot = motivo(pw, D);
-      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, alerta: mot === 'diferencia dentro del margen' ? '' : mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
+      return { status: 'ok', m: media, sd, lo: media - 1.96 * sd, hi: media + 1.96 * sd, pw, llamable: mot === '', motivo: mot, espera: espera(media, E, T), alerta: mot === 'diferencia dentro del margen' ? '' : mot, contado: (D.contado + E.contado) / T, observadas: ob.actas, domestico: D, exterior: E };
     }
     { const D0 = domestico(limpiar({}, {}), {}); previo = { m: D0.m, v: D0.varInfo }; }
     return { proyectar, limpiar, U, ref, params: p };

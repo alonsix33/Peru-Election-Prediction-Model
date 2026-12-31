@@ -4,7 +4,7 @@
  * La memoria vive en el proceso y se reconstruye sola después de un reinicio.
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { ELECCIONES, eleccion } = require('../config/elecciones'), { decidir } = require('../model/llamada'), lectura = require('./lectura'), lugares = require('./lugares'), { porContar } = require('./porContar');
+const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { ELECCIONES, eleccion } = require('../config/elecciones'), { decidir } = require('../model/llamada'), lectura = require('./lectura'), lugares = require('./lugares'), { porContar } = require('./porContar'), cruce = require('../model/cruce'), { completar } = require('../model/completar');
 const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO = 0.2;   // basta un corte cada 0.2 puntos de actas: con 36 candidatos, reconstruir la noche tras un reinicio toma unos 0.3 s por corte
 const MOSTRAR = 6, FRESCO = 10e3;                                                          // candidatos en la tabla de primera vuelta; ms que se reutiliza una respuesta
 const PALETA = ['#ea6a14', '#0f6b45', '#7b3fa0', '#0e7c86'];                                // para candidatos sin color en la configuración
@@ -25,7 +25,7 @@ function aDos(c, observadas, A, B) {
 function estado(e) {
   if (!S.has(e.id)) {
     const base = e.base || leerJson(`linea_base/${e.lineaBase}.json`), mod = e.tipo === 'primera' ? crearPrimera(base) : crear(base, { campos: ['a', 'b'] });
-    S.set(e.id, { mod, est: {}, hechos: new Map(), ultimo: null, enCurso: null, desde: null });
+    S.set(e.id, { mod, est: {}, vistos: {}, hechos: new Map(), ritmo: [], ultimo: null, enCurso: null, desde: null });
   } return S.get(e.id);
 }
 async function avanzar(db, e) {
@@ -35,11 +35,12 @@ async function avanzar(db, e) {
   const tUlt = s.ultimo ? +new Date(s.ultimo.captured_at) : -Infinity;
   for (const f of elegir(rows)) {
     if (s.hechos.has(String(f.id)) || +new Date(f.captured_at) < tUlt) continue;
-    const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, actas_total, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue;
+    const { rows: [c] } = await db.query('SELECT id, captured_at, pct_actas, actas_total, corte, observadas FROM cortes_onpe WHERE id = $1', [f.id]); if (!c) continue; c.corte = completar(c.corte, s.vistos);   // si una lectura falló, vale lo último que se vio
     const p = parseFloat(c.pct_actas), k = e.candidatos.map(x => x.codigo), corte = e.tipo === 'primera' ? { ...c.corte, observadas: c.observadas } : aDos(c.corte, c.observadas, k[0], k[1]), z = s.mod.proyectar(corte, s.est), t = c.captured_at;
     if (z.status !== 'ok') continue;
-    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, ...filaPrimera(p, z) } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta });
-    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte: c.corte, actas: c.actas_total ? { faltan: Math.round(c.actas_total * (1 - p / 100)), observadas: (c.observadas || []).reduce((n, x) => n + (x.actas || 0), 0) } : null }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
+    s.hechos.set(String(c.id), e.tipo === 'primera' ? { time: t, ...filaPrimera(p, z) } : { time: t, pct_actas: p, crudo: red(crudoDe(corte)), proy: red(z.m), lo: red(z.lo), hi: red(z.hi), prob: red(z.pw, 4), alerta: z.alerta, ...(z.espera ? { espera: z.espera } : {}) });
+    if (e.tipo === 'segunda') { const L = s.ritmo; L.push({ p, sd: z.sd, L: cruce.lugares(corte, z, ['a', 'b']) }); while (L.length > 2 && p - L[1].p >= cruce.PARAMS.ventana) L.shift(); }   // solo hace falta lo de los últimos puntos de actas
+    s.ultimo = { id: Number(c.id), captured_at: t, pct_actas: p, z, corte: c.corte, total: c.actas_total || null, actas: c.actas_total ? { faltan: Math.round(c.actas_total * (1 - p / 100)), observadas: (c.observadas || []).reduce((n, x) => n + (x.actas || 0), 0) } : null }; await new Promise(ok => setImmediate(ok));   // se cede el turno para no congelar la API
   }
   return s;
 }
@@ -53,7 +54,7 @@ const crudoDe = c => { let a = 0, b = 0; const L = c.dept_breakdown.length ? c.d
  */
 function llamadaDe(e, h) {
   const paso = (d, cod) => (d.estado === 'sin_llamar' ? null : { codigo: cod, firme: d.estado === 'llamada', desde: h[d.desde].time, ...(d.estado === 'llamada' ? { captured_at: h[d.i].time, pct_actas: h[d.i].pct_actas, en_duda: d.en_duda } : {}) });
-  if (e.tipo === 'segunda') { const d = decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.prob, alerta: x.alerta }))); return [paso(d, e.candidatos[d.lado === 'A' ? 0 : 1].codigo)].filter(Boolean); }
+  if (e.tipo === 'segunda') { const d = decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.prob, alerta: x.alerta || x.espera, m: x.proy, margen: x.hi - x.proy }))); return [paso(d, e.candidatos[d.lado === 'A' ? 0 : 1].codigo)].filter(Boolean); }
   return [...new Set(h.flatMap(x => x.pasan))].map(k => paso(decidir(h.map(x => ({ t: +new Date(x.time), p: x.pct_actas, prob: x.pasan.includes(k) ? 1 : 0.5, alerta: '' }))), k)).filter(Boolean);
 }
 
@@ -128,6 +129,7 @@ async function proyeccionActual(db, id) {
   if (e.estado !== 'activa') return espera();
   const s = await alDia(db, e), u = s.ultimo; if (!u) return espera(); const h = [...s.hechos.values()];
   const j = armar(e, { h, corte: u.corte, pct: u.pct_actas, z: u.z, termino: u.pct_actas >= 100, llamada: llamadaDe(e, h), extra: { cerrada: false, corte_id: u.id, captured_at: u.captured_at, sin_novedad_desde: s.desde, observadas: Math.round(u.z.observadas || 0) } });
+  if (e.tipo === 'segunda') { const x = lectura.cruce(h, cruce.cruce(s.ritmo), { cands: j.candidatos, actas: u.total, termino: j.termino }); if (x) j.cruce = x; }
   if (j.por_contar && u.actas) j.por_contar.actas = u.actas; return j;   // al final, lo que falta casi siempre son actas observadas: la página lo explica
 }
 /** Pedidos simultáneos comparten el recorrido. */

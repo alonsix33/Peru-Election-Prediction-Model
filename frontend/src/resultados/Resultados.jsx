@@ -6,6 +6,7 @@ import Icono from '../Icono';
 import { confianza, leer } from './estado';
 import Aguja from './Aguja';
 import Cedula from './Cedula';
+import Cruce from './Cruce';
 import Evolucion from './Evolucion';
 import Acierto from './Acierto';
 import Regiones from './Regiones';
@@ -62,7 +63,7 @@ export default function Resultados() {
 export function Vista({ datos, fallas = 0, cambiar, inventada }) {
   const e = { ...leer(datos), inventada };
   return (
-    <><Cabeza e={e} fallas={fallas} cambiar={cambiar} />
+    <><Cabeza e={e} fallas={fallas} cambiar={cambiar} /><Cruce e={e} />
       <div className="cols" key={e.id}><section className="uno">{e.v === 2 && e.A && e.B && <Aguja e={e} />}<Cedula e={e} />{!inventada && (e.fin || e.antes) && <VerEnVivo />}</section>
         <section className="dos">{e.antes ? <Agenda e={e} /> : <><h2>{e.v === 2 ? 'Cómo avanzó el conteo' : 'Cómo fue cambiando cada candidato'}</h2><Evolucion e={e} /></>}{e.fin && <Acierto e={e} />}</section></div>
       {e.porContar && <section className="tres"><PorContar e={e} /></section>}

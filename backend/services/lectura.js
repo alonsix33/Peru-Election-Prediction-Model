@@ -23,6 +23,38 @@ function porque(w, r, quedan) {
   if (pide - saca < 0.5) return undefined; const k = Math.round(pide) === Math.round(saca) ? 1 : 0;
   return `Para ganar, ${r.corto} necesitaría ${num(pide, k)}% de los votos que quedan. Quipu calcula que sacaría ${num(saca, k)}%.`;
 }
+/** Cuántas actas, como se dice hablando: 987 → "unas 990", 1,684 → "unas 1,700" */
+const unas = n => `unas ${num(n >= 1000 ? Math.round(n / 50) * 50 : Math.round(n / 10) * 10, 0)}`;
+/**
+ * El cruce: con qué % de actas pasaría adelante, en el conteo de ONPE, quien Quipu calcula que gana. Es el mensaje de los días en que ONPE muestra
+ * adelante a uno y va a ganar el otro. Se prende y se apaga aquí, y en ningún otro lugar:
+ *
+ *   No sale     antes de 90% de actas (el margen sería de varios puntos), si Quipu no sabe quién gana, si hay una alerta, si quien va a ganar ya va
+ *               adelante, y al terminar.
+ *   'falta'     ONPE muestra adelante al otro y Quipu está 80% seguro o más. Una vez que sale se queda mientras no baje de 70%, para que no parpadee.
+ *   'pronto'    lo mismo, cuando faltan menos de 50 actas.
+ *   'final'     lo mismo, si recién pasaría con las últimas actas.
+ *   'ya'        acaba de pasar. Se dice durante medio punto de actas o un día, lo que llegue antes, y solo si ya había salido que faltaba.
+ *
+ * @param {Array} h     el recorrido: { time, pct_actas, crudo, proy, prob, alerta }, del primer candidato
+ * @param {Object} x    lo que devuelve model/cruce.js
+ * @param {Object} q    { cands: [A, B] en el orden de la configuración, actas: total de actas del país, termino }
+ */
+function cruce(h, x, { cands, actas, termino }) {
+  if (termino || !h.length) return null; let on = 0, paso = null;   // on: a quién se le está diciendo que va a pasar (1 = A, -1 = B)
+  for (const [i, f] of h.entries()) {
+    const g = f.proy >= 50 ? 1 : -1, va = f.crudo >= 50 ? 1 : -1, seguro = g === 1 ? f.prob : 1 - f.prob, listo = f.pct_actas >= 90 && !f.alerta && seguro >= (on === g ? 0.7 : 0.8);
+    if (on && va === on) { const a = h[i - 1], w = (50 - a.crudo) / (f.crudo - a.crudo); paso = { va, t: f.time, p: a.pct_actas + w * (f.pct_actas - a.pct_actas) }; on = 0; }   // el punto exacto, entre los dos reportes
+    else if (va !== g && listo) { on = g; paso = null; } else if (on && !listo) on = 0;
+  }
+  const u = h[h.length - 1], de = v => cands[v === 1 ? 0 : 1], k = v => num(Math.min(99.9, v), 1), base = v => ({ codigo: de(v).codigo, corto: de(v).corto, ahora: u.pct_actas });
+  if (paso && u.pct_actas - paso.p <= 0.5 && !(new Date(u.time) - new Date(paso.t) > 864e5)) return { ...base(paso.va), estado: 'ya', titulo: `${de(paso.va).corto} ya pasó adelante en el conteo de ONPE, con ${k(paso.p)}% de las actas.` };
+  if (!on || !x || !x.pasa || x.gana !== on || x.va === on) return null; const { p, de: a, a: b } = x.pasa, n = actas ? Math.round((p - u.pct_actas) / 100 * actas) : null, C = base(on), rango = { p, de: a, a: b };
+  if (p >= 99.9) return { ...C, ...rango, estado: 'final', titulo: `${C.corto} pasaría adelante en el conteo de ONPE recién al final, con las últimas actas.`, detalle: `Margen de error: desde ${k(a)}% de las actas.` };
+  const margen = `Margen de error: de ${k(a)}% ${b >= 99.95 ? 'hasta el final' : `a ${k(b)}%`}.`;
+  if (n !== null && n < 50) return { ...C, ...rango, estado: 'pronto', actas: n, titulo: `${C.corto} está por pasar adelante en el conteo de ONPE, con ${k(p)}% de las actas.`, detalle: `${margen} Faltan menos de 50 actas para eso.` };
+  return { ...C, ...rango, estado: 'falta', ...(n !== null ? { actas: n } : {}), titulo: `${C.corto} pasaría adelante en el conteo de ONPE con ${k(p)}% de las actas.`, detalle: `${margen}${n !== null ? ` Faltan ${unas(n)} actas para eso.` : ''}` };
+}
 /**
  * @param {Object} q { cands: los dos, del que va adelante en la proyección al otro, con { nombre, corto, votos, crudo, proy, lo },
  *                     firme: el que ya se anunció (o null), alerta, pct, termino: se contó todo,
@@ -51,4 +83,4 @@ function primera({ firmes = [], pelea = [], favoritos = [], casi, empate, pronto
   if (firmes.length) return { estado: 'parcial', titulo: `${firmes[0].nombre} pasa a la segunda vuelta`, titulo_corto: `Pasa ${firmes[0].corto}`, detalle: favoritos.length ? `${favoritos[0].nombre} está cerca del otro pase, pero falta confirmarlo.` : pelea.length > 1 ? (empate ? `Empate técnico por el otro pase: ${N(pelea)}.` : `El otro pase lo pelean ${N(pelea)}.`) : cerca ? `${cerca.nombre} está muy cerca del otro pase, pero falta confirmarlo.` : 'Falta saber quién se queda con el otro pase.' };
   return { estado: 'sin_favorito', titulo: 'Nadie tiene el pase asegurado', titulo_corto: 'Nadie tiene el pase', detalle: pronto ? 'Es muy pronto: recién empiezan a llegar los votos.' : favoritos.length ? ((L => `${N(L)} ${L.length > 1 ? 'están' : 'está'} cerca de pasar, pero falta confirmarlo.`)([...(casi ? [casi] : []), ...favoritos])) : casi ? `${casi.nombre} está muy cerca, pero falta confirmarlo.${pelea.length > 1 ? ` El otro pase lo pelean ${N(pelea)}.` : ''}` : pelea.length > 1 ? `Lo pelean ${N(pelea)}.` : 'Todavía faltan datos para saberlo.' };
 }
-module.exports = { segunda, primera, ANTES };
+module.exports = { segunda, primera, cruce, ANTES };

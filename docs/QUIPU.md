@@ -45,7 +45,7 @@ La base ayuda al comienzo, a los 40% de actas ya da lo mismo, y si está equivoc
 |---|---|---|---|
 | Un candidato que se dispara (W) | 3,000 | 0 | 98.9%; al que se dispara, 98.7% con la mitad de las actas |
 | Primeras vueltas comunes (Y1) | 1,000 | 0 | 99.8% |
-| Dos sorpresas a la vez y el recolector fallando (Y4) | 1,000 | 1 | 98.4% a 99.0% |
+| Dos sorpresas a la vez y el recolector fallando (Y4) | 1,000 | 0 | 98.8% a 99.0% |
 
 ## Actas observadas
 Las actas que van al JEE no se suman al conteo por días, pero **ONPE ya muestra sus votos por mesa**. En la segunda vuelta de 2026 fueron 1,694: sumaban +48,514 votos netos para Keiko y al resolverse contaron +49,239. Quipu las usa si el recolector las manda.
@@ -64,6 +64,10 @@ Una llamada pública no se deshace, así que se mide la **primera** vez que Quip
 1. La probabilidad del motor pasa de 99%.
 2. El motor no tiene ninguna alerta: menos de 15% del voto en departamentos sin contar, detalle por distrito, lo contado parecido a lo que falta, y suficientes cortes para medir el sesgo de llegada.
 3. Se sostiene, para el mismo candidato, mientras el conteo avanza 2 puntos. Desde 90% de actas también vale que se sostenga 2 horas.
+4. La proyección no se salió del margen de error que ella misma dio en los últimos 30 puntos de actas. Si se sorprendió hace un rato, todavía no entiende esa noche.
+5. Ya se vio algo del extranjero, si alcanza para cambiar quién gana. Es el voto que más se mueve de una elección a otra.
+
+Las dos últimas salieron de la prueba extrema (diciembre de 2026). Con las 926 actualizaciones reales del 7 de junio no cambian nada: el anuncio sale igual, el 9 de junio a la 1:38 a. m.
 
 **Hasta entonces no se nombra a nadie en el titular.** Dice "Sin favorito claro" y, desde 80% de probabilidad, "Falta confirmar quién gana". No hay un "favorito" intermedio: al probarlo con 95% de probabilidad, se arrepentía en más de 1 de cada 10 noches.
 
@@ -94,6 +98,34 @@ En noches ordenadas y con más de 4 puntos de diferencia puede salir bastante an
 
 Las tres últimas finales se definieron por 0.24 a 0.27 puntos. Esas no se pueden llamar temprano, y Quipu no lo hace.
 
+### El cruce en el conteo de ONPE
+Cuando ONPE muestra adelante a uno y Quipu calcula que gana el otro, la pregunta que queda es cuándo se va a ver. La página lo contesta debajo del titular: "Keiko pasaría adelante en el conteo de ONPE con 98.1% de las actas. Margen de error: de 97.6% a 98.6%. Faltan unas 990 actas para eso".
+
+**Cómo se calcula** (`backend/model/cruce.js`). Quipu ya sabe cuántos votos faltan en cada lugar y para quién. Falta el orden en que van a entrar: cada lugar sigue contando al ritmo que lleva, y las actas observadas entran al final, porque las resuelve el Jurado. El margen sale de qué tan seguro está Quipu de la diferencia final.
+
+**Cuándo sale** (`backend/services/lectura.js`, en ningún otro lugar):
+
+| | |
+|---|---|
+| Sale | ONPE muestra adelante al otro, van 90% de actas o más, y Quipu está 80% seguro o más, sin alertas |
+| Se queda | Mientras la seguridad no baje de 70%, para que no parpadee |
+| "Está por pasar" | Faltan menos de 50 actas |
+| "Ya pasó" | Durante medio punto de actas o un día, lo que llegue antes |
+| No sale | Quien va a ganar ya va adelante, nadie sabe quién gana, o se terminó de contar |
+
+**Qué tan bueno es.** En 2,000 finales inventadas que no se usaron para ajustarlo (examen AB), cuando la página lo habría mostrado ocurrió en 98.4% de los reportes, y el margen contuvo el punto exacto en 97.6%. El error típico depende de cuánto falte:
+
+| Actas contadas | Error típico |
+|---|---|
+| 90% a 95% | 0.30 puntos |
+| 95% a 97% | 0.13 |
+| 97% a 98% | 0.09 |
+| Desde 98% | 0.05 |
+
+En la noche real del 7 de junio, desde 96% de actas decía de 98.1% a 98.3%. Pasó con 98.2%.
+
+**Lo que no se dice.** La hora: con más de 97.5% de actas ONPE avanza a saltos, y calcularla con el ritmo de las últimas 24 horas se equivoca por unas 44 horas. Tampoco que el otro va a pasar adelante por un rato: en elecciones inventadas acierta la mitad de las veces.
+
 ### Los exámenes
 Los límites para aprobar se escribieron y subieron al repo antes de correrlos (`lab/noches/resultados/CRITERIOS.md`, commits `f536b9b` y `20f1a13`). Cada uno se corrió una sola vez.
 
@@ -101,11 +133,11 @@ Los límites para aprobar se escribieron y subieron al repo antes de correrlos (
 |---|---|---|---|
 | **Con la versión actual (diciembre de 2026)** | | | |
 | ZA. Votos reales, tipos de llegada conocidos | 1,200 | 6 | 0 |
-| ZB. Votos reales, tipos nunca usados para ajustar | 900 | 18 | 6, todas partiendo de una final con otro rival |
+| ZB. Votos reales, tipos nunca usados para ajustar | 900 | 18 | 3, todas partiendo de una final con otro rival |
 | ZC y ZE. 2016 y 2021 en vivo | 480 | 2 y 2 | 0 |
 | ZI. 2011, repetida | 820 | 3, 7 y 1 | 0 |
-| ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 3, por menos de 0.2 puntos y con rival nuevo |
-| W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 1 |
+| ZF. Segundas vueltas inventadas, las 2,160 combinaciones | 7,000 | 70 | 1, por 0.06 puntos y con rival nuevo |
+| W, Y1 e Y4. Primeras vueltas inventadas | 5,000 | 50 | 0 |
 | **Con versiones anteriores** | | | |
 | A. Tipos de llegada conocidos, noches nuevas | 1,200 | 6 | 0 |
 | B. Tipos de llegada nunca vistos | 900 | 18 | 8 |
@@ -123,7 +155,7 @@ El margen de 95% contuvo el resultado en 99.5% de los cortes en A y 97.3% en B: 
 
 **C y E no son lo mismo.** En C las noches de 2016 parten del primer reporte de ONPE, pero después se apartan de lo publicado (a mitad del conteo, 50.1% contra 49.4%). E lo corrige: pasa por cada cifra publicada. Para contar cómo fueron esas noches se usa E.
 
-**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 6 llamadas equivocadas, todas en ZB.
+**Con votos reales, versión actual:** ZA, ZB, ZC, ZE y ZI suman 3,400 noches con 3 llamadas equivocadas, todas en ZB. Son las mismas noches de antes, repetidas con las reglas de fines de diciembre: eran 6 en ZB, 3 en ZF y 1 en Y4, y no apareció ninguna nueva (`lab/noches/repetir.js`).
 
 **Las dos noches reales de 2026, completas** (exámenes L y M). En la segunda vuelta, 926 cortes: el resultado queda dentro del margen en todos, con error medio de 0.02 puntos (0.03 sin observadas). En la primera, con la llegada más engañosa que se conoce, ninguna llamada equivocada.
 
@@ -150,6 +182,24 @@ Habría llamado a Humala con 82% de actas, a esa medianoche. En 820 noches armad
 Candidatos, mapa del voto, elección anterior, resultado y orden de llegada distintos en cada noche; del Perú quedan los distritos, las mesas y su tamaño (`lab/noches/inventadas.js`). Prueban lo que tres elecciones con Keiko no pueden: que el modelo no esté acomodado a ella. Límite: dentro de un distrito las mesas votan parecido y llegan sin orden, así que no miden el sesgo de llegada interno. Eso lo miden los exámenes A a E, con mesas reales.
 
 En F, **con los mismos rivales de la final anterior hubo 0 errores en 2,339 noches; los 8 fueron con rivales nuevos.**
+
+### La prueba extrema
+5,000 finales que terminan con 0.01 a 0.5 puntos de diferencia, con candidatos nuevos, sin base o con una base equivocada, y en seis de cada diez una o más cosas que casi nunca pasan: un departamento que se voltea, provincias que no instalan sus mesas, actas anuladas en el bastión de uno, ánforas quemadas, un lector que falla (examen AA, `lab/noches/extrema.js`).
+
+Sin rarezas, cuántas veces iba adelante quien terminó ganando. Entre paréntesis, en el conteo de ONPE:
+
+| Terminó con | 95% de actas | 98% | 99% |
+|---|---|---|---|
+| 0 a 0.1 puntos | 63% (55%) | 76% (59%) | 86% (64%) |
+| 0.1 a 0.2 | 83% (58%) | 95% (62%) | 99.5% (70%) |
+| 0.2 a 0.3 | 94% (58%) | 99% (70%) | 100% (83%) |
+| 0.3 a 0.4 | 94% (70%) | 99.7% (78%) | 100% (89%) |
+| 0.4 a 0.5 | 98% (71%) | 100% (81%) | 100% (92%) |
+
+- **Sin rarezas anunció mal en 0.61% de las noches, y el límite era 0.5%: no aprobó.** Nueve de los 12 errores parten de una base equivocada, en contra de la guía. Siguiéndola son 3 de 1,585.
+- **Con rarezas,** 53 de 2,521 (2.1%).
+- **Si al final se anulan actas o se cierra sin contar ánforas quemadas,** 121 de 514. Nadie puede saberlo antes de que pase.
+- **Anunciar con 95% de actas o más casi no falla** (1 de cada 200). En finales de menos de medio punto, los pocos anuncios anteriores al 85% salen mal entre un tercio y la mitad de las veces.
 
 ## Lo que se probó
 **Segundas vueltas recreadas**, primer reporte que publicó ONPE esa noche:
@@ -244,6 +294,8 @@ Es 2% de los votos y la mayor duda que queda al final. De la ventaja de Keiko en
 - **Cuatro elecciones reales, y Keiko está en las cuatro.** Una final sin ella solo se ha probado con elecciones inventadas. Los errores aparecen cuando el rival es nuevo: los 8 del examen B partían de una final con otro rival, y los 8 de F también tenían rivales nuevos. **Si el rival cambia, es más seguro partir solo de la primera vuelta.**
 - Un segundo lugar decidido por 0.13 puntos, como el de 2026, no se puede llamar temprano. Ningún modelo honesto puede.
 - Si se anulan actas en bloque, Quipu no lo anticipa: solo reserva 2% de los votos observados como duda.
+- **En una final que termina con menos de 0.1 puntos (unos 18 mil votos), con 98% de las actas Quipu tiene adelante al que gana en 3 de cada 4 noches.** El conteo de ONPE, en 6 de cada 10. Ahí nadie debería anunciar, y Quipu casi nunca lo hace.
+- **Lecturas que fallan** (examen AF: 800 noches, 0 anuncios equivocados). Si no llega un departamento, vale lo último que se vio de él (`backend/model/completar.js`). Si un distrito llega atrasado y su provincia no, esos votos se cuentan, pero no le cambian su % a ningún distrito: sumárselos hacía que Quipu aprendiera una tendencia que no existe y anunciara mal. Si el lector nunca lo vio, no hay cómo saberlo: sale la alerta de que falta representación.
 - Los datos entran por un navegador abierto en la página de ONPE. Si ONPE cambia su página, hay que ajustar el recolector.
 
 ## Si se cambia el modelo

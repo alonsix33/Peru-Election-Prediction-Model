@@ -13,7 +13,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), { fork
 const QS = Array.from({ length: 47 }, (_, i) => +(0.02 + i * 0.02).toFixed(2)).concat([0.96, 0.97, 0.98, 0.99, 1]).filter((x, i, L) => L.indexOf(x) === i).sort((a, b) => a - b);
 const MARGEN = [[0, 0.5, 'menos de 0.5'], [0.5, 1, '0.5 a 1'], [1, 2, '1 a 2'], [2, 4, '2 a 4'], [4, 8, '4 a 8'], [8, 99, 'más de 8']];
 /** La llamada de una noche con una regla. Los cortes no tienen hora: solo cuenta el avance del conteo. */
-function primera(x, regla = REGLA) { const d = decidir(x.out.map(([q, , e, ic, , , , ok]) => ({ t: 0, p: 100 * q, prob: cdf((x.T + e - 50) / (ic / 1.96)), alerta: ok || regla.sinAlertas ? '' : 'x' })), regla); return d.estado === 'llamada' ? { q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) } : null; }
+function primera(x, regla = REGLA) { const d = decidir(x.out.map(([q, , e, ic, , , , ok]) => ({ t: 0, p: 100 * q, prob: cdf((x.T + e - 50) / (ic / 1.96)), alerta: ok || regla.sinAlertas ? '' : 'x', m: e, margen: ic })), regla); return d.estado === 'llamada' ? { q: x.out[d.i][0], mal: (d.lado === 'A') !== (x.T > 50) } : null; }
 module.exports = { primera, MARGEN, QS };
 if (process.send) process.on('message', ({ L, que }) => { const { noche, APRENDER, CIEGOS } = require('./examen'), op = que === 'abril' ? { tipos: ['abril'], tarde: true } : que === 'ciegos' ? { tipos: CIEGOS, tarde: true } : que === 'aprender' ? { tipos: APRENDER, tarde: true } : {}; for (const [n, s] of L) process.send(noche(n, s, {}, QS, op)); process.send('fin'); });
 else if (require.main === module && process.argv[2] === 'correr') {

@@ -16,7 +16,7 @@ import { leer } from '../resultados/estado';
 import r1 from '../en_vivo/r1.json';
 import r2 from '../en_vivo/r2.json';
 
-const en = (N, i) => ({ ...leer({ ...N.pasos[i], history: N.history.slice(0, N.pasos[i].n) }), inventada: true }), DUDA = en(r2, 8), GANA = en(r2, 20), PRIMERA = en(r1, 14), nada = () => {};
+const en = (N, i) => ({ ...leer({ ...N.pasos[i], history: N.history.slice(0, N.pasos[i].n) }), inventada: true }), DUDA = en(r2, 11), GANA = en(r2, 20), PRIMERA = en(r1, 14), nada = () => {};
 /** La misma franja con lo que le puede tocar en una noche. Los tres con `con` cambian a mano lo que en la elección inventada no pasa. */
 const con = (e, prob, corto, x) => ({ ...e, ...x, cands: e.cands.map((c, i) => ({ ...c, prob: i ? 1 - prob : prob, corto: i ? c.corto : corto || c.corto })) });
 const FRANJAS = [['Recién empieza', en(r2, 2)], ['Van parejos', con(DUDA, 0.54, null, { corta: 'Sin favorito claro', p: 41.6 })], ['Uno va adelante', DUDA], ['Se anunció', GANA], ['Falta muy poco', { ...GANA, p: 97.7 }], ['Terminó', en(r2, 28)], ['Primera vuelta, al inicio', en(r1, 2)], ['Un pase asegurado', en(r1, 14)], ['Los dos pases', en(r1, 23)], ['ONPE se detuvo', DUDA, 'Nada nuevo hace 53 min'], ['Sin internet', GANA, 'Sin conexión'], ['Apellido largo', con(DUDA, 0.87, 'Santisteban Goicochea')]];

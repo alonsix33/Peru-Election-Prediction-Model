@@ -6,7 +6,7 @@
  *   cd frontend && npm run build && cd .. && node scripts/pruebas/pantallas.js [320,360,412]      ~1 min. Necesita Playwright con Chromium
  */
 const path = require('path'), R = path.join(__dirname, '..', '..'), { chromium } = require('playwright'), { servir } = require('./lib_sitio');
-const Q = require(R + '/backend/services/quipu'), C = require(R + '/backend/services/cortes'), F = require('./lib_base_falsa'), NI = require('../noche/noche_inventada'), LARGO = 'María de los Ángeles Santisteban Goicochea Montenegro';
+const Q = require(R + '/backend/services/quipu'), C = require(R + '/backend/services/cortes'), LE = require(R + '/backend/services/lectura'), F = require('./lib_base_falsa'), NI = require('../noche/noche_inventada'), LARGO = 'María de los Ángeles Santisteban Goicochea Montenegro';
 const medir = () => {
   const out = [], ve = e => { const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && !s.clipPath.includes('50%'); }, corto = t => t.trim().slice(0, 28), T = [];
   const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) {
@@ -33,6 +33,9 @@ const globo = async () => { const b = document.querySelector('.bolas i'), out = 
 async function largos() { // una elección con candidatos de nombre larguísimo, en cuatro momentos de cada vuelta
   const N = NI.preparar(31, {}), db = F(), J = []; let t = Date.now() - 864e5;
   for (const id of ['r1_9999', 'r2_9999']) for (const [k, c] of N[id].entries()) { t += 6e5; await C.guardar(db, { eleccion: id, captured_at: new Date(t).toISOString(), ...c, ...(c.nombres ? { nombres: Object.fromEntries(Object.keys(c.nombres).map((x, i) => [x, i % 2 ? c.nombres[x] : LARGO])) } : {}) }); if (![1, 14, 30, N[id].length - 1].includes(k)) continue; const j = await Q.proyeccionActual(db, id); if (id === 'r2_9999') { j.candidatos[0].nombre = LARGO; j.lectura.titulo = j.lectura.titulo.replace(/^Gan.*$/, `Gana ${LARGO}`); } Q.olvidar(id); J.push([`nombres largos ${id} ${Math.round(j.pct_actas)}%`, { datos: j, region: (await Q.paraRegion(db, id, '14')).crudo.toString() }]); }
+  // El cruce en el conteo de ONPE, en cada una de las formas en que sale
+  const base = J[J.length - 2][1], pasa = (p, de, a) => ({ va: -1, gana: 1, pasa: { p, de, a } }), h = (p, crudo) => ({ time: '2031-06-08T10:00:00Z', pct_actas: p, crudo, proy: 50.2, prob: 0.97 }), cands = [{ codigo: base.datos.candidatos[0].codigo, corto: 'Santisteban Goicochea' }, { codigo: 'x', corto: 'Paz' }];
+  for (const [k, H, x] of [['falta', [h(90.2, 49.6)], pasa(97.6, 91.1, 100)], ['pronto', [h(98.08, 49.99)], pasa(98.12, 98.09, 98.3)], ['final', [h(99.5, 49.9)], pasa(99.95, 99.7, 100)], ['ya', [h(98, 49.99), h(98.2, 50.01)], { va: 1, gana: 1, pasa: null }]]) { const c = LE.cruce(H, x, { cands, actas: 92766 }); if (!c || c.estado !== k) throw new Error(`el cruce "${k}" no sale`); J.push([`el cruce: ${k}`, { ...base, datos: { ...base.datos, cruce: c } }]); }
   return J;
 }
 (async () => {

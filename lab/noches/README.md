@@ -17,6 +17,9 @@ Todo corre con los datos del repo, sin descargar nada.
 | `tramo_final.js` y `.py` | Exploración: pasado el 88% de actas, ¿cuánto se gana sabiendo cuáles faltan? |
 | `finales.js` | Finales inventadas sobre mesas reales: Quipu por distrito contra Quipu sabiendo qué mesas faltan (exámenes X e Y3) |
 | `mesas.js` | La capa por mesa que usa `finales.js`. Examinada, sin conectar a la página |
+| `inventadas.js` | Elecciones inventadas: otros candidatos, otro mapa y otra llegada en cada noche. Trae también las cosas raras (`RARO`) |
+| `extrema.js` | La prueba extrema (AA), el examen del cruce (AB) y el del lector que falla (AE) |
+| `repetir.js` | Corre otra vez las mismas noches de un examen guardado, con el modelo de ahora, y compara. Es la prueba de que un cambio no empeora lo anterior |
 | `mundo.js` | Herramientas: leer mesas, ordenar la llegada, armar cortes |
 
 Lo medido queda en `resultados/`. Semillas de examen: 1001 (antes de corregir el volumen del exterior) y 1003 en segunda vuelta; 1002 en primera. Para la llamada: desarrollo 61 y órdenes 1 a 120; examen 3001, 3002, 3003 y órdenes 201 a 320 (`resultados/CRITERIOS.md`). Las menores de 100 se usaron para ajustar.

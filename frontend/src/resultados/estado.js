@@ -7,7 +7,7 @@ export const GRIS = '#6d6d6d';
 export function leer(j) {
   const v = j.tipo === 'segunda' ? 2 : 1, antes = j.status !== 'ok', fin = !!j.termino, cands = j.candidatos.map(c => ({ ...c, color: c.color || GRIS }));
   const cerrar = (H, f) => (fin && H.length && H[H.length - 1].p < 100 ? [...H, { p: 100, t: null, ...f }] : H);   // el recorrido termina en el resultado
-  const e = { v, antes, fin, id: j.eleccion, nombre: j.nombre, fecha: j.fecha, p: j.pct_actas || 0, t: j.captured_at, titulo: j.lectura.titulo, corta: j.lectura.titulo_corto || j.lectura.titulo, detalle: j.lectura.detalle, si: ['final', 'llamada'].includes(j.lectura.estado), porque: j.lectura.porque, vueltas: j.vueltas || [], enVivo: j.en_vivo, pronto: !!j.pronto, quieto: j.sin_novedad_desde,
+  const e = { v, antes, fin, id: j.eleccion, nombre: j.nombre, fecha: j.fecha, p: j.pct_actas || 0, t: j.captured_at, titulo: j.lectura.titulo, corta: j.lectura.titulo_corto || j.lectura.titulo, detalle: j.lectura.detalle, si: ['final', 'llamada'].includes(j.lectura.estado), porque: j.lectura.porque, cruce: j.cruce || null, vueltas: j.vueltas || [], enVivo: j.en_vivo, pronto: !!j.pronto, quieto: j.sin_novedad_desde,
     regiones: j.regiones, porContar: !fin && j.por_contar && j.por_contar.votos >= 1000 ? j.por_contar : null, resto: j.resto || [], llamada: j.llamada || [], nombres: j.nombres || {}, corto: k => ((j.nombres || {})[k] || {}).corto || 'Otro', tono: k => ((j.nombres || {})[k] || {}).color || GRIS };
   if (v === 2) {
     const [A, B] = cands, firme = (e.llamada.find(x => x.firme) || {}).codigo; Object.assign(e, { A, B });

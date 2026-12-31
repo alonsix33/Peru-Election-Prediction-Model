@@ -22,8 +22,8 @@ function examenL() {
   const Q = require(R + '/backend/model/quipu'), base = require(R + '/backend/data/linea_base/r2_2026.json'), S = segunda(), out = {};
   for (const con of [false, true]) {
     const mod = Q.crear(base), est = {}, L = [];
-    for (const { t, p } of S.C) { const c = S.corte(t); if (c.pct_actas < 0.5) continue; const z = mod.proyectar(con ? c : { ...c, observadas: undefined }, est); L.push({ t, p, crudo: c.crudo, m: z.m, ic: 1.96 * z.sd, prob: z.pw, alerta: z.alerta }); }
-    const d = decidir(L), err = f => { const z = L.filter(x => f(new Date(x.t - 18e6).toISOString().slice(5, 16))).map(x => Math.abs(x.m - S.T)); return z.reduce((a, b) => a + b, 0) / z.length; };
+    for (const { t, p } of S.C) { const c = S.corte(t); if (c.pct_actas < 0.5) continue; const z = mod.proyectar(con ? c : { ...c, observadas: undefined }, est); L.push({ t, p, crudo: c.crudo, m: z.m, ic: 1.96 * z.sd, prob: z.pw, alerta: z.alerta || z.espera }); }
+    const d = decidir(L.map(x => ({ ...x, margen: x.ic }))), err = f => { const z = L.filter(x => f(new Date(x.t - 18e6).toISOString().slice(5, 16))).map(x => Math.abs(x.m - S.T)); return z.reduce((a, b) => a + b, 0) / z.length; };
     const hueco = err(h => h >= '06-08T01:00' && h < '06-08T06:00'), lado = err(h => (h >= '06-08T00:00' && h < '06-08T01:00') || (h >= '06-08T06:00' && h < '06-08T07:00')), arriba = L.filter(x => x.p >= 1 && x.m < 50);
     console.log(`\n${con ? 'CON' : 'SIN'} observadas: ${L.length} cortes | dentro del margen ${(100 * L.filter(x => Math.abs(x.m - S.T) <= x.ic).length / L.length).toFixed(1)}% | error medio ${(L.reduce((a, x) => a + Math.abs(x.m - S.T), 0) / L.length).toFixed(3)} | 1 a 6 a.m. ${hueco.toFixed(3)}, horas vecinas ${lado.toFixed(3)} | proyecta abajo a Keiko en ${arriba.length} cortes`);
     console.log(`llamada: ${d.estado} a ${d.lado === 'A' ? 'Keiko' : 'Sánchez'}${d.estado === 'llamada' ? ` ${lima(L[d.i].t)} con ${L[d.i].p}%` : ''} | en duda después: ${!!d.en_duda} | prob. máxima de Sánchez ${(100 * Math.max(...L.map(x => 1 - x.prob))).toFixed(0)}% con ${L.reduce((a, x) => x.prob < a.prob ? x : a).p}%`);

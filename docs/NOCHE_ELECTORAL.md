@@ -56,6 +56,8 @@ Con 100% de actas la página dice quién ganó y si la proyección acertó. No h
 
 Una vez firme no cambia. Si después aparece `en_duda: true`, los datos nuevos la contradicen: no insistir en público y revisar los datos.
 
+**Si ONPE muestra adelante al otro,** debajo del titular sale solo con qué % de actas pasaría adelante quien Quipu calcula que gana, con su margen de error y cuántas actas faltan. En `/api/quipu` es `cruce`. Sale desde 90% de actas y con 80% de seguridad o más. No es un anuncio: no nombrar ganador por eso.
+
 Tabla de qué tan temprano se puede llamar según la diferencia: `docs/QUIPU.md`.
 
 ## Entre las dos vueltas
@@ -85,5 +87,6 @@ El programa imprime un **parecido** entre esa final y la primera vuelta (de -1 a
 | La salud dice "alerta" | Volver a pegar el recolector. Los cortes sin enviar se reenvían solos |
 | `No pude leer idEleccion` | Ver `idEleccion=XX` en Network y ponerlo en `CONFIG.ID_ELECCION` |
 | Faltan distritos | Quipu los estima con el total de su provincia y ensancha el margen. Si persiste, subir `CADA_MIN` |
+| Un corte llega sin un departamento o un país | Nada: la página usa lo último que se vio. La salud lo avisa. Si pasa varias veces seguidas, volver a pegar el recolector |
 | Se cayó Railway | `recolector.descargar()` guarda el último corte en la computadora |
 | ONPE cambió su página | Es el riesgo más grande. Por eso el paso 3 se hace una semana antes |

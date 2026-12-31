@@ -41,7 +41,7 @@ function publicado(z, s) {
   const pub = publicados(), r = W.azar(s), orden = Float64Array.from(z.real, x => x + 0.12 * r.n()), n = z.X.n, C = W.comoSePublico(z.X, z.arm, orden, pub), T = z.arm.final(), est = {}, out = [], qs = [...new Set([...pub.map(p => p[0]), ...Array.from({ length: 99 }, (_, i) => (i + 1) / 100).filter(q => q > pub[0][0])])].sort((a, b) => a - b); z.mod = z.mod || require('../../backend/model/quipu').crear(z.base);
   for (const q of qs) {
     const k = pub.findIndex(p => p[0] >= q - 1e-9); let sel; if (Math.abs(pub[k][0] - q) < 1e-9) sel = C[k]; else { sel = Uint8Array.from(C[k - 1]); const entran = []; let ya = 0; for (let i = 0; i < n; i++) { if (sel[i]) ya++; else if (C[k][i]) entran.push(i); } entran.sort((a, b) => orden[a] - orden[b]); for (const i of entran.slice(0, Math.max(0, Math.round(q * n) - ya))) sel[i] = 1; }
-    const c = z.arm.corte(sel), m = z.mod.proyectar(c, est); out.push([q, c.crudo - T, m.m - T, 1.96 * m.sd, +m.llamable, +(m.llamable && (m.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(m.alerta === '')].map(x => +x.toFixed(4)));
+    const c = z.arm.corte(sel), m = z.mod.proyectar(c, est); out.push([q, c.crudo - T, m.m - T, 1.96 * m.sd, +m.llamable, +(m.llamable && (m.m > 50) !== (T > 50)), +((c.crudo > 50) !== (T > 50)), +(m.alerta === '' && !m.espera)].map(x => +x.toFixed(4)));
   }
   return { n: '2011', semilla: s, alt: false, tipo: 'publicado', T, out };
 }
