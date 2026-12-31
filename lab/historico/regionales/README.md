@@ -39,6 +39,8 @@ node lab/noches/regionales.js ver 140100                    # la noche de Lima, 
 - Las fuentes traen el DNI de cada candidato. Aquí se dejó fuera.
 
 ## Qué enseñan
+**Decisión de diciembre de 2026: se guarda la data, y Quipu no se publica ni se usa en municipales.** Ayuda al comienzo y a la mitad, pero no al final, y en Lima 2026 ONPE tuvo adelante al ganador en todos los cortes revisados. Lo que sigue queda como referencia.
+
 - **Lima es buen terreno para Quipu.** El 4 de octubre, con 63.8% de actas, el conteo de ONPE daba 0.17 puntos de ventaja y Quipu 0.99. Terminó en 0.87. En 240 noches armadas con los votos de 2010, 2014, 2022 y 2026, y el ritmo real de llegada de 2026, no anunció a nadie que no ganara, y a mitad del conteo se equivocaba entre 0.2 y 1.1 puntos (ONPE, entre 1.3 y 2.6).
 - **En las provincias chicas no aporta.** En las 196 noches reales tampoco se equivocó de ganador, pero a mitad del conteo su error es igual al de ONPE (2.5 puntos), y su margen contiene el resultado en 80% a 92% de los casos, cuando debería ser 95%. **Antes de usarlo fuera de Lima hay que ampliar ese margen.**
 - **En una distrital casi no hay nada que proyectar**: la mediana son 12 actas. 354 de 1,693 se definieron por menos de 50 votos, y Conima (Puno) empató 671 a 671.
