@@ -39,6 +39,8 @@ La página cambia sola, también para quien la tiene instalada como aplicación:
 
 **4. En Railway:** variables `ELECCION_ACTIVA=r1_2031` y `ADMIN_SECRET` (una clave larga y nueva).
 
+**Antes que nada: un ensayo con una noche real de ONPE.** El recolector de ahora nunca ha corrido contra la página verdadera, solo contra una ONPE falsa (`npm run ensayo`). Las elecciones regionales y municipales de octubre de 2030 son la oportunidad: pegarlo esa noche, con `recolector.descargar()` y sin mandar nada, y ver si trae todos los distritos. Quipu no proyecta esa elección; es solo para probar la lectura. En diciembre de 2026 no se pudo: la página de resultados ya redirigía al portal de ONPE.
+
 **5. Con meses de anticipación: averiguar cómo acreditarse para el "módulo especializado" de ONPE.** En 2026 entregaba en un solo archivo todas las mesas, con sus votos y su local, durante el conteo. Es para personeros técnicos y, en la primera vuelta, también para observadores. Con ese archivo no harían falta las casi 2,000 consultas del recolector y se podría conectar la capa por mesa (`docs/QUIPU.md`, "El tramo final"). No se encontró cómo se pide el acceso. Sin él, todo funciona como hasta ahora.
 
 ## La noche

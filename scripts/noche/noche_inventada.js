@@ -10,8 +10,11 @@
  * A mitad de cada noche ONPE se queda sin publicar, como pasa de verdad. GET /control?corte=N adelanta hasta el corte N.
  */
 const path = require('path'), R = path.join(__dirname, '..', '..'), I = require(R + '/lab/noches/inventadas'), W = require(R + '/lab/noches/mundo'), { ELECCIONES } = require(R + '/backend/config/elecciones'), cortes = require(R + '/backend/services/cortes'), express = require(R + '/backend/node_modules/express');
-const NOMBRES = ['Ana', 'Beto', 'Carla', 'Darío', 'Elsa', 'Fabio', 'Gala', 'Hugo', 'Irma', 'Joel', 'Kira', 'Lalo', 'Mara', 'Nilo', 'Olga', 'Paco', 'Rosa', 'Saúl', 'Tina'], APELLIDOS = ['Ríos', 'Paz', 'Luna', 'Campos', 'Vega', 'Soto', 'Flores', 'Prado', 'Montes', 'Arroyo', 'Cordero', 'Laguna', 'Palma', 'Rosales', 'Valle', 'Castillejo', 'Olmos', 'Serrano', 'Nogales'];
-const PARTIDOS = ['Camino Claro', 'Unión del Valle', 'Frente Amanecer', 'Pueblo Adelante', 'Nuevo Puerto', 'Alianza del Río', 'Tierra Firme', 'Partido del Faro', 'Movimiento Horizonte', 'Voz Ciudadana'];
+/* Nada de esto puede sonar a alguien real ni a una indirecta: ningún apellido de candidato o de presidente, ninguno que hable de una región o de un grupo
+ * (el usuario pidió sacar "Serrano"), y partidos que son objetos: un nombre con verbo, camino, pueblo o causa siempre termina pareciéndose a uno real.
+ * Los colores salen de PALETA (backend/services/quipu.js), lejos de los de los partidos peruanos. scripts/pruebas/servicio.js lo revisa. */
+const NOMBRES = ['Ana', 'Bruno', 'Carla', 'Darío', 'Elsa', 'Fabio', 'Gala', 'Héctor', 'Irma', 'Joel', 'Karen', 'Lalo', 'Mara', 'Nilo', 'Olga', 'Paco', 'Rita', 'Saúl', 'Tina'], APELLIDOS = ['Marín', 'Robles', 'Ibarra', 'Lozano', 'Bernal', 'Ferrer', 'Lara', 'Varela', 'Ayala', 'Beltrán', 'Sandoval', 'Mena', 'Esteves', 'Lira', 'Quintana', 'Arroyo', 'Nogales', 'Vidal', 'Solano'];
+const PARTIDOS = ['Partido del Faro', 'Partido de la Brújula', 'Partido del Puente', 'Partido del Reloj', 'Partido de la Cometa', 'Partido del Molino', 'Partido del Ancla', 'Partido de la Linterna', 'Partido del Trompo', 'Partido del Muelle'];
 /** Nombres distintos para cada código: c1, c2, ... */
 const quien = i => ({ nombre: `${NOMBRES[i % 19]} ${APELLIDOS[(i * 7 + 3) % 19]}`, partido: PARTIDOS[i % 10] + (i >= 10 ? ` ${Math.floor(i / 10) + 1}` : '') });
 
@@ -37,7 +40,7 @@ function preparar(semilla, fija = {}, semilla2 = semilla) {
   const nombres = {}, partidos = {}; for (let i = 0; i < 38; i++) { nombres['c' + (i + 1)] = quien(i).nombre; partidos['c' + (i + 1)] = quien(i).partido; }
   return { r1_9999: conObservadas(P.cortes).map(c => ({ ...c, nombres, partidos })), r2_9999: conObservadas(S.cortes), P, S };
 }
-module.exports = { noche, preparar, quien };
+module.exports = { noche, preparar, quien, APELLIDOS, PARTIDOS };
 
 if (require.main === module) (async () => {
   const semilla = +process.argv[2] || 1, cada = (+process.argv[3] || 4) * 1e3, N = preparar(semilla), db = require('../pruebas/lib_base_falsa')(), app = express(), ids = ['r1_9999', 'r2_9999']; let k = 0;
