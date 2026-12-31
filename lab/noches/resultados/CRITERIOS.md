@@ -587,3 +587,14 @@ Otras 800 finales, semilla 8501: `node lab/noches/extrema.js 0-800 8501 examen_A
 | AF5. Primera vuelta (Y4) | Ni un anuncio equivocado más que antes, y el margen no baja más de 0.2 |
 | AF6. La noche real de 2026, completa | El anuncio no se atrasa y el margen contiene el resultado en 100% |
 
+### Resultado de AF. Aprobado
+
+| | Resultado | |
+|---|---|---|
+| AF1 | 0 de 800 | Aprobado |
+| AF2 | Pierde departamentos, 99.9%; distritos y países, 99.6%; va atrasado, 99.8% | Aprobado |
+| AF3 | 0.239 puntos con el lector atrasado; 0.279 y 0.273 con las otras dos fallas | Aprobado |
+| AF4 | Ocurre en 98.2% de 1,051 reportes, y el margen contiene el punto en 98.6% | Aprobado |
+| AF5 | 0 anuncios equivocados, igual que antes. Margen de 98.43% a 98.92% | Aprobado |
+| AF6 | Anuncio el 9 de junio a la 1:38 a. m. con 95.408% de actas, igual que antes. Margen en 926 de 926 | Aprobado |
+
