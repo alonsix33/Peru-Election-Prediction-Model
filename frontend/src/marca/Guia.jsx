@@ -29,13 +29,13 @@ const COLORES = [
   ['Fondos y líneas', 'Sostienen lo demás sin llamar la atención.', [
     ['Papel', 'papel', 'El fondo.'], ['Arena', 'arena', 'Fondo de la historia de cada año.'], ['Pista', 'pista', 'Lo que falta llenar de una barra, y el mapa.'], ['Línea', 'linea', 'Separa filas.'], ['Apagado en barras', 'apagado-barra', 'Lo mismo que Apagado, en barras y bolitas.']]],
 ];
-const CANDIDATOS = [['Naranja', '#ea6a14'], ['Verde', '#0f6b45'], ['Morado', '#7b3fa0'], ['Turquesa', '#0e7c86']];
+const CANDIDATOS = [['Café', '#6b4220'], ['Rosado', '#d066b1'], ['Oliva', '#8c8438'], ['Petróleo', '#4a7278']];
 const luz = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, sobre = h => (luz(h) > 0.4 ? '#111111' : '#ffffff');
 function Color({ nombre, v, uso, hex }) {
   const [h, poner] = useState(hex || '#000000'); useEffect(() => { if (hex) return; const x = getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim(); poner(x.length === 4 ? '#' + [...x.slice(1)].map(c => c + c).join('') : x); }, [v, hex]);
   return <li><span className="muestra" style={{ background: h, color: sobre(h) }}>{h}</span><b>{nombre}</b>{v && <code>var(--{v})</code>}{uso && <p>{uso}</p>}</li>;
 }
-const LETRAS = [['Titular', 'g-t1', '42 a 84', 'Falta confirmar quién gana'], ['Sección', 'g-t2', '34', 'Cómo avanzó el conteo'], ['Nombre', 'g-t3', '27', 'Ana Campos'], ['Texto', 'g-t4', '17 a 19', 'Todavía puede ganar cualquiera de los dos.'], ['Secundario', 'g-t5', '15', '42% de actas contadas'], ['Mínimo', 'g-t6', '14', 'votos contados']];
+const LETRAS = [['Titular', 'g-t1', '42 a 84', 'Falta confirmar quién gana'], ['Sección', 'g-t2', '34', 'Cómo avanzó el conteo'], ['Nombre', 'g-t3', '27', 'Ana Lozano'], ['Texto', 'g-t4', '17 a 19', 'Todavía puede ganar cualquiera de los dos.'], ['Secundario', 'g-t5', '15', '42% de actas contadas'], ['Mínimo', 'g-t6', '14', 'votos contados']];
 const REGLAS = [
   ['Primero, lo que la persona vino a saber', 'Quién va ganando y qué tan seguro es. Todo lo demás viene después.'],
   ['Cada color significa algo', 'Azul es lo que calculamos. Negro, lo que dice ONPE. Amarillo, lo que todavía no se sabe. Nada se pinta para decorar.'],
@@ -49,8 +49,8 @@ const ESTADOS = [
   ['espera', 'Antes del conteo', 'Todavía no hay resultados', 'Hasta que llega el primer voto.'],
   ['espera', 'No se sabe', 'Sin favorito claro', 'Menos de 80% de probabilidad. En primera vuelta: "Nadie tiene el pase asegurado".'],
   ['espera', 'Casi', 'Falta confirmar quién gana', 'Desde 80%. Todavía no se nombra a nadie en el titular.'],
-  ['anuncio', 'Anuncio', 'Gana Ana Campos', 'Más de 99%, y sostenido. Ya no se retira.'],
-  ['anuncio', 'Final', 'Ganó Ana Campos', 'Con todas las actas contadas.'],
+  ['anuncio', 'Anuncio', 'Gana Ana Lozano', 'Más de 99%, y sostenido. Ya no se retira.'],
+  ['anuncio', 'Final', 'Ganó Ana Lozano', 'Con todas las actas contadas.'],
   ['aviso', 'Algo falla', 'Nada nuevo hace 53 min', 'ONPE se detuvo o no hay internet. Se suma a lo anterior, no lo reemplaza.'],
 ];
 const MEDIDAS = [['8 píxeles', 'Esquina de botones, avisos y campos', '--esquina'], ['3 píxeles', 'Esquina de las barras', '--esquina-chica'], ['3 píxeles', 'Trazo negro de la cédula', '--borde'], ['46 píxeles', 'Alto de los botones', '--alto'], ['38 píxeles', 'Alto de etiqueta y botón lado a lado', '--alto-chico'], ['44 píxeles', 'Lo mínimo para el dedo, aunque se vea más chico'], ['16 y 48 píxeles', 'Margen a los lados, en celular y en computadora'], ['1,184 píxeles', 'Lo más ancho que llega a ser el contenido'], ['820 píxeles', 'Desde aquí hay dos columnas']];

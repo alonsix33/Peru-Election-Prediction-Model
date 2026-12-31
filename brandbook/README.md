@@ -52,7 +52,7 @@ Los que tienen significado no se usan para decorar.
 | Pista | `--pista` | `#ececea` | Lo que falta llenar de una barra, y el mapa |
 | Línea | `--linea` | `#d6d6d2` | Separa filas |
 
-**Candidatos:** naranja `#ea6a14`, verde `#0f6b45`, morado `#7b3fa0`, turquesa `#0e7c86`, en ese orden. Cada quien conserva el suyo en las dos vueltas. Nunca azul ni amarillo.
+**Candidatos sin color propio** (y los de la elección inventada): café `#6b4220`, rosado `#d066b1`, oliva `#8c8438`, petróleo `#4a7278`, en ese orden. Ninguno se parece al de un partido que haya postulado, para que nadie lo lea como una indirecta. A un candidato real se le puede poner el suyo en `backend/config/elecciones.js`. Cada quien conserva su color en las dos vueltas. Nunca azul ni amarillo.
 
 ## Letras
 Dos. **Sofia Sans Extra Condensed** en 800 (`--titular`) para titulares, nombres y números grandes. **Sofia Sans** (`--texto`) para lo demás.

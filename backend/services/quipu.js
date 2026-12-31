@@ -7,7 +7,10 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto
 const { crear } = require('../model/quipu'), { crear: crearPrimera } = require('../model/quipuPrimera'), { ELECCIONES, eleccion } = require('../config/elecciones'), { decidir } = require('../model/llamada'), lectura = require('./lectura'), lugares = require('./lugares'), { porContar } = require('./porContar'), cruce = require('../model/cruce'), { completar } = require('../model/completar');
 const MODELO = 'Quipu 5.6', DATOS = path.join(__dirname, '..', 'data'), PASO = 0.2;   // basta un corte cada 0.2 puntos de actas: con 36 candidatos, reconstruir la noche tras un reinicio toma unos 0.3 s por corte
 const MOSTRAR = 6, FRESCO = 10e3;                                                          // candidatos en la tabla de primera vuelta; ms que se reutiliza una respuesta
-const PALETA = ['#ea6a14', '#0f6b45', '#7b3fa0', '#0e7c86'];                                // para candidatos sin color en la configuración
+/* Para candidatos sin color en la configuración: café, rosado, oliva y petróleo. Nadie debe heredar por accidente el color de un partido: hasta diciembre de 2026
+ * el primero salía en naranja (Fuerza Popular) y el segundo en verde (casi igual al de Perú Posible). Se eligieron midiendo la distancia a los colores de los
+ * partidos que postularon desde 2006, a los de Quipu y entre ellos, también con daltonismo. */
+const PALETA = ['#6b4220', '#d066b1', '#8c8438', '#4a7278'];
 // La página redondea una sola vez, al mostrar. Aquí se mandan decimales de sobra: con 3, un 50.1349 salía 50.14.
 const S = new Map(), red = (x, d = 5) => Math.round(x * 10 ** d) / 10 ** d, leerJson = f => JSON.parse(fs.readFileSync(path.join(DATOS, f), 'utf8'));
 
@@ -75,7 +78,7 @@ function fichas(e, corte) {
 function pintar(e, h) {
   const color = {}, usados = new Set(), poner = (k, c) => { color[k] = c; usados.add(c); };
   for (const x of e.candidatos) if (x.color) poner(x.codigo, x.color);
-  for (const f of h) for (const x of (f.candidatos || []).slice(0, 3)) if (!color[x.codigo]) { const libre = PALETA.find(c => !usados.has(c)); if (libre) poner(x.codigo, libre); }
+  for (const f of h) for (const x of (f.candidatos || []).slice(0, 3)) if (!color[x.codigo] && usados.size < PALETA.length) { const libre = PALETA.find(c => !usados.has(c)); if (libre) poner(x.codigo, libre); }
   for (const c of e.tipo === 'segunda' ? e.candidatos : []) if (!color[c.codigo]) poner(c.codigo, PALETA.find(x => !usados.has(x)));
   return color;
 }
@@ -168,4 +171,4 @@ function historial(id) {
   }
   return H.get(id);
 }
-module.exports = { proyeccionActual, olvidar, paraPagina, paraRegion, historial, filaPrimera, aDos, apellido, MODELO, _reiniciar: () => { S.clear(); R.clear(); } };
+module.exports = { PALETA, proyeccionActual, olvidar, paraPagina, paraRegion, historial, filaPrimera, aDos, apellido, MODELO, _reiniciar: () => { S.clear(); R.clear(); } };

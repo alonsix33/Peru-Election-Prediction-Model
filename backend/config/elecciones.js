@@ -28,7 +28,7 @@ const ELECCIONES = {
       { codigo: '8', nombre: 'Keiko Fujimori', corto: 'Keiko', partido: 'Fuerza Popular', color: '#ea6a14' },
       { codigo: '10', nombre: 'Roberto Sánchez', corto: 'Sánchez', partido: 'Juntos por el Perú', color: '#0f6b45' },
       { codigo: '35', nombre: 'Rafael López Aliaga', corto: 'López Aliaga', partido: 'Renovación Popular', color: '#7b3fa0' },
-      { codigo: '16', nombre: 'Jorge Nieto', corto: 'Nieto', partido: 'Partido del Buen Gobierno' },
+      { codigo: '16', nombre: 'Jorge Nieto', corto: 'Nieto', partido: 'Partido del Buen Gobierno', color: '#0e7c86' },
       { codigo: '14', nombre: 'Ricardo Belmont', corto: 'Belmont', partido: 'Partido Cívico Obras' },
       { codigo: '23', nombre: 'Carlos Álvarez', corto: 'Álvarez', partido: 'País para Todos' },
       { codigo: '2', nombre: 'Alfonso López Chau', corto: 'López Chau', partido: 'Ahora Nación' },
