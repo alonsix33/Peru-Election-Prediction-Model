@@ -19,6 +19,7 @@ Todo corre con los datos del repo, sin descargar nada.
 | `mesas.js` | La capa por mesa que usa `finales.js`. Examinada, sin conectar a la página |
 | `inventadas.js` | Elecciones inventadas: otros candidatos, otro mapa y otra llegada en cada noche. Trae también las cosas raras (`RARO`) |
 | `extrema.js` | La prueba extrema (AA), el examen del cruce (AB) y el del lector que falla (AE) |
+| `regionales.js` | Municipales: Lima, Callao y las 196 provincias con las fotos reales del 4 de octubre de 2026. Exploración |
 | `repetir.js` | Corre otra vez las mismas noches de un examen guardado, con el modelo de ahora, y compara. Es la prueba de que un cambio no empeora lo anterior |
 | `mundo.js` | Herramientas: leer mesas, ordenar la llegada, armar cortes |
 

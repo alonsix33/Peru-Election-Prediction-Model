@@ -29,6 +29,7 @@ function cholesky(S) { const n = S.length, L = S.map(() => new Array(n).fill(0))
 
 /**
  * @param {Object} base línea base de lineaBase.armarPrimera
+ * opts.detalle: devuelve también cada duelo (lo usa lab/noches/regionales.js, donde gana uno solo)
  * Corte: { distritos: [{ ubigeo, votos: { codigo: n } }], provincias, departamentos: [{ ..., pct_actas, actas_total }], paises: [{ ..., pct_actas }], observadas: [{ ubigeo, votos, actas }] }
  */
 function crear(base, opts = {}) {
@@ -101,7 +102,7 @@ function crear(base, opts = {}) {
     const uno = f => { const L = f(ind[0].r); return L.map((q, i) => ({ ubigeo: q.ubigeo, votos: q.votos, por: Object.fromEntries(ind.map(x => [x.codigo, f(x.r)[i].proyectado])) })); };
     const donde = { deptos: uno(r => r.domestico.deptos), paises: uno(r => r.exterior.paises), exterior: uno(r => [{ votos: r.exterior.N, proyectado: r.exterior.N ? 100 * r.exterior.K / r.exterior.N : 0 }])[0] };
     const [i1, i2, i3] = orden2, corteD = i3 === undefined ? null : dif[i2][i3];
-    return { status: 'ok', candidatos: cand, pasan, llamable: pasan.length === 2, motivo: pasan.length === 2 ? '' : motivo, contado: C[0].r.contado, observadas: C[0].r.observadas, segundo_vs_tercero: corteD && { segundo: C[i2].codigo, tercero: C[i3].codigo, ventaja: corteD.d, margen: 1.96 * corteD.sd }, lugares: donde };
+    return { status: 'ok', candidatos: cand, pasan, llamable: pasan.length === 2, motivo: pasan.length === 2 ? '' : motivo, contado: C[0].r.contado, observadas: C[0].r.observadas, segundo_vs_tercero: corteD && { segundo: C[i2].codigo, tercero: C[i3].codigo, ventaja: corteD.d, margen: 1.96 * corteD.sd }, lugares: donde, ...(opts.detalle ? { detalle: { codigos: C.map(x => x.codigo), mu, dif, motivos } } : {}) };
   }
   return { proyectar, U: MI.U };
 }

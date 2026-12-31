@@ -39,6 +39,7 @@ node lab/noches/recrear_primera.js 40       # primeras vueltas
 node lab/noches/referencia.js 12 1 2021     # ¿conviene partir de la final anterior? (~1 min)
 node lab/noches/finales.js 0-150 SEMILLA x.json.gz && node lab/noches/finales.js medir x.json.gz   # finales reñidas, por distrito y por mesa (~1 min)
 node lab/noches/extrema.js 0-1000 SEMILLA x.json.gz [cruce|lector] && node lab/noches/extrema.js medir x.json.gz   # finales de 0.01 a 0.5 puntos con cosas raras, Quipu y el cruce (~9 min)
+node lab/noches/regionales.js reales        # municipales 2026: las 196 provincias esa noche (~15 s; también: ver 140100 | lima 60 1)
 node lab/noches/repetir.js examen_ZF_0.json.gz ...   # si cambia el modelo: las mismas noches de un examen guardado, antes y ahora
 node scripts/armar_linea_base.js            # sin argumentos muestra ejemplos
 node scripts/generar_historia_quipu.js      # si cambia el modelo: recorrido de 2026 para la página (~2 min; por separado: segunda | primera)
@@ -58,6 +59,7 @@ node lab/noches/inventadas.js segunda 100 1 x.json.gz && node lab/noches/inventa
 | El local de votación de cada mesa, 2021 y 2026 | `lab/historico/locales_*.csv.gz` |
 | A dónde se fue el voto de primera a segunda vuelta | `lab/traspasos/` |
 | Actas observadas, con sus votos y fechas | `lab/historico/observadas_7j.csv.gz` |
+| Regionales y municipales 2010, 2014, 2022 y 2026, por mesa, y la noche del 4 de octubre de 2026 | `lab/historico/regionales/` (su `README.md` trae huecos y hallazgos) |
 | Resultados de los exámenes | `lab/noches/resultados/` |
 
 Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
@@ -102,6 +104,7 @@ Fuentes y verificación contra los totales oficiales: `lab/historico/README.md`.
 - Probado y descartado: corregir con las sorpresas de los cortes anteriores, la pendiente de llegada en segunda vuelta (`s_lleg` es solo de primera) y sumarle duda pareja a todos.
 - **El patrón de traspaso de votos es estable desde 2011, pero es del fujimorismo.** Suponerlo baja el error a la mitad si está Keiko (examen S) y lo empeora en 1990 y en países inventados (U y T). No se usa como punto de partida. Lo que sí generaliza es **aprenderlo esa noche** (`componentes` en la línea base, examen V: 24% menos error, 0 equivocadas en 1,860); se prende solo al armar una línea base sin `--anterior`. Un examen aprobado solo con elecciones donde estuvo Keiko no prueba nada para 2031: probar también con 1990, 2001 y 2006 (`lab/traspasos/sin_keiko.py`) y con inventadas.
 - 2011 ya se usó como examen a ciegas (0 de 820). Está vista: no vuelve a servir de prueba a ciegas.
+- **Municipales:** en Lima el motor de primera vuelta sirve tal cual (4 de octubre de 2026, 63.8% de actas: ONPE 0.17 de ventaja, Quipu 0.99, final 0.87). En provincias chicas no le gana al conteo y su margen se queda corto. Es exploración, no examen, y no está en la página. En Argentina aporta poco: en 2025 el primer dato oficial salió ya con 90.8% de las mesas.
 - Los cortes que publicó la prensa están muy separados y esconden llamadas apresuradas. Probar siempre con un corte por punto y empezando tarde (`lab/noches/vivo.js`).
 - "Nunca mostró arriba al perdedor" no es mérito si el modelo está cargado hacia un lado: el de junio también habría mostrado a Keiko arriba perdiendo.
 

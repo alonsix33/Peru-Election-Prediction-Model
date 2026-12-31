@@ -1,0 +1,70 @@
+
+Todas las provincias: 196
+   5% de actas (181) | error en la ventaja: ONPE 4.81, Quipu 4.64 | tiene adelante al que gana: ONPE 68%, Quipu 69% | su margen contiene el resultado 92%
+  10% de actas (173) | error en la ventaja: ONPE 4.71, Quipu 4.02 | tiene adelante al que gana: ONPE 69%, Quipu 69% | su margen contiene el resultado 90%
+  25% de actas (165) | error en la ventaja: ONPE 3.77, Quipu 3.75 | tiene adelante al que gana: ONPE 82%, Quipu 80% | su margen contiene el resultado 87%
+  50% de actas (159) | error en la ventaja: ONPE 2.51, Quipu 2.51 | tiene adelante al que gana: ONPE 82%, Quipu 84% | su margen contiene el resultado 87%
+  75% de actas (146) | error en la ventaja: ONPE 1.41, Quipu 1.05 | tiene adelante al que gana: ONPE 88%, Quipu 91% | su margen contiene el resultado 87%
+  90% de actas (189) | error en la ventaja: ONPE 0.21, Quipu 0.25 | tiene adelante al que gana: ONPE 98%, Quipu 98% | su margen contiene el resultado 85%
+  regla de siempre: anuncia 130, equivocadas 0, con 98% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 145, equivocadas 0, con 92% de actas (mediana)
+
+Con 20 distritos o más: 13
+   5% de actas (13) | error en la ventaja: ONPE 4.25, Quipu 5.92 | tiene adelante al que gana: ONPE 85%, Quipu 85% | su margen contiene el resultado 100%
+  10% de actas (12) | error en la ventaja: ONPE 4.68, Quipu 4.55 | tiene adelante al que gana: ONPE 92%, Quipu 83% | su margen contiene el resultado 100%
+  25% de actas (13) | error en la ventaja: ONPE 2.81, Quipu 2.42 | tiene adelante al que gana: ONPE 92%, Quipu 85% | su margen contiene el resultado 100%
+  50% de actas (13) | error en la ventaja: ONPE 2.42, Quipu 1.76 | tiene adelante al que gana: ONPE 92%, Quipu 92% | su margen contiene el resultado 100%
+  75% de actas (13) | error en la ventaja: ONPE 1.44, Quipu 0.58 | tiene adelante al que gana: ONPE 92%, Quipu 100% | su margen contiene el resultado 100%
+  90% de actas (13) | error en la ventaja: ONPE 0.21, Quipu 0.28 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 92%
+  regla de siempre: anuncia 12, equivocadas 0, con 95% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 13, equivocadas 0, con 88% de actas (mediana)
+
+Con menos de 8 distritos: 80
+   5% de actas (67) | error en la ventaja: ONPE 4.58, Quipu 4.00 | tiene adelante al que gana: ONPE 61%, Quipu 67% | su margen contiene el resultado 88%
+  10% de actas (65) | error en la ventaja: ONPE 4.63, Quipu 3.61 | tiene adelante al que gana: ONPE 66%, Quipu 65% | su margen contiene el resultado 85%
+  25% de actas (62) | error en la ventaja: ONPE 3.87, Quipu 3.50 | tiene adelante al que gana: ONPE 84%, Quipu 82% | su margen contiene el resultado 84%
+  50% de actas (56) | error en la ventaja: ONPE 1.89, Quipu 2.23 | tiene adelante al que gana: ONPE 86%, Quipu 82% | su margen contiene el resultado 86%
+  75% de actas (50) | error en la ventaja: ONPE 1.43, Quipu 1.51 | tiene adelante al que gana: ONPE 94%, Quipu 92% | su margen contiene el resultado 80%
+  90% de actas (74) | error en la ventaja: ONPE 0.21, Quipu 0.18 | tiene adelante al que gana: ONPE 99%, Quipu 99% | su margen contiene el resultado 86%
+  regla de siempre: anuncia 52, equivocadas 0, con 98% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 58, equivocadas 0, con 96% de actas (mediana)
+LIMA: 43 distritos, 26351 actas, ganó por 0.87 puntos
+10-04 19:32   0.0% | ONPE   1.50 | Quipu  -3.90 ±15.3 | otro 65.7% falta representación: hay departamentos grandes sin contar
+10-04 21:18   5.9% | ONPE   2.87 | Quipu   1.80 ±6.3 | el que ganó 66.1% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 21:59  13.4% | ONPE   2.54 | Quipu   2.22 ±4.0 | el que ganó 83.4% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 22:25  18.8% | ONPE   2.02 | Quipu   1.39 ±3.4 | el que ganó 75.3% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 22:52  24.9% | ONPE   1.60 | Quipu   1.35 ±2.9 | el que ganó 78.7% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 23:11  30.0% | ONPE   1.16 | Quipu   1.27 ±2.7 | el que ganó 79.7% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 23:45  38.4% | ONPE   0.84 | Quipu   1.21 ±2.4 | el que ganó 81.6% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 00:12  44.8% | ONPE   0.58 | Quipu   1.17 ±2.3 | el que ganó 81.9% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 00:38  52.3% | ONPE   0.33 | Quipu   1.01 ±2.2 | el que ganó 77.4% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 01:05  58.5% | ONPE   0.21 | Quipu   0.97 ±2.1 | el que ganó 78.3% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 01:32  63.8% | ONPE   0.17 | Quipu   0.99 ±2.0 | el que ganó 79.7% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 01:58  69.0% | ONPE   0.42 | Quipu   1.01 ±1.8 | el que ganó 84.1% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 02:38  75.4% | ONPE   0.52 | Quipu   1.10 ±1.6 | el que ganó 89.3% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 03:18  81.0% | ONPE   0.65 | Quipu   1.13 ±1.4 | el que ganó 93.9% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 04:25  86.8% | ONPE   0.72 | Quipu   1.14 ±1.1 | el que ganó 98.4% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 06:25  91.8% | ONPE   0.78 | Quipu   1.07 ±0.7 | el que ganó 99.9% 
+10-06 21:36  92.7% | ONPE   0.86 | Quipu   1.08 ±0.7 | el que ganó 100.0% 
+10-07 15:28  92.7% | ONPE   0.86 | Quipu   1.08 ±0.7 | el que ganó 100.0% 
+anuncio: [ '10-06 21:36', '92.7', true ] | sin la alerta: [ '10-06 21:36', '92.7', true ]
+CALLAO: 7 distritos, 2900 actas, ganó por 37.46 puntos
+10-04 20:00   0.0% | ONPE  52.75 | Quipu  33.85 ±28.8 | el que ganó 94.9% falta representación: hay departamentos grandes sin contar
+10-04 22:12   5.3% | ONPE  50.22 | Quipu  37.18 ±18.0 | el que ganó 100.0% lo contado no se parece a lo que falta
+10-04 23:32  14.5% | ONPE  44.26 | Quipu  36.06 ±9.8 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-04 23:45  19.9% | ONPE  45.16 | Quipu  36.63 ±9.9 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 00:12  26.4% | ONPE  44.60 | Quipu  37.10 ±9.0 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 00:52  31.7% | ONPE  42.32 | Quipu  38.77 ±5.0 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 01:46  38.0% | ONPE  39.68 | Quipu  38.31 ±4.2 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 02:26  44.6% | ONPE  40.41 | Quipu  38.53 ±3.8 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 02:52  51.6% | ONPE  40.18 | Quipu  38.49 ±3.4 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 03:20  60.0% | ONPE  40.70 | Quipu  38.81 ±3.1 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 03:46  66.5% | ONPE  40.74 | Quipu  39.10 ±2.6 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 04:12  73.7% | ONPE  41.37 | Quipu  38.36 ±3.7 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 04:40  80.2% | ONPE  41.93 | Quipu  38.73 ±3.7 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 06:40  86.8% | ONPE  40.23 | Quipu  38.22 ±2.3 | el que ganó 100.0% faltan cortes: con una sola foto no se distingue el sesgo de llegada
+10-05 07:20  92.6% | ONPE  38.84 | Quipu  38.23 ±0.9 | el que ganó 100.0% 
+10-05 08:00  97.6% | ONPE  37.63 | Quipu  37.95 ±0.4 | el que ganó 100.0% 
+10-05 08:13  97.7% | ONPE  37.60 | Quipu  37.90 ±0.4 | el que ganó 100.0% 
+10-07 15:28  97.7% | ONPE  37.60 | Quipu  37.90 ±0.4 | el que ganó 100.0% 
+anuncio: [ '10-05 08:00', '97.6', true ] | sin la alerta: [ '10-04 23:45', '19.9', true ]
