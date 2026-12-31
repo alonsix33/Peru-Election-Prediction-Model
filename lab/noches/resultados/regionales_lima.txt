@@ -1,0 +1,40 @@
+
+Lima 2010, ganó por 0.84 puntos: 60
+   5% de actas (60) | error en la ventaja: ONPE 8.34, Quipu 2.85 | tiene adelante al que gana: ONPE 15%, Quipu 60% | su margen contiene el resultado 93%
+  10% de actas (60) | error en la ventaja: ONPE 6.80, Quipu 2.02 | tiene adelante al que gana: ONPE 18%, Quipu 80% | su margen contiene el resultado 100%
+  25% de actas (60) | error en la ventaja: ONPE 4.10, Quipu 0.94 | tiene adelante al que gana: ONPE 22%, Quipu 100% | su margen contiene el resultado 100%
+  50% de actas (60) | error en la ventaja: ONPE 2.34, Quipu 1.06 | tiene adelante al que gana: ONPE 27%, Quipu 100% | su margen contiene el resultado 100%
+  75% de actas (60) | error en la ventaja: ONPE 1.43, Quipu 0.66 | tiene adelante al que gana: ONPE 35%, Quipu 100% | su margen contiene el resultado 100%
+  90% de actas (60) | error en la ventaja: ONPE 0.55, Quipu 0.27 | tiene adelante al que gana: ONPE 78%, Quipu 100% | su margen contiene el resultado 100%
+  regla de siempre: anuncia 59, equivocadas 0, con 98% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 59, equivocadas 0, con 98% de actas (mediana)
+
+Lima 2014, ganó por 33.13 puntos: 60
+   5% de actas (60) | error en la ventaja: ONPE 7.46, Quipu 1.71 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 98%
+  10% de actas (60) | error en la ventaja: ONPE 6.38, Quipu 1.14 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  25% de actas (60) | error en la ventaja: ONPE 4.20, Quipu 0.50 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  50% de actas (60) | error en la ventaja: ONPE 2.62, Quipu 0.55 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  75% de actas (60) | error en la ventaja: ONPE 1.55, Quipu 0.52 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  90% de actas (60) | error en la ventaja: ONPE 0.48, Quipu 0.38 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  regla de siempre: anuncia 60, equivocadas 0, con 94% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 60, equivocadas 0, con 21% de actas (mediana)
+
+Lima 2022, ganó por 0.99 puntos: 60
+   5% de actas (60) | error en la ventaja: ONPE 8.15, Quipu 2.04 | tiene adelante al que gana: ONPE 95%, Quipu 53% | su margen contiene el resultado 92%
+  10% de actas (60) | error en la ventaja: ONPE 6.62, Quipu 1.34 | tiene adelante al que gana: ONPE 93%, Quipu 60% | su margen contiene el resultado 100%
+  25% de actas (60) | error en la ventaja: ONPE 4.19, Quipu 0.42 | tiene adelante al que gana: ONPE 95%, Quipu 85% | su margen contiene el resultado 100%
+  50% de actas (60) | error en la ventaja: ONPE 2.06, Quipu 0.22 | tiene adelante al que gana: ONPE 95%, Quipu 97% | su margen contiene el resultado 100%
+  75% de actas (60) | error en la ventaja: ONPE 1.25, Quipu 0.08 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  90% de actas (60) | error en la ventaja: ONPE 0.43, Quipu 0.03 | tiene adelante al que gana: ONPE 100%, Quipu 100% | su margen contiene el resultado 100%
+  regla de siempre: anuncia 60, equivocadas 0, con 96% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 60, equivocadas 0, con 95% de actas (mediana)
+
+Lima 2026, ganó por 0.88 puntos: 60
+   5% de actas (60) | error en la ventaja: ONPE 4.71, Quipu 2.58 | tiene adelante al que gana: ONPE 70%, Quipu 52% | su margen contiene el resultado 82%
+  10% de actas (60) | error en la ventaja: ONPE 3.93, Quipu 1.63 | tiene adelante al que gana: ONPE 68%, Quipu 62% | su margen contiene el resultado 97%
+  25% de actas (60) | error en la ventaja: ONPE 2.48, Quipu 0.49 | tiene adelante al que gana: ONPE 63%, Quipu 97% | su margen contiene el resultado 100%
+  50% de actas (60) | error en la ventaja: ONPE 1.25, Quipu 0.18 | tiene adelante al que gana: ONPE 53%, Quipu 100% | su margen contiene el resultado 100%
+  75% de actas (60) | error en la ventaja: ONPE 0.76, Quipu 0.07 | tiene adelante al que gana: ONPE 63%, Quipu 100% | su margen contiene el resultado 100%
+  90% de actas (60) | error en la ventaja: ONPE 0.29, Quipu 0.06 | tiene adelante al que gana: ONPE 97%, Quipu 100% | su margen contiene el resultado 100%
+  regla de siempre: anuncia 60, equivocadas 0, con 96% de actas (mediana)
+  sin la alerta "faltan cortes": anuncia 60, equivocadas 0, con 96% de actas (mediana)

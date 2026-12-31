@@ -1,6 +1,6 @@
 # Archivo histórico: seis elecciones mesa por mesa, y 2011 por distrito
 
-Resultados presidenciales del Perú de 2011, 2016, 2021 y 2026, primera y segunda vuelta. Todo está dentro del repo: no hace falta volver a descargar nada.
+Resultados presidenciales del Perú de 2011, 2016, 2021 y 2026, primera y segunda vuelta. Todo está dentro del repo: no hace falta volver a descargar nada. Las regionales y municipales tienen su propia carpeta: [`regionales/`](regionales/README.md).
 
 | Archivo | Qué es |
 |---|---|
@@ -62,7 +62,7 @@ Para rehacerlo se necesitan los repos de "Fuentes" en una carpeta (`FUENTES=...`
 `armar.py` repite la comprobación y se detiene si algo no cuadra.
 
 ## Fuentes (repos públicos, datos de ONPE)
-- 2011: `CAP-CoyunturasCriticas/BookMaps2011` (licencia MIT). Coincide distrito por distrito con otras dos extracciones. Los votos de Fuerza Social, que renunció, van en `nulos`, como los contó el JNE. El archivo por mesa existe en datosabiertos.gob.pe, pero ese sitio no deja descargar a programas: hay que bajarlo a mano desde un navegador.
+- 2011: `CAP-CoyunturasCriticas/BookMaps2011` (licencia MIT). Coincide distrito por distrito con otras dos extracciones. Los votos de Fuerza Social, que renunció, van en `nulos`, como los contó el JNE. El archivo por mesa existe en datosabiertos.gob.pe, pero entonces ese sitio no dejaba descargar a programas. En diciembre de 2026 sí dejó (así se bajaron las municipales).
 - 2016: `anpicasso/dataEleccionesPeru2016`. Su README describe mal el orden: `blancos` y `nulos` van antes de los partidos.
 - 2021: `jmcastagnetto/2021-elecciones-generales-peru-datos-de-onpe` y `jmcastagnetto/2021-segunda-vuelta-eleccion-presidencial-peru` (mesas recopiladas por ronderos.pe).
 - 2026, las dos noches: `noamlv/segunda_vuelta_escenarios` (21 descargas oficiales mesa por mesa), `julioperalta333/EleccionesPeru2026` (totales nacionales cada 6 minutos, las dos vueltas), `cztpe/conteoONPE` (41 fotos por distrito, primera vuelta), `malexandersalazar/onpe-eleccion-presidente-2026-database-backup` (línea de tiempo oficial de cada acta, primera vuelta) y `LeInS-dev/onpe-segunda-vuelta-2026` (regiones, para verificar).
